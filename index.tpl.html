@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cielo Porteño</title>
-<meta name="claude:search" content="Simulador de vuelo de combate en 3D sobre una Buenos Aires a escala reducida, con calles reales, Obelisco, Puerto Madero, Aeroparque y el Río de la Plata. Se pilotea un caza de alas variables con teclado o mando de PlayStation 4, contra oleadas de rivales o en vuelo libre. Dogfight, flight simulator, jet fighter game, estilo película de cazas.">
+<meta name="claude:search" content="Simulador de vuelo de combate en 3D sobre una Buenos Aires a escala reducida, con calles reales, Obelisco, Puerto Madero, Aeroparque y el Río de la Plata. Se pilotea un caza de alas variables con teclado o mando de PlayStation 4, desde cabina 3D o cámara externa, contra oleadas de rivales, en vuelo libre, desde Aeroparque o desde un portaaviones con catapulta, de día, de noche o con tormenta. Dogfight, flight simulator, jet fighter game, estilo película de cazas.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=B612+Mono:wght@400;700&family=Saira+Extra+Condensed:wght@700;800&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#f6f1e6;--sun:#ffc35a;--sky:#8fcdf0;--night:#0c1a26}
@@ -35,7 +35,7 @@ button:hover{background:rgba(8,24,38,.92)}button.go{background:var(--sun);color:
 @media(max-width:700px){#menu{background:linear-gradient(rgba(9,22,34,.5),rgba(9,22,34,.86) 46%)}}</style>
 <section class="p" id="menu" hidden>
 <header><span style="float:right"><claude-share></claude-share></span><h1>Cielo Porteño</h1><p>Combate aéreo sobre Buenos Aires a escala 1:2, con sus calles reales.</p></header>
-<div class="modos"><button class="go" data-m="combate">Combate<small>Oleadas de bandidos sobre la ciudad</small></button><button data-m="libre">Vuelo libre<small>Paseo sin enemigos, con los lugares marcados</small></button><button data-m="despegue">Despegue desde Aeroparque<small>Salís de la pista 13 y después, a pelear</small></button><button data-aj="menu">Ajustes</button><button id="b-full">Pantalla completa</button></div>
+<div class="modos"><button class="go" data-m="combate">Combate<small>Oleadas de bandidos sobre la ciudad</small></button><button data-m="libre">Vuelo libre<small>Paseo sin enemigos, con los lugares marcados</small></button><button data-m="despegue">Despegue desde Aeroparque<small>Salís de la pista 13 y después, a pelear</small></button><button data-m="porta">Catapulta desde el portaaviones<small>Despegás en el río y volvés a enganchar en cubierta</small></button><button data-aj="menu">Ajustes</button><button id="b-full">Pantalla completa</button></div>
 <div><p class="pad"></p><div class="ctl" style="margin-top:14px">
 <div><h2>Mando de PS4</h2><dl><dt>Stick izq.</dt><dd>cabeceo y alabeo</dd><dt>R2 / L2</dt><dd>más y menos potencia (a fondo: postcombustión / freno)</dd><dt>R1 / L1</dt><dd>timón</dd><dt>Cruz</dt><dd>cañón</dd><dt>Círculo</dt><dd>misil</dd><dt>Triángulo</dt><dd>cambiar blanco</dd><dt>Cuadrado</dt><dd>bengalas</dd><dt>Stick der.</dt><dd>mirar alrededor (R3: seguir al blanco)</dd><dt>Cruceta</dt><dd>↑ cámara, ↓ tren, ← hora, → HUD</dd><dt>Options</dt><dd>pausa</dd></dl></div>
 <div><h2>Teclado</h2><dl><dt>W S A D</dt><dd>cabeceo y alabeo (o flechas)</dd><dt>Shift / C</dt><dd>más y menos potencia</dd><dt>Q / E</dt><dd>timón</dd><dt>Espacio</dt><dd>cañón</dd><dt>F</dt><dd>misil</dd><dt>R</dt><dd>cambiar blanco</dd><dt>G</dt><dd>bengalas</dd><dt>X</dt><dd>seguir al blanco (mouse: mirar)</dd><dt>V L T H</dt><dd>cámara, tren, hora, HUD</dd><dt>B / N / M</dt><dd>freno, nombres, silencio</dd><dt>Esc</dt><dd>pausa</dd></dl></div></div></div>
@@ -48,7 +48,7 @@ button:hover{background:rgba(8,24,38,.92)}button.go{background:var(--sun);color:
 <style>#ajustes label{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px}#ajustes select{min-height:40px;background:#17354b;border:0;border-radius:3px;padding:4px 10px;font-size:16px;max-width:60%}#ajustes input[type=checkbox]{width:24px;height:24px;accent-color:#ffc35a}#ajustes input[type=range]{width:46%;accent-color:#ffc35a}#ajustes .box{gap:4px}</style>
 <section class="p" id="ajustes" hidden><div class="box"><h2>Ajustes</h2>
 <label>Calidad gráfica<select id="s-q"><option value="baja">Baja</option><option value="media">Media</option><option value="alta">Alta</option><option value="ultra">Ultra</option></select></label>
-<label>Hora del día<select id="s-hora"><option value="0">Amanecer</option><option value="1">Mediodía</option><option value="2">Atardecer</option><option value="3">Noche</option></select></label>
+<label>Hora del día<select id="s-hora"><option value="0">Amanecer</option><option value="1">Mediodía</option><option value="2">Atardecer</option><option value="3">Noche</option><option value="4">Tormenta</option></select></label>
 <label>Dificultad<select id="s-dif"><option value="0">Cadete</option><option value="1">Piloto</option><option value="2">As</option></select></label>
 <label>Volumen<input type="range" id="s-vol" min="0" max="1" step="0.05"></label>
 <label>Vuelo asistido (estabiliza al soltar)<input type="checkbox" id="s-as"></label>
@@ -56,6 +56,7 @@ button:hover{background:rgba(8,24,38,.92)}button.go{background:var(--sun);color:
 <label>Desenfoque de movimiento<input type="checkbox" id="s-mb"></label>
 <label>Nubes volumétricas<input type="checkbox" id="s-nub"></label>
 <label>Vibración de cámara y efectos de G<input type="checkbox" id="s-shk"></label>
+<label>Voz de alarma de cabina<input type="checkbox" id="s-voz"></label>
 <label>Nombres de lugares<input type="checkbox" id="s-lab"></label>
 <button class="go" id="b-listo" style="margin-top:10px">Listo</button>
 <p style="font-size:13px;opacity:.8;margin-top:8px">Calles: © colaboradores de OpenStreetMap (ODbL). Costa trazada a mano sobre esas calles; el conurbano es aproximado.</p></div></section>

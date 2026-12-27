@@ -44,6 +44,7 @@ const groundH = (x, z) => coastDist(x, z) > -1 ? landH(x, z) : 0;
 /* --- Sitios emblematicos: [px, py, radio libre de edificios (px)] --- */
 const NINE = [[1379, 752], [1376, 790], [1379, 850], [1382, 915], [1385, 985], [1388, 1060], [1390, 1122]];
 function onNine(x, z) { const px = mx(x), py = mz(z); if (py < 748 || py > 1124) return false; for (let i = 1; i < NINE.length; i++) if (py <= NINE[i][1]) return Math.abs(px - lerp(NINE[i - 1][0], NINE[i][0], (py - NINE[i - 1][1]) / (NINE[i][1] - NINE[i - 1][1]))) < 6.8; return false; }
+const lowApp = (x, z) => { const a = x - RWY.ax, b = z - RWY.az, t = a * RWY.dx + b * RWY.dz, l = Math.abs(a * RWY.dz - b * RWY.dx); return t > -1100 && t < RWY.len + 700 && l < 130; };
 const LM = {
   obelisco: [1381.5, 915, 7, 'Obelisco'], rosada: [1484, 963, 10, 'Casa Rosada'], congreso: [1279, 981, 9, 'Congreso'], mujer: [1530, 962, 0, 'Puente de la Mujer'],
   kavanagh: [1446, 823, 5, 'Kavanagh'], ingleses: [1452, 794, 5, 'Torre Monumental'], planetario: [1110, 543, 8, 'Planetario'], floralis: [1276, 684, 8, 'Floralis Genérica'],
@@ -69,7 +70,7 @@ function catmull(ps, step) { const o = []; for (let i = 0; i < ps.length - 1; i+
 const DENS = [[1440, 870, 95, 24], [1470, 835, 40, 20], [1290, 760, 120, 12], [1140, 700, 120, 12], [1000, 640, 110, 11], [760, 420, 105, 12], [850, 520, 90, 9], [880, 990, 120, 11], [1120, 920, 200, 9], [1280, 940, 130, 10], [700, 1010, 90, 8], [520, 1040, 80, 6], [560, 280, 70, 7], [1400, 1000, 100, 9], [560, 560, 90, 6]];
 function floorsAt(px, py) { let f = 2.1; for (const d of DENS) { const q = ((px - d[0]) ** 2 + (py - d[1]) ** 2) / (d[2] * d[2]); if (q < 4) f = Math.max(f, d[3] * Math.exp(-q * .9)); } return f; }
 
-const CITY = { blocks: [], n: 0, bx: null, chunks: [], trees: [], tn: 0 };
+const CITY = { cup: [], tops: [], blocks: [], n: 0, bx: null, chunks: [], trees: [], tn: 0 };
 const CH = 1024, CHN = 18;                        // sectores para recorte
 const chunkOf = (x, z) => clamp(Math.floor(x / CH) + CHN / 2, 0, CHN - 1) + CHN * clamp(Math.floor(z / CH) + CHN / 2, 0, CHN - 1);
 
@@ -91,7 +92,7 @@ function buildCity(M, detail) {
   const cap = 420000, P = new Float32Array(cap * 4), D = new Float32Array(cap * 4), C = new Uint8Array(cap * 4); let n = 0;
   const excl = Object.values(LM).filter(l => l[2]).map(l => [wx(l[0]), wz(l[1]), (l[2] * S) ** 2]);
   const hw = []; CITY.hwy = HWY.map(h => catmull(h, 14)); CITY.hwy.forEach(h => { for (let i = 0; i < h.length; i += 1) hw.push(h[i]); }); const hwg = new Set(); hw.forEach(p => { const a = Math.floor(p[0] / 16), b = Math.floor(p[1] / 16); for (let i = -1; i < 2; i++)for (let j = -1; j < 2; j++)hwg.add((a + i) * 4096 + b + j); });
-  const add = (x, z, w, d, h, rot, st, col, y0 = 0) => { if (n >= cap || h < .5) return false; if (!y0) { if (onNine(x, z)) return false; for (const e of excl) if ((x - e[0]) ** 2 + (z - e[1]) ** 2 < e[2]) return false; if (hwg.has(Math.floor(x / 16) * 4096 + Math.floor(z / 16))) return false; } const i = n * 4, y = landH(x, z); P[i] = x; P[i + 1] = y - (y0 ? 0 : 1) + y0; P[i + 2] = z; P[i + 3] = rot; D[i] = w; D[i + 1] = h + (y0 ? 0 : 1); D[i + 2] = d; D[i + 3] = R(); const v = .86 + R() * .24; C[i] = Math.min(255, col[0] * v); C[i + 1] = Math.min(255, col[1] * v); C[i + 2] = Math.min(255, col[2] * v); C[i + 3] = st; n++; return true; };
+  const add = (x, z, w, d, h, rot, st, col, y0 = 0) => { if (n >= cap || h < .5) return false; if (!y0) { if (onNine(x, z)) return false; if (h > 8 && mz(z) < 528 && coastDist(x, z) < 330 || h > 8 && lowApp(x, z)) h = 4 + h % 4; for (const e of excl) if ((x - e[0]) ** 2 + (z - e[1]) ** 2 < e[2]) return false; if (hwg.has(Math.floor(x / 16) * 4096 + Math.floor(z / 16))) return false; } const i = n * 4, y = landH(x, z); P[i] = x; P[i + 1] = y - (y0 ? 0 : 1) + y0; P[i + 2] = z; P[i + 3] = rot; D[i] = w; D[i + 1] = h + (y0 ? 0 : 1); D[i + 2] = d; D[i + 3] = R(); const v = .86 + R() * .24; C[i] = Math.min(255, col[0] * v); C[i + 1] = Math.min(255, col[1] * v); C[i + 2] = Math.min(255, col[2] * v); C[i + 3] = st; n++; return h; };
   const trees = []; const tree = (x, z, s, k) => trees.push(x, landH(x, z), z, s, k);
   for (const b of blocks) {
     const inf = polyInfo(b.p), p = b.p, m = p.length / 2; b.i = inf; const area = Math.abs(inf.a), px = mx(inf.cx), py = mz(inf.cz), sgn = inf.a > 0 ? 1 : -1; if (b.t === 0 && onNine(inf.cx, inf.cz)) b.t = 4;
@@ -103,14 +104,14 @@ function buildCity(M, detail) {
       for (let e = 0; e < m; e++) {
         const f = (e + 1) % m, ax = p[e * 2], az = p[e * 2 + 1], ex = p[f * 2] - ax, ez = p[f * 2 + 1] - az, L = Math.hypot(ex, ez); if (L < 7) continue; const ux = ex / L, uz = ez / L, nx = -uz * sgn, nz = ux * sgn, rot = Math.atan2(uz, ux), inset = 2.3;
         const lot0 = b.sub ? 15 : fl > 7 ? 8.5 : fl > 4 ? 9.5 : 11.5; let s = inset;
-        const depthMax = Math.min(22, area / L * .46);
+        const depthMax = Math.min(22, area / L * .46); let first = true;
         while (s < L - inset - 3) {
           let w = lot0 * (.65 + R() * .8); if (s + w > L - inset - 3.5) w = L - inset - s; if (w < 2.5) break; const c = s + w / 2; s += w + (b.sub && R() < .4 ? 3 : 0);
           let dp = Math.min(depthMax, fl > 7 ? 11 + R() * 9 : 7 + R() * 9); if (R() < (b.sub ? .1 : .035)) continue;
           let nf; const r = R(); if (fl > 5) nf = r < .22 ? 2 + R() * 3 : fl * (.55 + r * .75); else nf = r < .055 * fl ? 4 + R() * 5 : 1 + R() * 2; if (!b.sub && R() < (fl > 9 ? .05 : fl > 5 ? .022 : .0035)) nf = 16 + R() * 17;
-          const h = Math.max(1.7, Math.round(nf) * 1.5 + .4), tall = nf > 15, x = ax + ux * c + nx * (inset + dp / 2), z = az + uz * c + nz * (inset + dp / 2); if (!inPoly(p, x, z)) continue;
+          let h = Math.max(1.7, Math.round(nf) * 1.5 + .4), tall = nf > 15, x = ax + ux * c + nx * (inset + dp / 2), z = az + uz * c + nz * (inset + dp / 2); if (!inPoly(p, x, z)) continue;
           let st, col = PAL[R() * PAL.length | 0]; if (nf < 3.6) { st = R() < .8 ? 4 : 3; if (R() < .25) col = [200 + R() * 40, 170 + R() * 50, 140 + R() * 60]; } else if (tall) { st = R() < .5 ? 2 : R() < .5 ? 5 : 1; if (st === 2) col = [175, 192, 205]; } else { const q = R(); st = fl > 9 ? (q < .3 ? 0 : q < .72 ? 1 : q < .88 ? 5 : 3) : (q < .22 ? 0 : q < .8 ? 1 : 3); }
-          if (!add(x, z, w - .06, dp, h, rot, st, col)) continue; if (nf > 6 && R() < .75) add(x + (R() - .5) * w * .3, z + (R() - .5) * dp * .3, 2 + R() * 2.4, 2 + R() * 2, 1.4 + R() * 1.6, rot, 5, PAL[6], h);
+          h = add(x, z, w - .06, dp, h, rot, st, col); if (!h) continue; if (h > 34) CITY.tops.push(x, landH(x, z) + h + (nf > 15 ? h * .1 : 0) + 3, z); if (first && fl > 5.5 && nf > 4 && nf < 13 && st !== 2 && st !== 5 && R() < .27) { CITY.cup.push([ax + ux * (inset + 2.6) + nx * (inset + 2.6), landH(x, z) + h - .2, az + uz * (inset + 2.6) + nz * (inset + 2.6), 1.7 + R() * .8, R() * 3 | 0]); } first = false; if (nf > 6 && R() < .75) add(x + (R() - .5) * w * .3, z + (R() - .5) * dp * .3, 2 + R() * 2.4, 2 + R() * 2, 1.4 + R() * 1.6, rot, 5, PAL[6], h);
           if (tall && R() < .5) add(x, z, (w) * .66, dp * .66, h * .18, rot, st, col, h);
         }
         if (!b.sub) for (let q = 5; q < L - 4; q += 9 + R() * 16) if (R() < .55) tree(ax + ux * q + nx * .9, az + uz * q + nz * .9, 1.7 + R() * 1.5, R() < .09 ? 2 : R() < .5 ? 0 : 1);
