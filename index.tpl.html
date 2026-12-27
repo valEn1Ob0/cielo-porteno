@@ -57,7 +57,10 @@ button:hover{background:rgba(8,24,38,.92)}button.go{background:var(--sun);color:
 <label>Reloj<select id="s-hora"><option value="real">Hora real de Buenos Aires</option><option value="rapido">Acelerado, 1 hora por minuto</option><option value="amanecer">Empezar al amanecer</option><option value="mediodia">Empezar al mediodía</option><option value="atardecer">Empezar al atardecer</option><option value="noche">Empezar de noche</option></select></label>
 <label>Clima<select id="s-clima"><option value="variable">Variable</option><option value="despejado">Despejado</option><option value="nubes">Nubes dispersas</option><option value="cubierto">Cubierto</option><option value="tormenta">Tormenta</option></select></label>
 <label>Dificultad<select id="s-dif"><option value="0">Cadete</option><option value="1">Piloto</option><option value="2">As</option></select></label>
-<label>Volumen<input type="range" id="s-vol" min="0" max="1" step="0.05"></label>
+<label>Volumen general<input type="range" id="s-vol" min="0" max="1" step="0.05"></label>
+<label>Efectos y motor<input type="range" id="s-vs" min="0" max="1" step="0.05"></label>
+<label>Música<input type="range" id="s-vm" min="0" max="1" step="0.05"></label>
+<label>Voces y radio<input type="range" id="s-vv" min="0" max="1" step="0.05"></label>
 <label>Vuelo asistido (limita G y pérdida, nivela solo)<input type="checkbox" id="s-as"></label>
 <label>Combustible limitado<input type="checkbox" id="s-comb"></label>
 <label>Volar con un numeral<input type="checkbox" id="s-num"></label>
@@ -65,7 +68,7 @@ button:hover{background:rgba(8,24,38,.92)}button.go{background:var(--sun);color:
 <label>Desenfoque de movimiento<input type="checkbox" id="s-mb"></label>
 <label>Nubes volumétricas<input type="checkbox" id="s-nub"></label>
 <label>Vibración de cámara y efectos de G<input type="checkbox" id="s-shk"></label>
-<label>Voz de alarma de cabina<input type="checkbox" id="s-voz"></label>
+<label>Voces de cabina, radio y torre<input type="checkbox" id="s-voz"></label>
 <label>Datos en pantalla<select id="s-hudm"><option value="completa">Completos</option><option value="minima">Mínimos</option></select></label>
 <label>Nombres de lugares<input type="checkbox" id="s-lab"></label>
 <button class="go" id="b-listo" style="margin-top:10px">Listo</button>
