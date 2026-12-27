@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cielo Porteño</title>
+<meta name="claude:search" content="Simulador de vuelo de combate en 3D sobre una Buenos Aires a escala reducida, con calles reales, Obelisco, Puerto Madero, Aeroparque y el Río de la Plata. Se pilotea un caza de alas variables con teclado o mando de PlayStation 4, contra oleadas de rivales o en vuelo libre. Dogfight, flight simulator, jet fighter game, estilo película de cazas.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=B612+Mono:wght@400;700&family=Saira+Extra+Condensed:wght@700;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f6f1e6;--sun:#ffc35a;--sky:#8fcdf0;--night:#0c1a26}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#24384a;color:var(--ink);font:16px/1.5 B612,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#hud{touch-action:none;outline:0}
+.p{position:fixed;inset:0;overflow:auto;padding:clamp(18px,4vw,56px);display:flex;flex-direction:column}.p[hidden]{display:none}
+h1,h2{font-family:"Saira Extra Condensed","Arial Narrow",sans-serif;line-height:1;margin:0;font-weight:800}h2{font-size:44px}
+p{margin:0}button,select{font:inherit;color:inherit;cursor:pointer}
+button{min-height:46px;padding:8px 20px;border:0;border-radius:3px;background:rgba(8,24,38,.72);text-align:left}
+button:hover{background:rgba(8,24,38,.92)}button.go{background:var(--sun);color:#1c1405;font-weight:700}button.go:hover{background:#ffd486}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.box{margin:auto;width:min(560px,100%);background:rgba(10,24,36,.9);padding:clamp(20px,4vw,36px);border-radius:4px;display:grid;gap:14px}
+.pad{font-size:14px;color:#dbe6ee}.pad.ok{color:var(--sun)}
+.vuelo #hud{cursor:crosshair}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas><canvas id="hud" tabindex="-1" aria-label="Vista de vuelo"></canvas>
+
+<style>#carga{background:linear-gradient(#24384a,#7f7f86 55%,#e9a566 78%,#5d5146 78.3%,#2c2a2a);justify-content:flex-end;gap:12px}#carga h1{font-size:clamp(52px,11vw,120px)}.bar{height:6px;background:rgba(0,0,0,.35);max-width:520px}.bar i{display:block;height:100%;width:2%;background:var(--sun)}</style>
+<section class="p" id="carga"><h1>Cielo Porteño</h1><p id="c-t">Bajando el motor 3D</p><div class="bar"><i id="c-b"></i></div></section>
+
+<style>#menu{justify-content:space-between;gap:26px;background:linear-gradient(90deg,rgba(9,22,34,.78),rgba(9,22,34,.34) 48%,transparent 72%)}#menu h1{font-size:clamp(56px,9vw,116px);text-shadow:0 2px 26px rgba(9,22,34,.5)}#menu header p{max-width:44ch;margin-top:10px}.modos{display:grid;gap:10px;width:min(360px,100%)}.modos small{display:block;font-size:13px;opacity:.85;font-weight:400}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:8px 40px;max-width:860px}.ctl h2{font-size:26px;margin-bottom:6px}dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;font-size:14px}dt{color:var(--sun);font-family:"B612 Mono",monospace;white-space:nowrap}dd{margin:0}
+@media(max-width:700px){#menu{background:linear-gradient(rgba(9,22,34,.5),rgba(9,22,34,.86) 46%)}}</style>
+<section class="p" id="menu" hidden>
+<header><span style="float:right"><claude-share></claude-share></span><h1>Cielo Porteño</h1><p>Combate aéreo sobre Buenos Aires a escala 1:2, con sus calles reales.</p></header>
+<div class="modos"><button class="go" data-m="combate">Combate<small>Oleadas de bandidos sobre la ciudad</small></button><button data-m="libre">Vuelo libre<small>Paseo sin enemigos, con los lugares marcados</small></button><button data-m="despegue">Despegue desde Aeroparque<small>Salís de la pista 13 y después, a pelear</small></button><button data-aj="menu">Ajustes</button><button id="b-full">Pantalla completa</button></div>
+<div><p class="pad"></p><div class="ctl" style="margin-top:14px">
+<div><h2>Mando de PS4</h2><dl><dt>Stick izq.</dt><dd>cabeceo y alabeo</dd><dt>R2 / L2</dt><dd>más y menos potencia (a fondo: postcombustión / freno)</dd><dt>R1 / L1</dt><dd>timón</dd><dt>Cruz</dt><dd>cañón</dd><dt>Círculo</dt><dd>misil</dd><dt>Triángulo</dt><dd>cambiar blanco</dd><dt>Cuadrado</dt><dd>bengalas</dd><dt>Stick der.</dt><dd>mirar alrededor (R3: seguir al blanco)</dd><dt>Cruceta</dt><dd>↑ cámara, ↓ tren, ← hora, → HUD</dd><dt>Options</dt><dd>pausa</dd></dl></div>
+<div><h2>Teclado</h2><dl><dt>W S A D</dt><dd>cabeceo y alabeo (o flechas)</dd><dt>Shift / C</dt><dd>más y menos potencia</dd><dt>Q / E</dt><dd>timón</dd><dt>Espacio</dt><dd>cañón</dd><dt>F</dt><dd>misil</dd><dt>R</dt><dd>cambiar blanco</dd><dt>G</dt><dd>bengalas</dd><dt>X</dt><dd>seguir al blanco (mouse: mirar)</dd><dt>V L T H</dt><dd>cámara, tren, hora, HUD</dd><dt>B / N / M</dt><dd>freno, nombres, silencio</dd><dt>Esc</dt><dd>pausa</dd></dl></div></div></div>
+</section>
+
+<section class="p" id="pausa" hidden><div class="box"><h2>Pausa</h2><button class="go" id="b-seguir">Seguir volando</button><button data-aj="pausa">Ajustes</button><button id="b-reini">Empezar de nuevo</button><button id="b-menu">Volver al menú</button><p class="pad"></p></div></section>
+<section class="p" id="fin" hidden><div class="box"><h2 id="fin-t"></h2><p id="fin-p"></p><button class="go" id="b-otra">Volar otra vez</button><button id="b-menu2">Volver al menú</button></div></section>
+<section class="p" id="error" hidden><div class="box"><h2>No pudimos despegar</h2><p id="err-t"></p></div></section>
+
+<style>#ajustes label{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px}#ajustes select{min-height:40px;background:#17354b;border:0;border-radius:3px;padding:4px 10px;font-size:16px;max-width:60%}#ajustes input[type=checkbox]{width:24px;height:24px;accent-color:#ffc35a}#ajustes input[type=range]{width:46%;accent-color:#ffc35a}#ajustes .box{gap:4px}</style>
+<section class="p" id="ajustes" hidden><div class="box"><h2>Ajustes</h2>
+<label>Calidad gráfica<select id="s-q"><option value="baja">Baja</option><option value="media">Media</option><option value="alta">Alta</option><option value="ultra">Ultra</option></select></label>
+<label>Hora del día<select id="s-hora"><option value="0">Amanecer</option><option value="1">Mediodía</option><option value="2">Atardecer</option><option value="3">Noche</option></select></label>
+<label>Dificultad<select id="s-dif"><option value="0">Cadete</option><option value="1">Piloto</option><option value="2">As</option></select></label>
+<label>Volumen<input type="range" id="s-vol" min="0" max="1" step="0.05"></label>
+<label>Vuelo asistido (estabiliza al soltar)<input type="checkbox" id="s-as"></label>
+<label>Invertir cabeceo<input type="checkbox" id="s-inv"></label>
+<label>Desenfoque de movimiento<input type="checkbox" id="s-mb"></label>
+<label>Nubes volumétricas<input type="checkbox" id="s-nub"></label>
+<label>Vibración de cámara y efectos de G<input type="checkbox" id="s-shk"></label>
+<label>Nombres de lugares<input type="checkbox" id="s-lab"></label>
+<button class="go" id="b-listo" style="margin-top:10px">Listo</button>
+<p style="font-size:13px;opacity:.8;margin-top:8px">Calles: © colaboradores de OpenStreetMap (ODbL). Costa trazada a mano sobre esas calles; el conurbano es aproximado.</p></div></section>
+
+<style>#stick,#tb{display:none}.tactil.vuelo #stick{display:grid;place-items:center;position:fixed;left:20px;bottom:20px;width:150px;height:150px;border-radius:50%;background:rgba(10,30,44,.4);border:2px solid rgba(143,205,240,.6);touch-action:none}#stick i{width:60px;height:60px;border-radius:50%;background:rgba(143,205,240,.65)}.tactil.vuelo #tb{display:grid;grid-template-columns:repeat(3,64px);gap:8px;position:fixed;right:14px;bottom:18px}#tb button{height:52px;padding:0;text-align:center;font-size:13px;touch-action:none;background:rgba(10,30,44,.55)}</style>
+<div id="stick"><i></i></div><div id="tb"><button data-a="tgt">Blanco</button><button data-a="flare">Beng.</button><button data-a="up">Pot +</button><button data-a="cam">Cámara</button><button data-a="msl">Misil</button><button data-a="dn">Pot −</button><button data-a="pause">Pausa</button><button data-a="gear">Tren</button><button data-a="gun">Fuego</button></div>
+
+<script type="application/json" id="mapa">/*MAPA*/</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://unpkg.com/three@0.160.1/build/three.min.js"><\/script>')</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
