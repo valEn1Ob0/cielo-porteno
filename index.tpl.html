@@ -39,7 +39,7 @@ button:hover{background:rgba(8,24,38,.92)}button.go{background:var(--sun);color:
 <div class="mas"><button data-m="despegue">Despegar de Aeroparque</button><button data-m="porta">Catapulta del portaaviones</button><button data-ct="menu">Controles</button><button data-aj="menu">Ajustes</button><button id="b-full">Pantalla completa</button><p class="pad"></p></div>
 </section>
 
-<section class="p" id="pausa" hidden><div class="box"><h2>Pausa</h2><button class="go" id="b-seguir">Seguir volando</button><button id="b-salt" hidden>Saltear este paso</button><button data-ct="pausa">Controles</button><button data-aj="pausa">Ajustes</button><button id="b-reini">Empezar de nuevo</button><button id="b-menu">Volver al menú</button><p class="pad"></p></div></section>
+<section class="p" id="pausa" hidden><div class="box"><h2>Pausa</h2><button class="go" id="b-seguir">Seguir volando</button><button id="b-salt" hidden>Saltear este paso</button><button id="b-recon" hidden>Reconstruir la ciudad</button><button data-ct="pausa">Controles</button><button data-aj="pausa">Ajustes</button><button id="b-reini">Empezar de nuevo</button><button id="b-menu">Volver al menú</button><p class="pad"></p></div></section>
 <section class="p" id="fin" hidden><div class="box"><span id="fin-m" class="medalla" hidden></span><h2 id="fin-t"></h2><p id="fin-p"></p><button class="go" id="b-sig" hidden>Siguiente misión</button><button id="b-otra">Volar otra vez</button><button id="b-menu2">Volver al menú</button></div></section>
 <style>.medalla{justify-self:start;font-size:14px;font-weight:700;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.12);color:#cfd9e0}.m1{background:#b5713a;color:#1f0f04}.m2{background:#cfd6db;color:#1a2126}.m3{background:#ffc93a;color:#2a1c00}
 #mis-l{display:grid;gap:8px}#mis-l button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;background:#17354b;padding:12px 16px}#mis-l button:hover{background:#1f4764}#mis-l b{font-size:18px}#mis-l small{grid-column:1/-1;font-size:14px;opacity:.88}
@@ -72,12 +72,14 @@ button:hover{background:rgba(8,24,38,.92)}button.go{background:var(--sun);color:
 <label>Datos en pantalla<select id="s-hudm"><option value="completa">Completos</option><option value="minima">Mínimos</option></select></label>
 <label>Nombres de lugares<input type="checkbox" id="s-lab"></label>
 <button class="go" id="b-listo" style="margin-top:10px">Listo</button>
+<details style="margin-top:14px;font-size:14px;line-height:1.5"><summary>Créditos de los sonidos</summary><p style="margin:.6em 0 0">Motor, cañón, misiles, tren y truenos: proyectos <a href="https://github.com/NikolaiVChr/f16" style="color:inherit">F-16</a> (Carsten «GEED» Brueggmann, Timi «MrChillStorm» y colaboradores) y <a href="https://github.com/FGMEMBERS/f-14b" style="color:inherit">F-14</a> (Richard Harrison, Enrique Laso, Alexis Bory, Anders Gidenstam) para FlightGear, con licencia <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html" style="color:inherit">GNU GPL v2</a>, recortados y mezclados. Ciudad, público, olas, lluvia, fuego, vidrios y escombros: OpenGameArt, Freesound y Kenney, de dominio público (CC0).</p></details>
 <p style="font-size:13px;opacity:.8;margin-top:8px">Calles: © colaboradores de OpenStreetMap (ODbL). Costa trazada a mano sobre esas calles; el conurbano es aproximado.</p></div></section>
 
 <style>#stick,#tb{display:none}.tactil.vuelo #stick{display:grid;place-items:center;position:fixed;left:20px;bottom:20px;width:150px;height:150px;border-radius:50%;background:rgba(10,30,44,.4);border:2px solid rgba(143,205,240,.6);touch-action:none}#stick i{width:60px;height:60px;border-radius:50%;background:rgba(143,205,240,.65)}.tactil.vuelo #tb{display:grid;grid-template-columns:repeat(3,64px);gap:8px;position:fixed;right:14px;bottom:18px}#tb button{height:52px;padding:0;text-align:center;font-size:13px;touch-action:none;background:rgba(10,30,44,.55)}</style>
 <div id="stick"><i></i></div><div id="tb"><button data-a="tgt">Blanco</button><button data-a="flare">Beng.</button><button data-a="up">Pot +</button><button data-a="cam">Cámara</button><button data-a="msl">Misil</button><button data-a="dn">Pot −</button><button data-a="pause">Pausa</button><button data-a="gear">Tren</button><button data-a="gun">Fuego</button></div>
 
 <script type="application/json" id="mapa">/*MAPA*/</script>
+<script type="application/json" id="muestras">/*SON*/</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
 <script>window.THREE||document.write('<script src="https://unpkg.com/three@0.160.1/build/three.min.js"><\/script>')</script>
 <script>
