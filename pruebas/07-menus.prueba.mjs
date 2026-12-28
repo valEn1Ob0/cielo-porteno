@@ -131,12 +131,16 @@ export default {
         await p.evaluate(
           "window._s = stepWorld; window._n = 0; stepWorld = (d) => { if (_n++ < 3) throw new Error('falla de prueba'); _s(d); }",
         );
+        // el aviso se borra solo: se lo espera apenas aparece
+        await p.waitForFunction("!$('aviso').hidden && /Algo falló/.test($('aviso').textContent)", null, {
+          timeout: 60000,
+        });
         await p.cuadros(12);
         p.problemas = p.problemas.filter((q) => !/falla de prueba/.test(q));
         const r = await p.evaluate(
-          "[state, DIAG.roto, $('aviso').hidden, DIAG.err.length, DIAG.err[0].n, /falla de prueba/.test(informe())]",
+          '[state, DIAG.roto, DIAG.err.length, DIAG.err[0].n, /falla de prueba/.test(informe())]',
         );
-        igual(r, ['fly', false, false, 1, 3, true], 'sigue volando y avisa');
+        igual(r, ['fly', false, 1, 3, true], 'sigue volando y avisa');
       },
       juego,
     ],
