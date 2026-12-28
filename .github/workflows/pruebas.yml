@@ -1,0 +1,47 @@
+# Revisa y prueba el juego en cada cambio que llega a main y en cada propuesta de cambio
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Revisar el código
+        run: npm run revisar
+      - name: Probar el juego en Chrome
+        run: npm run probar
+        env:
+          ANGLE: swiftshader
+      - name: Guardar el juego armado
+        uses: actions/upload-artifact@v7
+        with:
+          name: cielo-porteno
+          path: dist/index.html
+          retention-days: 14
+      - name: Guardar capturas si algo falló
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: capturas
+          path: pruebas/salida
+          if-no-files-found: ignore
+          retention-days: 7

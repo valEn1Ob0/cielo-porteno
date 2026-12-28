@@ -39,6 +39,14 @@ Si Chrome está en otro lugar: `CHROME=/ruta/a/chrome npm run probar`.
 
 Los archivos de `src` se unen en el orden de `src/orden.json` y comparten los mismos nombres. Si agregás un archivo, sumalo a esa lista. `npm run revisar` avisa si dos cosas se llaman igual.
 
+## Cómo sale una versión
+
+1. Escribir en `CAMBIOS.md` qué cambió, debajo de `## 0.11.0, fecha`.
+2. `npm run version:nueva 0.11.0` sube el número, hace el commit y pone la etiqueta.
+3. `git push origin main v0.11.0` la envía.
+
+GitHub la revisa, corre las pruebas y, solo si todo pasa, crea la versión con el juego para descargar y sus notas. Las que empiezan con 0 salen marcadas como versión previa. Además, cada cambio que llega a `main` se prueba solo.
+
 ## Reglas
 
 - Ninguna versión sale con una prueba en rojo.

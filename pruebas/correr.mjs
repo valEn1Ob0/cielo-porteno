@@ -17,7 +17,7 @@ const RUIDO = /deprecated|ERR_|GPU stall|GL Driver|fonts|Playback|AudioContext w
 const navegador = await chromium.launch({
   executablePath: CHROME,
   args: [
-    '--use-angle=vulkan',
+    `--use-angle=${process.env.ANGLE || 'vulkan'}`,
     '--enable-unsafe-swiftshader',
     '--ignore-gpu-blocklist',
     '--enable-gpu',

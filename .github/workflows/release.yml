@@ -1,0 +1,63 @@
+# Al subir una etiqueta v1.2.3 revisa, prueba y crea la versión descargable con sus notas
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: La etiqueta, el proyecto y las notas dicen la misma versión
+        run: node herramientas/version.mjs verificar "$GITHUB_REF_NAME"
+      - name: Revisar el código
+        run: npm run revisar
+      - name: Probar el juego en Chrome
+        run: npm run probar
+        env:
+          ANGLE: swiftshader
+      - name: Preparar los archivos
+        run: node herramientas/version.mjs paquete
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: dist/release
+          if-no-files-found: error
+          retention-days: 7
+
+  # solo este paso puede escribir en el repositorio
+  publicar:
+    needs: armar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      - name: Crear la versión
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          pre=""
+          case "$GITHUB_REF_NAME" in v0.*) pre="--prerelease" ;; esac
+          mv release/notas.md .
+          gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "Cielo Porteño ${GITHUB_REF_NAME#v}" --notes-file notas.md $pre
