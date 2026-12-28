@@ -798,8 +798,7 @@ function makeLandmarks() {
       }
     }
     o.castShadow = o.receiveShadow = true;
-    o.frustumCulled = false;
-    scene.add(o);
+    trocear(o, 1024, 140); // un hito que cae puede terminar a su propia altura de distancia
   });
   for (const s of sol) if (LMD[s[4]]) LMD[s[4]].solids.push(s);
   for (const k in LMD) {

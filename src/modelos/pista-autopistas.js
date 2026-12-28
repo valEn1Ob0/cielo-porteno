@@ -154,8 +154,7 @@ function makeHighways() {
   );
   const me = new THREE.Mesh(h, m);
   me.castShadow = me.receiveShadow = true;
-  me.frustumCulled = false;
-  scene.add(me);
+  trocear(me, 2048);
   const im = new THREE.InstancedMesh(
       new THREE.CylinderGeometry(1.1, 1.1, 1, 10),
       new THREE.MeshStandardMaterial({ color: 0xa8a49a, roughness: 0.9 }),
@@ -557,8 +556,7 @@ function makeMarks(M) {
   );
   const me = new THREE.Mesh(g, m);
   me.receiveShadow = true;
-  me.frustumCulled = false;
-  scene.add(me);
+  trocear(me, 4096);
 }
 /* muro costero siguiendo la costa real */
 function makeWalls(M) {

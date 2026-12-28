@@ -1,4 +1,5 @@
 /* ===== Audio: grabaciones reales mezcladas por capas, sonidos en 3D con retardo real, radio, alarmas y musica =====
+   Este juego se publica con la misma licencia que las grabaciones de los cazas, GNU GPL v2.
    Cazas (motor, postcombustion, cañon M61, misiles, tren, truenos): proyectos F-16 y F-14 de FlightGear, licencia GNU GPL v2.
    F-16: github.com/NikolaiVChr/f16, sonidos de Carsten "GEED" Brueggmann, Timi "MrChillStorm" y colaboradores.
    F-14: github.com/FGMEMBERS/f-14b, Richard Harrison, Enrique Laso, Alexis Bory y Anders Gidenstam.

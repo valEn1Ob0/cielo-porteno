@@ -8,10 +8,7 @@ function bench() {
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
     };
   const keep = camera.position.clone();
-  camera.position.set(wx(1384), 90, wz(1080));
-  camera.up.copy(AXU);
-  camera.lookAt(wx(1381), 40, wz(915));
-  aimShadow(camera.position.x, 90, camera.position.z, 0, -1);
+  sobreElCentro();
   const med = (k) => {
     Q = QUAL[k];
     dynS = 1;
@@ -51,6 +48,8 @@ async function paso(t, p) {
 async function boot() {
   try {
     await paso('Trazando la costa del Río de la Plata', 6);
+    /* los carteles y la cabina se pintan con estas letras: tienen que estar antes */
+    await Promise.all([...document.fonts].map((f) => f.load().catch(() => 0)));
     const M = JSON.parse($('mapa').textContent);
     buildSDF(M);
     await paso('Levantando manzanas y edificios', 18);
@@ -156,7 +155,9 @@ async function boot() {
     U.uCam.value.copy(P.pos);
     await paso('Listo para despegar', 97);
     camera.position.copy(P.pos);
-    R3.compile(scene, camera);
+    await prepararGPU((k) => {
+      $('c-t').textContent = `Preparando tu placa de video, ${Math.round(k * 100)}%`;
+    });
     scene.remove(warm.grp);
     if (SET.q === 'auto' && !window.__test) {
       await paso('Midiendo tu placa de video', 99);
@@ -201,8 +202,4 @@ async function boot() {
     window.__err = e.stack;
   }
 }
-if (window.THREE) boot();
-else {
-  $('err-t').textContent = 'No se pudo cargar three.js. Revisá tu conexión y recargá la página.';
-  show('error');
-}
+boot();

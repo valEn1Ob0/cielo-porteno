@@ -15,6 +15,7 @@ const QUAL = {
     ssr: 0,
     card: 60,
     det: 0.4,
+    shn: 3,
   },
   media: {
     s: 0.85,
@@ -31,6 +32,7 @@ const QUAL = {
     ssr: 0,
     card: 220,
     det: 0.7,
+    shn: 2,
   },
   alta: {
     s: 1,
@@ -47,6 +49,7 @@ const QUAL = {
     ssr: 1,
     card: 480,
     det: 1.1,
+    shn: 2,
   },
   ultra: {
     s: 1,
@@ -63,6 +66,7 @@ const QUAL = {
     ssr: 1,
     card: 900,
     det: 1.9,
+    shn: 1,
   },
 };
 let Q = QUAL.alta,
@@ -180,7 +184,8 @@ function renderFrame(dt, nearMask) {
   G.water.material.uniforms.uCc.value.set(Math.round(camera.position.x), 0, Math.round(camera.position.z));
   lod();
   _m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-  if (!havePrev) {
+  const corte = !havePrev;
+  if (corte) {
     _pvp.copy(_m);
     havePrev = true;
     G.trst = 1;
@@ -195,6 +200,12 @@ function renderFrame(dt, nearMask) {
   c.uIP.value.copy(camera.projectionMatrixInverse);
   c.uCW.value.setFromMatrix4(camera.matrixWorld);
   G.sun.shadow.radius = frameN % 64;
+  /* la sombra de la ciudad casi no cambia de un cuadro a otro: se rehace cada Q.shn, o enseguida si cambio la vista */
+  const sl = U.uShC.value.distanceToSquared(G.shU) > 3600;
+  if (frameN % Q.shn === 0 || sl || corte || !G.sun.shadow.map) {
+    G.sun.shadow.needsUpdate = true;
+    G.shU.copy(U.uShC.value);
+  }
   if (G.pre) G.pre();
   R3.setRenderTarget(RT.sc);
   R3.setClearColor(0, 0);
@@ -394,6 +405,8 @@ function initGfx(canvas) {
   G.sun.shadow.camera.far = 6000;
   G.sun.shadow.bias = -0.0004;
   G.sun.shadow.normalBias = 0.9;
+  G.sun.shadow.autoUpdate = false;
+  G.shU = V3(1e9, 0, 0);
   scene.add(G.sun, G.sun.target);
   G.sun2 = new THREE.DirectionalLight(0xffffff, 1);
   G.sun2.castShadow = true;

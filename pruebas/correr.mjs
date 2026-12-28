@@ -11,14 +11,22 @@ const AQUI = path.dirname(fileURLToPath(import.meta.url)),
   RAIZ = path.dirname(AQUI);
 /* se sirve por http, como lo va a abrir la gente, y no como archivo suelto */
 const pagina = fs.readFileSync(path.join(RAIZ, 'dist', 'index.html'));
+/* /lenta imita una conexión lenta: manda todo menos los sonidos y espera a que la prueba suelte el resto */
+const corte = pagina.indexOf('<script type="application/json" id="muestras">');
+let soltar = () => 0;
 const servidor = http.createServer((q, r) => {
+  if (q.url === '/lenta') {
+    r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    r.write(pagina.subarray(0, corte));
+    soltar = () => r.end(pagina.subarray(corte));
+    return;
+  }
   const ok = q.url === '/';
   r.writeHead(ok ? 200 : 404, { 'content-type': 'text/html; charset=utf-8' });
   r.end(ok ? pagina : '');
 });
 await new Promise((r) => servidor.listen(0, '127.0.0.1', r));
 const JUEGO = `http://127.0.0.1:${servidor.address().port}/`;
-const TRES = path.join(RAIZ, 'node_modules', 'three', 'build', 'three.min.js');
 const CHROME = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/chromium'].find((f) => fs.existsSync(f));
 const AYUDAS = fs.readFileSync(path.join(AQUI, 'ayudas.js'), 'utf8');
 const RUIDO = /deprecated|ERR_|GPU stall|GL Driver|fonts|favicon|404|Playback|AudioContext was not allowed/;
@@ -43,6 +51,7 @@ async function abrir({
   celular = false,
   mando = false,
   ajustes = {},
+  lenta = false,
 } = {}) {
   const cx = await navegador.newContext({
     viewport: { width: ancho, height: alto },
@@ -54,10 +63,13 @@ async function abrir({
   p.problemas = [];
   p.on('console', (m) => m.type() === 'error' && !RUIDO.test(m.text()) && p.problemas.push(m.text().slice(0, 300)));
   p.on('pageerror', (e) => p.problemas.push((e.stack || e.message).slice(0, 300)));
+  /* el juego no puede pedir nada a otros sitios: lo que intente se corta y queda anotado */
+  p.externos = [];
   await p.route('**/*', (r) => {
     const u = r.request().url();
-    if (u.includes('three.min.js')) return r.fulfill({ path: TRES, contentType: 'text/javascript' });
-    return u.startsWith(JUEGO) || /^(data|blob):/.test(u) ? r.continue() : r.abort();
+    if (u.startsWith(JUEGO) || /^(data|blob):/.test(u)) return r.continue();
+    p.externos.push(u);
+    return r.abort();
   });
   await p.addInitScript(
     ([lab, pad, aj]) => {
@@ -80,7 +92,8 @@ async function abrir({
     },
     [laboratorio, mando, ajustes],
   );
-  await p.goto(JUEGO);
+  p.soltar = () => soltar();
+  await p.goto(JUEGO + (lenta ? 'lenta' : ''), { waitUntil: lenta ? 'commit' : 'load' });
   if (laboratorio) {
     await p.waitForFunction('window.__ready||window.__err', null, { timeout: 90000 });
     cierto(!(await p.evaluate('window.__err||""')), 'el juego no arrancó');

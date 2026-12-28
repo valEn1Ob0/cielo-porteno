@@ -77,6 +77,44 @@ const HF = {
   generateMipmaps: false,
 };
 let R3, scene, camera;
+/* parte una malla fija enorme en cuadrados de lado L, para no mandar a la placa lo que no se ve ni da sombra a la vista.
+   Los vertices son los mismos (los destrozos los siguen moviendo): solo se reparte que triangulos dibuja cada trozo.
+   margen: cuanto se puede correr un vertice despues; sirve(x, z): false descarta el triangulo */
+function trocear(me, L, margen = 4, sirve = null) {
+  const g = me.geometry,
+    P = g.attributes.position,
+    I = g.index,
+    n = I ? I.count : P.count,
+    por = new Map();
+  for (let i = 0; i < n; i += 3) {
+    const a = I ? I.getX(i) : i,
+      b = I ? I.getX(i + 1) : i + 1,
+      c = I ? I.getX(i + 2) : i + 2,
+      x = (P.getX(a) + P.getX(b) + P.getX(c)) / 3,
+      z = (P.getZ(a) + P.getZ(b) + P.getZ(c)) / 3;
+    if (sirve && !sirve(x, z)) continue;
+    const k = Math.floor(x / L) * 4096 + Math.floor(z / L);
+    (por.get(k) || por.set(k, []).get(k)).push(a, b, c);
+  }
+  const caja = new THREE.Box3(),
+    v = V3(0, 0, 0),
+    r = [];
+  for (const T of por.values()) {
+    const h = new THREE.BufferGeometry();
+    for (const k in g.attributes) h.setAttribute(k, g.attributes[k]);
+    h.setIndex(T);
+    caja.makeEmpty();
+    for (const i of T) caja.expandByPoint(v.fromBufferAttribute(P, i));
+    h.boundingSphere = caja.getBoundingSphere(new THREE.Sphere());
+    h.boundingSphere.radius += margen;
+    const o = new THREE.Mesh(h, me.material);
+    o.castShadow = me.castShadow;
+    o.receiveShadow = me.receiveShadow;
+    scene.add(o);
+    r.push(o);
+  }
+  return r;
+}
 /* dos cascadas de sombra: luz 0 = ciudad, luz 1 = entorno inmediato del avion */
 THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(
   /(DirectionalLightShadow directionalLightShadow;\s*#endif)\s*#pragma unroll_loop_start[\s\S]*?#pragma unroll_loop_end/,

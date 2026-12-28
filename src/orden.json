@@ -54,6 +54,7 @@
   "interfaz/hud",
   "interfaz/menus",
   "nucleo/bucle",
+  "nucleo/preparacion",
   "nucleo/arranque",
   "repeticion/grabacion",
   "repeticion/lectura",

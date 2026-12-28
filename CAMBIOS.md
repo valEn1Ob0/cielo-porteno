@@ -2,6 +2,11 @@
 
 ## 0.11.0, sin fecha
 
+- El juego es software libre, con licencia GNU GPL versión 2.
+- Anda sin conexión: el motor 3D y las letras vienen adentro del archivo.
+- Arranca sin esperar a que bajen los sonidos.
+- Todos los efectos se preparan durante la carga, así el primer disparo, la primera explosión y la lluvia ya no traban la imagen.
+- La placa de video trabaja menos, con la misma imagen: cerca de un 40% menos de triángulos en calidad baja.
 - Cada sonido tiene anotado de dónde sale y con qué licencia.
 - Los aviones tienen nombre propio: Carancho y Chimango. Las cisternas son Pelícano y Cigüeña.
 - Una escultura nueva, El Remolino, en lugar de una con autor.
