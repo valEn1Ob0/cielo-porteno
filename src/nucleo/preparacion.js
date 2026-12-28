@@ -10,6 +10,7 @@ function encargarProgramas() {
   R3.render = (s, c) => R3.compile(s, c);
   try {
     if (FX.on) stepFX(0);
+    if (!SKY.wb) bakeShadows(true); // si se carga de noche, las sombras largas de la ciudad recien se usan al amanecer
     FX.live = 1;
     G.rain.visible = true;
     renderFrame(1 / 60, 34);
