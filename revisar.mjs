@@ -47,5 +47,21 @@ for (const m of r.messages) {
   if (m.severity === 2) errores++;
   console.log(`${m.severity === 2 ? 'ERROR' : 'aviso'}  src/${f}.js:${l}  ${m.message}`);
 }
-console.log(`${errores} errores, ${r.messages.length - errores} avisos`);
+/* licencias: cada sonido con su origen anotado, y nada de nombres de aviones reales en lo que ve la gente */
+const aqui = (f) => new URL(f, import.meta.url);
+const origen = JSON.parse(fs.readFileSync(aqui('recursos/sonidos/origen.json'), 'utf8'));
+const mp3 = fs.readdirSync(aqui('recursos/sonidos/')).filter((f) => f.endsWith('.mp3'));
+const falla = (m) => {
+  errores++;
+  console.log('ERROR  ' + m);
+};
+for (const f of mp3)
+  if (origen[f.slice(0, -4)]?.licencia !== 'CC0') falla(`recursos/sonidos/${f}: falta su origen CC0`);
+for (const k in origen) if (!mp3.includes(k + '.mp3')) falla(`origen.json nombra ${k}, que no existe`);
+const visible = fuente().replace(/\/\*[\s\S]*?\*\//g, '') + fs.readFileSync(aqui('src/pagina.html'), 'utf8');
+const real = visible.match(
+  /\b(F-1[4568]|KC-1\d\d|MiG-\d+|Su-\d+|Tomcat|Lockheed|Grumman|Boeing|Airbus|Sidewinder|Floralis)\b/g,
+);
+if (real) falla('nombres reales a la vista: ' + [...new Set(real)].join(', '));
+console.log(`${errores} errores, ${r.messages.filter((m) => m.severity === 1).length} avisos`);
 process.exit(errores ? 1 : 0);

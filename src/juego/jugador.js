@@ -125,7 +125,7 @@ function resetPlayer() {
     }
     P.wp = 'msl';
     if (f && SET.av === 'f16')
-      setTimeout(() => state === 'fly' && say('El F-16 no opera en portaaviones: salís con el F-14', 5), 400);
+      setTimeout(() => state === 'fly' && say('El Chimango no opera en portaaviones: salís con el Carancho', 5), 400);
   }
   clearDamage(G.pj);
   if (SK() === 'porta') {

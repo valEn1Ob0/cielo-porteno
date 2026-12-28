@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.11.0, sin fecha
+
+- Los 51 sonidos están hechos con grabaciones de dominio público y síntesis propia.
+- Los aviones tienen nombre propio: Carancho y Chimango. Las cisternas son Pelícano y Cigüeña.
+- Una escultura nueva, El Remolino, en lugar de una con autor.
+
 ## 0.10.1, 28 de diciembre de 2026
 
 - Cada cambio se prueba solo en GitHub antes de aceptarse.

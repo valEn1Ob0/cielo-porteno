@@ -233,42 +233,38 @@ function makeLandmarks() {
     }
     solid(11, 20);
   }
-  // Floralis Generica
-  at('floralis');
+  // El Remolino: escultura inventada para el juego, cuatro cintas de acero que suben girando
+  at('remolino');
   {
     cyl(12, 12, 0.5, 0, 0.2, 0, 0x4a5d60, gl, 40);
-    for (let i = 0; i < 6; i++) {
-      const P = [],
-        n = 9;
+    cyl(2.6, 3.2, 1.1, 0, 0.5, 0, 0x8b8f90, st, 24);
+    for (let i = 0; i < 4; i++) {
+      const n = 26,
+        v = [],
+        ix = [];
       for (let k = 0; k <= n; k++) {
         const t = k / n,
-          r = 1 + 10.5 * Math.sin(t * 1.35),
-          y = 1 + 11 * t * t,
-          w = 3.4 * Math.sin(Math.PI * (t * 0.86 + 0.07));
-        P.push([r, y, -w], [r + 0.0, y + 0.35, 0], [r, y, w]);
+          a = i * 1.571 + t * 4.1,
+          r = 1.6 + 5.2 * Math.sin(0.25 + t * 2.75),
+          y = 1.4 + 13.5 * t,
+          w = 0.35 + 1.15 * Math.sin(Math.PI * (0.12 + t * 0.8));
+        for (const q of [-1, 0, 1]) v.push(Math.cos(a) * (r - q * 0.35), y + q * w, Math.sin(a) * (r - q * 0.35));
+        if (k < n)
+          for (let q = 0; q < 2; q++) {
+            const b = k * 3 + q;
+            ix.push(b, b + 3, b + 1, b + 1, b + 3, b + 4, b, b + 1, b + 3, b + 1, b + 4, b + 3);
+          }
       }
-      const v = [],
-        ix = [];
-      P.forEach((p) => v.push(...p));
-      for (let k = 0; k < n; k++)
-        for (let q = 0; q < 2; q++) {
-          const a = k * 3 + q;
-          ix.push(a, a + 3, a + 1, a + 1, a + 3, a + 4, a, a + 1, a + 3, a + 1, a + 4, a + 3);
-        }
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
       g.setIndex(ix);
       const h = g.toNonIndexed();
       h.computeVertexNormals();
-      h.rotateY((i * Math.PI) / 3);
-      const ii = [];
-      for (let q = 0; q < h.attributes.position.count; q++) ii.push(q);
-      h.setIndex(ii);
-      put(h, 0xe6ecef, gl);
+      h.setIndex([...Array(h.attributes.position.count).keys()]);
+      put(h, i % 2 ? 0xb8683a : 0xd9dee0, gl);
     }
-    for (let i = 0; i < 4; i++)
-      cyl(0.12, 0.16, 6.5, Math.cos(i * 1.57) * 0.8, 1, Math.sin(i * 1.57) * 0.8, 0xd8dde0, gl, 8);
-    solid(11, 13);
+    for (let i = 0; i < 8; i++) sph(0.3, Math.cos(i * 0.785) * 10.6, 0.8, Math.sin(i * 0.785) * 10.6, 0xffd9a0, em, 1);
+    solid(8, 15);
   }
   // Estadios
   const stadium = (k, r, a, b, h, c1, c2, steep) => {

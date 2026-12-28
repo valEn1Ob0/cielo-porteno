@@ -412,7 +412,7 @@ function stepCockpit(dt) {
   g.textAlign = 'left';
   g.fillText('MOT', 18, 30);
   (PLN().one
-    ? [[200, 'F100']]
+    ? [[200, 'RPM']]
     : [
         [110, 'IZQ'],
         [290, 'DER'],

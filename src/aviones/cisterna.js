@@ -14,8 +14,8 @@ const TK = {
   },
   TKP = { cx: 0, cz: 0, H: 2400, R: 2700, y: 820, a: 0.72 };
 const TKD = {
-  hose: { n: 'KC-130', v: 90, kt: 230, dr: [14.6, -3.4, 25], pr: [1.02, 0.62, -7.7], r: 75 },
-  boom: { n: 'KC-135', v: 114, kt: 300, dr: [0, -8.2, 31], pr: [0, 0.78, -0.6], r: 90 },
+  hose: { n: 'Pelícano', v: 90, kt: 230, dr: [14.6, -3.4, 25], pr: [1.02, 0.62, -7.7], r: 75 },
+  boom: { n: 'Cigüeña', v: 114, kt: 300, dr: [0, -8.2, 31], pr: [0, 0.78, -0.6], r: 90 },
 };
 const tkKind = () => (PLN().one ? 'boom' : 'hose');
 function buildTanker(k) {

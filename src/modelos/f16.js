@@ -1,4 +1,4 @@
-/* --- modelo del F-16 --- */
+/* --- modelo del Chimango, monomotor (f16 en el código) --- */
 function buildF16() {
   const j = new THREE.Group(),
     b = new THREE.Group();
