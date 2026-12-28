@@ -2,7 +2,7 @@
 
 ## 0.11.0, sin fecha
 
-- Los 51 sonidos están hechos con grabaciones de dominio público y síntesis propia.
+- Cada sonido tiene anotado de dónde sale y con qué licencia.
 - Los aviones tienen nombre propio: Carancho y Chimango. Las cisternas son Pelícano y Cigüeña.
 - Una escultura nueva, El Remolino, en lugar de una con autor.
 
