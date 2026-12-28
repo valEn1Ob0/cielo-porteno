@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.10.1, 28 de diciembre de 2026
+
+- Cada cambio se prueba solo en GitHub antes de aceptarse.
+- Cada versión sale sola, con el juego para descargar y sus notas, únicamente si pasan todas las pruebas.
+
 ## 0.10.0, 27 de diciembre de 2026
 
 - El proyecto pasa a tener historial, código dividido en 63 archivos y un comando para armarlo.

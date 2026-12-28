@@ -1,6 +1,6 @@
 {
   "name": "cielo-porteno",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "private": true,
   "type": "module",
   "description": "Simulador de combate aéreo en 3D sobre Buenos Aires, para navegador",
