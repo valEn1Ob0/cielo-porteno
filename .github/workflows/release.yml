@@ -1,21 +1,25 @@
-# Al subir una etiqueta v1.2.3 revisa, prueba y crea la versión descargable con sus notas
+# Actions > Release > Run workflow: revisa, prueba y crea la versión que dice package.json,
+# con el juego para descargar y sus notas
 name: Release
 
 on:
-  push:
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release
   cancel-in-progress: false
 
 jobs:
   armar:
+    # las versiones salen únicamente de main
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -23,8 +27,17 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: La etiqueta, el proyecto y las notas dicen la misma versión
-        run: node herramientas/version.mjs verificar "$GITHUB_REF_NAME"
+      - name: La versión tiene notas y todavía no salió
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(node herramientas/version.mjs verificar)
+          if gh release view "v$v" >/dev/null 2>&1; then
+            echo "::error::La $v ya salió. Subí el número con npm run version:nueva"
+            exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Revisar el código
         run: npm run revisar
       - name: Probar el juego en Chrome
@@ -56,8 +69,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.armar.outputs.version }}
         run: |
           pre=""
-          case "$GITHUB_REF_NAME" in v0.*) pre="--prerelease" ;; esac
+          case "$VERSION" in 0.*) pre="--prerelease" ;; esac
           mv release/notas.md .
-          gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "Cielo Porteño ${GITHUB_REF_NAME#v}" --notes-file notas.md $pre
+          gh release create "v$VERSION" release/* --target "$GITHUB_SHA" --title "Cielo Porteño $VERSION" --notes-file notas.md $pre

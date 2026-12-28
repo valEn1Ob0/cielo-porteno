@@ -1,6 +1,7 @@
 /* Corre las pruebas en un Chrome sin ventana: node pruebas/correr.mjs [filtro]
    Cada archivo *.prueba.mjs exporta { nombre, casos: [[titulo, funcion]] }. */
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
@@ -8,11 +9,19 @@ import { Falla, cierto } from './afirmar.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url)),
   RAIZ = path.dirname(AQUI);
-const JUEGO = pathToFileURL(path.join(RAIZ, 'dist', 'index.html')).href;
+/* se sirve por http, como lo va a abrir la gente, y no como archivo suelto */
+const pagina = fs.readFileSync(path.join(RAIZ, 'dist', 'index.html'));
+const servidor = http.createServer((q, r) => {
+  const ok = q.url === '/';
+  r.writeHead(ok ? 200 : 404, { 'content-type': 'text/html; charset=utf-8' });
+  r.end(ok ? pagina : '');
+});
+await new Promise((r) => servidor.listen(0, '127.0.0.1', r));
+const JUEGO = `http://127.0.0.1:${servidor.address().port}/`;
 const TRES = path.join(RAIZ, 'node_modules', 'three', 'build', 'three.min.js');
 const CHROME = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/chromium'].find((f) => fs.existsSync(f));
 const AYUDAS = fs.readFileSync(path.join(AQUI, 'ayudas.js'), 'utf8');
-const RUIDO = /deprecated|ERR_|GPU stall|GL Driver|fonts|Playback|AudioContext was not allowed/;
+const RUIDO = /deprecated|ERR_|GPU stall|GL Driver|fonts|favicon|404|Playback|AudioContext was not allowed/;
 
 const navegador = await chromium.launch({
   executablePath: CHROME,
@@ -24,6 +33,8 @@ const navegador = await chromium.launch({
     '--autoplay-policy=no-user-gesture-required',
   ],
 });
+const contarCuadros = (p) =>
+  p.evaluate(`window.__cuadros = 0; window.__update = update; update = (d) => { __cuadros++; __update(d); }; 0`);
 /* laboratorio: el juego cargado pero quieto, para avanzarlo a mano. jugando: el juego real, con su bucle */
 async function abrir({
   laboratorio = true,
@@ -46,14 +57,13 @@ async function abrir({
   await p.route('**/*', (r) => {
     const u = r.request().url();
     if (u.includes('three.min.js')) return r.fulfill({ path: TRES, contentType: 'text/javascript' });
-    return /^(file|data|blob):/.test(u) ? r.continue() : r.abort();
+    return u.startsWith(JUEGO) || /^(data|blob):/.test(u) ? r.continue() : r.abort();
   });
   await p.addInitScript(
     ([lab, pad, aj]) => {
       if (lab) window.__test = 1;
       window.__snap = 1;
-      if (!sessionStorage.getItem('listo')) {
-        sessionStorage.setItem('listo', '1');
+      if (!localStorage.getItem('cieloporteno')) {
         localStorage.setItem('cieloporteno', JSON.stringify({ q: 'baja', tut: true, ...aj }));
       }
       if (pad) {
@@ -77,11 +87,21 @@ async function abrir({
     await p.evaluate(AYUDAS);
     await p.evaluate('sembrar(7)');
   } else await p.waitForFunction("!document.getElementById('menu').hidden", null, { timeout: 200000 });
-  p.boton = async (i, ms = 350) => {
+  /* espera n cuadros del juego, no segundos: da lo mismo en una máquina rápida o lenta */
+  if (!laboratorio) await contarCuadros(p);
+  p.cuadros = async (n = 3) => {
+    const c = await p.evaluate('window.__cuadros');
+    await p.waitForFunction((m) => window.__cuadros >= m, c + n, { timeout: 120000 });
+  };
+  p.tecla = async (k) => {
+    await p.keyboard.press(k);
+    await p.cuadros();
+  };
+  p.boton = async (i) => {
     await p.evaluate((i) => (__pad.buttons[i] = { pressed: true, value: 1 }), i);
-    await p.waitForTimeout(ms);
+    await p.cuadros();
     await p.evaluate((i) => (__pad.buttons[i] = { pressed: false, value: 0 }), i);
-    await p.waitForTimeout(ms);
+    await p.cuadros();
   };
   p.foto = (n) => p.screenshot({ path: path.join(AQUI, 'salida', n + '.png'), timeout: 120000 });
   return p;
@@ -127,6 +147,7 @@ for (const f of fs
   if (p) await p.context().close();
 }
 await navegador.close();
+servidor.close();
 console.log(`\n${bien} bien, ${mal.length} con fallas, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 for (const m of mal) console.log('  ' + m);
 process.exit(mal.length ? 1 : 0);

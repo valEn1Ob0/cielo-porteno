@@ -38,7 +38,7 @@ export default {
         await p.evaluate(
           `SET.q = 'baja'; apply(); retrato(); window.r1 = retrato(); window.r2 = retrato(); window.gpuX = R3.getContext().getExtension('WEBGL_lose_context'); gpuX.loseContext(); 0`,
         );
-        await p.waitForTimeout(500);
+        await p.waitForFunction('DIAG.gpu', null, { timeout: 60000 });
         igual(
           await p.evaluate(`[DIAG.gpu, state, $('gpu').hidden]`),
           [true, 'pause', false],
@@ -64,7 +64,7 @@ export default {
         await p.evaluate(
           `SET.q = 'media'; apply(); start('libre'); palanca(); avanzar(0.2); mirar(2); window.gpuX = R3.getContext().getExtension('WEBGL_lose_context'); gpuX.loseContext(); 0`,
         );
-        await p.waitForTimeout(400);
+        await p.waitForFunction('DIAG.gpu', null, { timeout: 60000 });
         await p.evaluate('gpuX.restoreContext()');
         await p.waitForFunction('!DIAG.gpu', null, { timeout: 60000 });
         igual(await p.evaluate('Q === QUAL.baja'), true, 'calidad baja');
