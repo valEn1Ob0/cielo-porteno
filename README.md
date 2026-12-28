@@ -1,6 +1,6 @@
 # Cielo Porteño
 
-Simulador de combate aéreo en 3D sobre Buenos Aires, gratuito y para navegador. Todo el juego sale en un solo archivo HTML.
+Simulador de combate aéreo en 3D sobre Buenos Aires, gratuito y para navegador. Todo el juego sale en un solo archivo HTML que anda sin conexión.
 
 ## Empezar
 
@@ -18,6 +18,8 @@ npm run todo      # revisar y probar, antes de cada versión
 Para correr una parte: `node pruebas/correr.mjs 03` o `node pruebas/correr.mjs 07 mando`.
 Si Chrome está en otro lugar: `CHROME=/ruta/a/chrome npm run probar`.
 
+Firefox y el motor de Safari se prueban solos en GitHub, con `pruebas/navegadores.mjs`.
+
 ## Cómo está organizado
 
 | Carpeta | Qué hay |
@@ -33,7 +35,7 @@ Si Chrome está en otro lugar: `CHROME=/ruta/a/chrome npm run probar`.
 | `src/sonido` | banco de sonidos, mezcla, voces y música |
 | `src/repeticion` | grabación, director de cámaras y modo foto |
 | `src/interfaz` | datos en pantalla, menús, hangar e informe |
-| `recursos` | mapa y grabaciones |
+| `recursos` | mapa, grabaciones y letras |
 | `pruebas` | pruebas automáticas |
 | `herramientas` | programas que arman el mapa, los sonidos y las versiones |
 
@@ -53,3 +55,7 @@ GitHub la revisa, corre las pruebas y, solo si todo pasa, crea la etiqueta y la 
 - Cada falla que aparezca se convierte primero en una prueba y después se arregla.
 - Cada sonido, letra, imagen o dato nuevo se anota en `LICENCIAS.md` antes de entrar.
 - El juego no envía nada: el informe de problemas se muestra y se copia a mano.
+
+## Licencia
+
+Copyright (C) 2026 valEn1Ob0. Software libre con licencia [GNU GPL versión 2](LICENSE), sin ninguna garantía. Lo que viene de otros autores está en [LICENCIAS.md](LICENCIAS.md). Quien manda un cambio acepta que se publique con esta misma licencia.

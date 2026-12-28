@@ -2,6 +2,9 @@
   "name": "cielo-porteno",
   "version": "0.10.1",
   "private": true,
+  "license": "GPL-2.0-only",
+  "author": "valEn1Ob0",
+  "repository": "github:valEn1Ob0/cielo-porteno",
   "type": "module",
   "description": "Simulador de combate aéreo en 3D sobre Buenos Aires, para navegador",
   "scripts": {

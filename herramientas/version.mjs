@@ -58,7 +58,8 @@ if (orden === 'nueva') {
   fs.writeFileSync(path.join(sal, html), b);
   fs.writeFileSync(path.join(sal, 'SHA256.txt'), `${createHash('sha256').update(b).digest('hex')}  ${html}\n`);
   fs.copyFileSync(en('LICENCIAS.md'), path.join(sal, 'LICENCIAS.md'));
-  const jugar = `**Para jugar:** descargá \`${html}\` y abrilo con Chrome, Edge o Firefox. La primera vez hace falta conexión a internet.`;
+  fs.copyFileSync(en('LICENSE'), path.join(sal, 'LICENSE.txt'));
+  const jugar = `**Para jugar:** descargá \`${html}\` y abrilo con Chrome, Edge o Firefox. Anda sin conexión a internet.\n\nCielo Porteño es software libre, con licencia GNU GPL versión 2. El código de esta versión es el archivo "Source code" de más abajo.`;
   fs.writeFileSync(path.join(sal, 'notas.md'), `${jugar}\n\n## Qué cambió\n\n${notas(v)}\n`);
   console.log(fs.readdirSync(sal).join(', '));
 } else cortar('Usá: nueva, verificar, notas o paquete');
