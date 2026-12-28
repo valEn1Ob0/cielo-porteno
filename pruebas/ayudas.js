@@ -72,6 +72,8 @@ window.retrato = () => {
   palanca();
   poner(wx(1400), 200, wz(1150), -0.1, 0.02, -1);
   T = 100;
+  camS.fov = 62;
+  camS.sh = 0;
   WX.wd = 2.2;
   avanzar(0.3);
   havePrev = false;
