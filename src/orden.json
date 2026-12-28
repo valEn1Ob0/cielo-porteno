@@ -53,6 +53,7 @@
   "destruccion/explosiones",
   "interfaz/hud",
   "interfaz/menus",
+  "nucleo/calidad",
   "nucleo/bucle",
   "nucleo/preparacion",
   "nucleo/arranque",

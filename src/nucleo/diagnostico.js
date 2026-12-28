@@ -89,7 +89,10 @@ function informe() {
   L.push(`Navegador: ${navigator.userAgent}`);
   L.push(`Placa de video: ${nombreGPU()}`);
   L.push(`Pantalla: ${innerWidth} × ${innerHeight}, densidad ${devicePixelRatio || 1}`);
-  L.push(`Calidad: ${SET.q} (${q}), resolución ${Math.round(dynS * 100)}%, ${fpsV} cuadros por segundo`);
+  L.push(
+    `Calidad: ${SET.q} (${q}), resolución ${Math.round(dynS * 100)}%, ${CARGA.n} ${CARGA.n === 1 ? 'cambio' : 'cambios'} de la calidad automática`,
+  );
+  L.push(...textoRitmo());
   L.push(`Prueba inicial: ${bench.ms ? bench.ms.toFixed(1) + ' ms por cuadro' : 'no se midió'}`);
   L.push(`Mando: ${IN.pad ? IN.pad.id : IN.padBlocked ? 'bloqueado por el visor' : 'ninguno'}`);
   L.push(`Sonido: ${AU.on ? AU.c.state : 'apagado'}`);
@@ -165,10 +168,8 @@ function recuperarGPU() {
   U.uN3.value = makeNoise3(96);
   pmrem = new THREE.PMREMGenerator(R3);
   const i = TIER.findIndex((k) => QUAL[k] === Q);
-  Q = QUAL[TIER[Math.min(TIER.length - 1, i + 1)]];
-  dynS = 1;
   RT.w = 0;
-  resize();
+  empezarCarga(TIER[Math.min(TIER.length - 1, i + 1)]);
   fxClear();
   stepSky(0, true);
   if (SKY.wb) bakeShadows(true);
