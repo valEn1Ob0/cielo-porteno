@@ -32,7 +32,8 @@ function bench() {
     const a = med('alta');
     r = a < 7 ? 'ultra' : a < 14 ? 'alta' : 'media';
   }
-  autoQ = r;
+  autoQ = apply.nivel = r;
+  empezarCarga(r);
   bench.ms = m;
   camera.position.copy(keep);
   havePrev = false;
@@ -46,6 +47,7 @@ async function paso(t, p) {
   await pausa_();
 }
 async function boot() {
+  const t0 = performance.now();
   try {
     await paso('Trazando la costa del Río de la Plata', 6);
     /* los carteles y la cabina se pintan con estas letras: tienen que estar antes */
@@ -155,9 +157,11 @@ async function boot() {
     U.uCam.value.copy(P.pos);
     await paso('Listo para despegar', 97);
     camera.position.copy(P.pos);
+    RITMO.ciudad = performance.now() - t0;
     await prepararGPU((k) => {
       $('c-t').textContent = `Preparando tu placa de video, ${Math.round(k * 100)}%`;
     });
+    RITMO.efectos = performance.now() - t0 - RITMO.ciudad;
     scene.remove(warm.grp);
     if (SET.q === 'auto' && !window.__test) {
       await paso('Midiendo tu placa de video', 99);
@@ -190,6 +194,7 @@ async function boot() {
         { capture: true },
       );
     show('menu');
+    RITMO.carga = performance.now();
     $(SET.tut ? 'b-mis' : 'b-tut').focus();
     requestAnimationFrame(tick);
   } catch (e) {

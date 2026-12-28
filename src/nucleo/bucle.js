@@ -3,10 +3,7 @@ let fpsN = 0,
   fpsT = 0,
   fpsV = 0;
 let last = 0,
-  ft = 16,
-  slow = 0,
   menuA = 0;
-const TIER = ['ultra', 'alta', 'media', 'baja'];
 function update(dt) {
   readInput(dt);
   padStatus();
@@ -172,7 +169,9 @@ function update(dt) {
 }
 function tick(now) {
   requestAnimationFrame(tick);
-  let dt = Math.min((now - last) / 1000, 0.1);
+  const real = now - last,
+    c0 = performance.now();
+  let dt = Math.min(real / 1000, 0.1);
   last = now;
   if (dt <= 0) dt = 0.016;
   if (DIAG.gpu || DIAG.roto) {
@@ -190,7 +189,8 @@ function tick(now) {
     fpsN = 0;
     fpsT = now;
   }
-  ajustarCarga(dt);
+  anotarRitmo(real, performance.now() - c0);
+  ajustarCarga(real);
 }
 /* cielo, efectos, escena y datos en pantalla de un cuadro */
 function dibujar(dt, now) {
@@ -230,26 +230,4 @@ function dibujar(dt, now) {
                 : 34,
   );
   drawHud(dt);
-}
-/* resolucion adaptable para sostener la fluidez */
-function ajustarCarga(dt) {
-  if (!document.hidden && dt < 0.1) {
-    ft = lerp(ft, dt * 1000, 0.05);
-    slow += dt;
-    if (slow > 2.2) {
-      slow = 0;
-      if (ft > 24 && dynS > 0.62) {
-        dynS = Math.max(0.62, dynS * 0.86);
-        resize();
-      } else if (ft > 26 && Q !== QUAL.baja) {
-        Q = QUAL[TIER[TIER.findIndex((k) => QUAL[k] === Q) + 1]];
-        dynS = 0.9;
-        ft = 20;
-        resize();
-      } else if (ft < 13.5 && dynS < 1) {
-        dynS = Math.min(1, dynS * 1.08);
-        resize();
-      }
-    }
-  }
 }

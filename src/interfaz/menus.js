@@ -222,13 +222,14 @@ const bind = (id, k, num) => {
 let autoQ = 'media';
 function apply() {
   saveSet();
-  const q0 = Q;
-  Q = QUAL[SET.q === 'auto' ? autoQ : SET.q] || QUAL.media;
+  const k = SET.q === 'auto' ? autoQ : SET.q,
+    nivel = QUAL[k] ? k : 'media';
   OPT.mb = SET.mb;
   OPT.clouds = SET.clouds;
-  if (R3 && (q0 !== Q || !RT.w)) {
-    dynS = 1;
-    resize();
+  /* solo si cambio el nivel pedido: tocar otro ajuste no pierde lo que ya acomodo la calidad automatica */
+  if (R3 && (apply.nivel !== nivel || !RT.w)) {
+    apply.nivel = nivel;
+    empezarCarga(nivel);
   }
 }
 function bindAll() {
