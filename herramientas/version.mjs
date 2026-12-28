@@ -1,6 +1,6 @@
 /* Versiones del juego
-     node herramientas/version.mjs nueva 0.11.0      sube el número, hace el commit y pone la etiqueta
-     node herramientas/version.mjs verificar v0.11.0 controla que etiqueta, proyecto y notas coincidan
+     node herramientas/version.mjs nueva 0.11.0      sube el número y hace el commit
+     node herramientas/version.mjs verificar         controla que la versión tenga notas y la muestra
      node herramientas/version.mjs notas             muestra las notas de la versión actual
      node herramientas/version.mjs paquete           deja en dist/release lo que se descarga */
 import { execFileSync } from 'node:child_process';
@@ -43,12 +43,10 @@ if (orden === 'nueva') {
   execFileSync('npm', ['version', dato, '--no-git-tag-version'], { cwd: RAIZ, stdio: 'ignore' });
   git('add', 'package.json', 'package-lock.json', 'CAMBIOS.md');
   git('commit', '-m', `Versión ${dato}`);
-  git('tag', '-a', `v${dato}`, '-m', `Cielo Porteño ${dato}`);
-  console.log(`Lista la ${dato}. Para que salga: git push origin main v${dato}`);
+  console.log(`Lista la ${dato}. Cuando esté en main: GitHub > Actions > Release > Run workflow`);
 } else if (orden === 'verificar') {
-  if (dato !== `v${actual()}`) cortar(`La etiqueta ${dato} no coincide con package.json, que dice ${actual()}`);
   if (!notas(actual())) cortar(`CAMBIOS.md no tiene notas para la ${actual()}`);
-  console.log(`${dato}: todo coincide`);
+  console.log(actual());
 } else if (orden === 'notas') {
   console.log(notas(actual()));
 } else if (orden === 'paquete') {

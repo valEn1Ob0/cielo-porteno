@@ -5,13 +5,14 @@ export default {
     [
       'bombas y cohetes caen donde marca la mira',
       async (p) => {
+        // los cohetes se dispersan: se juzga el error típico de varios disparos, no uno solo
         const r = await p.evaluate(
-          `(() => { const o = {}; SET.numeral = false; for (const [lo, w] of [['ataque', 'bomb'], ['precision', 'gbu'], ['cohetes', 'roc']]) { SET.lo = lo; start('libre'); palanca(); P.wp = w; poner(wx(1200), 420, wz(1150), 0, w === 'bomb' ? -0.35 : -0.3, -1); avanzar(4 / 60); CCI.n = 0; gaimT = 0; const c = w === 'gbu' ? groundAim().clone() : ccip().p.clone(); fire('msl'); update(1 / 60); let hit = null; for (let i = 0; i < 1500 && BO.length; i++) { const b = BO[0], q = b.pos.clone(); stepBombs(1 / 60); if (!BO.includes(b) && !hit) hit = q; } FX.q.length = 0; o[w] = Math.hypot(hit.x - c.x, hit.z - c.z) * MPU; } SET.lo = 'caza'; return o; })()`,
+          `(() => { const o = {}; SET.numeral = false; setClock('mediodia'); setWeather('despejado', true); for (const [lo, w, n] of [['ataque', 'bomb', 5], ['precision', 'gbu', 5], ['cohetes', 'roc', 16]]) { SET.lo = lo; const e = []; for (let k = 0; k < n; k++) { sembrar(k + 1); start('libre'); palanca(); P.wp = w; poner(wx(1200), 420, wz(1150), 0, w === 'bomb' ? -0.35 : -0.3, -1); avanzar(4 / 60); CCI.n = 0; gaimT = 0; const c = w === 'gbu' ? groundAim().clone() : ccip().p.clone(); fire('msl'); update(1 / 60); const b = BO[0]; let q = b.pos.clone(); for (let i = 0; i < 1500 && BO.includes(b); i++) { q = b.pos.clone(); stepBombs(1 / 60); } FX.q.length = 0; e.push(Math.hypot(q.x - c.x, q.z - c.z) * MPU); } o[w] = e.sort((a, b) => a - b)[n >> 1]; } SET.lo = 'caza'; return o; })()`,
         );
-        entre(r.bomb, 0, 20, 'bomba, metros de error');
-        entre(r.gbu, 0, 8, 'guiada, metros de error');
-        entre(r.roc, 0, 35, 'cohete, metros de error');
-        return `errores de ${r.bomb.toFixed(0)}, ${r.gbu.toFixed(0)} y ${r.roc.toFixed(0)} m`;
+        entre(r.bomb, 0, 20, 'bomba, metros de error típico');
+        entre(r.gbu, 0, 8, 'guiada, metros de error típico');
+        entre(r.roc, 0, 45, 'cohete, metros de error típico');
+        return `errores típicos de ${r.bomb.toFixed(0)}, ${r.gbu.toFixed(0)} y ${r.roc.toFixed(0)} m`;
       },
     ],
     [

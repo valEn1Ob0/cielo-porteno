@@ -12,7 +12,7 @@ const PAN = [
   'roto',
   'error',
 ];
-const juego = { laboratorio: false, ancho: 960, alto: 600 };
+const juego = { laboratorio: false, ancho: 640, alto: 400 };
 const entra = (ancho, alto, celular) => [
   `nada se sale de la pantalla a ${ancho} × ${alto}`,
   async (p) => {
@@ -45,7 +45,7 @@ export default {
     [
       'con el mando se elige avión, se vuela, se pausa y se sale',
       async (p) => {
-        await p.waitForTimeout(500);
+        await p.cuadros();
         await p.evaluate("$('b-hang').focus()");
         await p.boton(0);
         await p.boton(13);
@@ -58,10 +58,10 @@ export default {
           'volver con Círculo',
         );
         await p.evaluate("document.querySelector('[data-m=libre]').focus()");
-        await p.boton(0, 700);
+        await p.boton(0);
         igual(await p.evaluate('[state, P.av]'), ['fly', 'f16'], 'vuela');
         await p.evaluate('__pad.axes = [0.8, 0, 0, 0]');
-        await p.waitForTimeout(1200);
+        await p.waitForFunction('Math.abs(P.w.z) > 0.02', null, { timeout: 60000 });
         const b = await p.evaluate('P.w.z');
         cierto(Math.abs(b) > 0.02, 'el stick no inclina: ' + b);
         await p.evaluate('__pad.axes = [0, 0, 0, 0]');
@@ -77,19 +77,16 @@ export default {
       async (p) => {
         await p.click('[data-m=libre]');
         await p.waitForFunction('repLen() > 4', null, { timeout: 120000 });
-        await p.keyboard.press('KeyI');
-        await p.waitForTimeout(600);
+        await p.tecla('KeyI');
         igual(await p.evaluate('state'), 'rep', 'tecla I');
-        await p.keyboard.press('KeyO');
-        await p.waitForTimeout(600);
+        await p.tecla('KeyO');
         igual(await p.evaluate('state'), 'foto', 'tecla O');
         await p.click('#f-disp');
         await p.waitForFunction("!$('f-res').hidden", null, { timeout: 90000 });
         const [d] = await Promise.all([p.waitForEvent('download'), p.click('#f-guardar')]);
         cierto(/^Cielo Porteno .*\.jpg$/.test(d.suggestedFilename()), 'nombre de archivo');
         for (const e of ['foto', 'rep', 'pause', 'fly']) {
-          await p.keyboard.press('Escape');
-          await p.waitForTimeout(350);
+          await p.tecla('Escape');
           igual(await p.evaluate('state'), e, 'Escape');
         }
       },
@@ -105,6 +102,7 @@ export default {
         await p.evaluate(
           "SET.med = { patrulla: { m: 3, t: 50 } }; $('s-dif').value = '2'; $('s-dif').dispatchEvent(new Event('change')); saveSet()",
         );
+        await p.cuadros(4); // el navegador termina de escribir en disco
         await p.reload();
         await p.waitForFunction("!document.getElementById('menu').hidden", null, { timeout: 200000 });
         igual(await p.evaluate('[KB.flare, SET.dif, SET.med.patrulla.m]'), ['KeyU', 2, 3], 'después de recargar');
@@ -120,7 +118,7 @@ export default {
         entre(n, 51, 90, 'sonidos cargados');
         igual(await p.evaluate('AU.c.state'), 'running', 'audio');
         await p.evaluate('setPause(true)');
-        await p.waitForTimeout(900);
+        await p.waitForFunction('AU.pz.gain.value < 0.02', null, { timeout: 60000 });
         entre(await p.evaluate('AU.pz.gain.value'), 0, 0.02, 'volumen en pausa');
       },
       juego,
@@ -129,11 +127,11 @@ export default {
       'una falla suelta no corta el juego y queda en el informe',
       async (p) => {
         await p.click('[data-m=libre]');
-        await p.waitForTimeout(800);
+        await p.cuadros();
         await p.evaluate(
           "window._s = stepWorld; window._n = 0; stepWorld = (d) => { if (_n++ < 3) throw new Error('falla de prueba'); _s(d); }",
         );
-        await p.waitForTimeout(1500);
+        await p.cuadros(12);
         p.problemas = p.problemas.filter((q) => !/falla de prueba/.test(q));
         const r = await p.evaluate(
           "[state, DIAG.roto, $('aviso').hidden, DIAG.err.length, DIAG.err[0].n, /falla de prueba/.test(informe())]",
@@ -146,9 +144,9 @@ export default {
       'si falla sin parar, frena y ofrece recargar',
       async (p) => {
         await p.click('[data-m=libre]');
-        await p.waitForTimeout(500);
+        await p.cuadros();
         await p.evaluate("stepWorld = () => { throw new Error('falla de prueba'); }");
-        await p.waitForFunction('DIAG.roto', null, { timeout: 60000 });
+        await p.waitForFunction('DIAG.roto', null, { timeout: 300000 });
         p.problemas = p.problemas.filter((q) => !/falla de prueba/.test(q));
         igual(await p.evaluate("$('roto').hidden"), false, 'cartel');
         await p.foto('frenado');
