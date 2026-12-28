@@ -1,12 +1,12 @@
-"""Arma los sonidos del juego con grabaciones CC0 y síntesis propia.
+"""Versión alternativa de los sonidos, toda con grabaciones CC0 y síntesis propia. El juego no la usa hoy.
 
-  python3 herramientas/sonidos/hacer.py CARPETA_DE_FUENTES [nombre ...]
+  python3 herramientas/sonidos/libres.py CARPETA_DE_FUENTES [nombre ...]
 
 CARPETA_DE_FUENTES tiene que tener:
   gse/                        paquete npm game-sound-effects 0.2.6 (sonidos CC0)
   CC0-Public-Domain-Sounds/   repositorio de sonidos CC0 (rubberduck, Kenney, Warfork)
 
-Escribe recursos/sonidos/*.mp3 y recursos/sonidos/origen.json, que dice de dónde sale cada uno.
+Escribe dist/sonidos-libres/*.mp3 y origen.json. Para usarlos, copiarlos a recursos/sonidos.
 Hacen falta ffmpeg, numpy y scipy.
 """
 import json, os, subprocess, sys
@@ -16,7 +16,7 @@ from scipy.signal import butter, fftconvolve, lfilter, sosfilt
 SR = 32000
 FTE = sys.argv[1]
 SOLO = set(sys.argv[2:])
-SAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'recursos', 'sonidos')
+SAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'dist', 'sonidos-libres')
 G = 'gse/package/public/sounds/'
 A, Z = G + 'opengameart/', G + 'freesound/'
 C = 'CC0-Public-Domain-Sounds/'

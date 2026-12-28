@@ -55,10 +55,15 @@ const falla = (m) => {
   errores++;
   console.log('ERROR  ' + m);
 };
-for (const f of mp3)
-  if (origen[f.slice(0, -4)]?.licencia !== 'CC0') falla(`recursos/sonidos/${f}: falta su origen CC0`);
+for (const f of mp3) {
+  const o = origen[f.slice(0, -4)];
+  if (!['CC0', 'GPL-2.0'].includes(o?.licencia) || !o.grabaciones?.length)
+    falla(`recursos/sonidos/${f}: falta anotar su origen y su licencia`);
+}
 for (const k in origen) if (!mp3.includes(k + '.mp3')) falla(`origen.json nombra ${k}, que no existe`);
-const visible = fuente().replace(/\/\*[\s\S]*?\*\//g, '') + fs.readFileSync(aqui('src/pagina.html'), 'utf8');
+const visible =
+  fuente().replace(/\/\*[\s\S]*?\*\//g, '') +
+  fs.readFileSync(aqui('src/pagina.html'), 'utf8').replace(/<section[^>]*id="creditos"[\s\S]*?<\/section>/, ''); // los créditos sí nombran a los proyectos de origen
 const real = visible.match(
   /\b(F-1[4568]|KC-1\d\d|MiG-\d+|Su-\d+|Tomcat|Lockheed|Grumman|Boeing|Airbus|Sidewinder|Floralis)\b/g,
 );
