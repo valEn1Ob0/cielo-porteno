@@ -1,0 +1,22 @@
+# Cambios
+
+## 0.10.0, 27 de diciembre de 2026
+
+- El proyecto pasa a tener historial, código dividido en 63 archivos y un comando para armarlo.
+- Pruebas automáticas de vuelo, armas, misiones, destrucción, repetición, imagen, menús, mando, celular y sonido.
+- Registro de errores con informe para copiar, en Ajustes.
+- Si la placa de video se reinicia, el juego se pausa, se recupera y sigue.
+- Si algo falla sin parar, el juego frena y ofrece recargar.
+- Crédito de OpenStreetMap a la vista y pantalla de créditos.
+
+## Antes
+
+- 0.9 Repetición con cámaras de cine y modo foto
+- 0.8 Hangar, F-16, bombas y cisterna
+- 0.7 Grabaciones reales, munición infinita y mundo destructible
+- 0.6 Ciudad con más detalle y barrios del conurbano
+- 0.5 Controles reasignables, tutorial y misiones
+- 0.4 Fluidez y calidad automática
+- 0.3 Reloj real, física de vuelo y daños por componentes
+- 0.2 Mejora general de gráficos
+- 0.1 Juego base

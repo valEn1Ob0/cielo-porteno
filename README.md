@@ -1,0 +1,47 @@
+# Cielo Porteño
+
+Simulador de combate aéreo en 3D sobre Buenos Aires, gratuito y para navegador. Todo el juego sale en un solo archivo HTML.
+
+## Empezar
+
+Hace falta Node 20 o más nuevo y Google Chrome para las pruebas.
+
+```
+npm install
+npm run armar     # arma dist/index.html
+npm run probar    # arma y corre las pruebas en Chrome, unos 5 minutos
+npm run revisar   # busca errores en el código
+npm run formato   # acomoda el código
+npm run todo      # revisar y probar, antes de cada versión
+```
+
+Para correr una parte: `node pruebas/correr.mjs 03` o `node pruebas/correr.mjs 07 mando`.
+Si Chrome está en otro lugar: `CHROME=/ruta/a/chrome npm run probar`.
+
+## Cómo está organizado
+
+| Carpeta | Qué hay |
+| --- | --- |
+| `src/nucleo` | arranque, bucle principal, utilidades, registro de errores |
+| `src/vuelo` | física de vuelo en unidades reales |
+| `src/aviones` | datos de cada avión, cargas, bombas y cisterna |
+| `src/juego` | controles, jugador, daños, armas, rivales, misiones, tutorial |
+| `src/mundo` | ciudad, costa, reloj, clima, barcos y portaaviones |
+| `src/destruccion` | edificios, hitos y explosiones |
+| `src/graficos` | cielo, nubes, río, partículas y posproceso |
+| `src/modelos` | aviones, cabina, hitos, autopistas y tránsito |
+| `src/sonido` | banco de sonidos, mezcla, voces y música |
+| `src/repeticion` | grabación, director de cámaras y modo foto |
+| `src/interfaz` | datos en pantalla, menús, hangar e informe |
+| `recursos` | mapa y grabaciones |
+| `pruebas` | pruebas automáticas |
+| `herramientas` | programas que prepararon el mapa y los sonidos |
+
+Los archivos de `src` se unen en el orden de `src/orden.json` y comparten los mismos nombres. Si agregás un archivo, sumalo a esa lista. `npm run revisar` avisa si dos cosas se llaman igual.
+
+## Reglas
+
+- Ninguna versión sale con una prueba en rojo.
+- Cada falla que aparezca se convierte primero en una prueba y después se arregla.
+- Cada sonido, letra, imagen o dato nuevo se anota en `LICENCIAS.md` antes de entrar.
+- El juego no envía nada: el informe de problemas se muestra y se copia a mano.

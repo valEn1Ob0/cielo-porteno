@@ -1,0 +1,22 @@
+{
+  "name": "cielo-porteno",
+  "version": "0.10.0",
+  "private": true,
+  "type": "module",
+  "description": "Simulador de combate aéreo en 3D sobre Buenos Aires, para navegador",
+  "scripts": {
+    "armar": "node armar.mjs",
+    "revisar": "node revisar.mjs && prettier --check \"src/**/*.{js,css}\" \"*.mjs\" \"pruebas/**/*.mjs\"",
+    "formato": "prettier --write \"src/**/*.{js,css}\" \"*.mjs\" \"pruebas/**/*.mjs\"",
+    "probar": "node armar.mjs && node pruebas/correr.mjs",
+    "todo": "npm run revisar && npm run probar"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.1",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "three": "^0.160.1"
+  }
+}

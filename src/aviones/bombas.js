@@ -1,0 +1,256 @@
+/* --- bombas y cohetes --- */
+const BO = [],
+  WPNS = ['msl', 'bomb', 'gbu', 'roc'],
+  WPN_N = { msl: 'Misiles', bomb: 'Bombas', gbu: 'Bombas guiadas', roc: 'Cohetes' };
+const wpnHas = (k) => (k === 'msl' ? MXM() > 0 : (LOD()[k] || 0) > 0);
+function nextWpn() {
+  let i = WPNS.indexOf(P.wp);
+  for (let q = 0; q < 4; q++) {
+    i = (i + 1) % 4;
+    if (wpnHas(WPNS[i])) break;
+  }
+  P.wp = WPNS[i];
+  ev('sel');
+  say(`Arma: ${WPN_N[P.wp]}`, 1.6);
+}
+const DRG = { bomb: 6.6e-5, gbu: 9e-5, roc: 1.4e-4 },
+  _bv = V3(),
+  _bp = V3();
+function release() {
+  const k = P.wp;
+  if (P.sto[k] <= 0) {
+    ev('no');
+    return;
+  }
+  if (k !== 'roc' && P.g < 0.3) {
+    say('No sueltes bombas con G negativa', 2);
+    ev('no');
+    return;
+  }
+  const n = k === 'roc' ? Math.min(4, P.sto.roc) : 1,
+    sp = SPOT[P.av][k];
+  for (let i = 0; i < n; i++) {
+    const left = P.sto[k]--,
+      q = sp[k === 'roc' ? i % 2 : (left - 1) % sp.length];
+    t1.set(q[0] * 0.72, q[1] * 0.72 - 0.3, q[2] * 0.72)
+      .applyQuaternion(P.q)
+      .add(P.pos);
+    const g = k === 'roc' ? buildMissile(0.6) : storeMesh(k);
+    if (k !== 'roc') {
+      g.scale.setScalar(0.72);
+      if (g.children.length) g.children[g.children.length - 1].visible = k === 'gbu';
+    }
+    g.position.copy(t1);
+    g.quaternion.copy(P.q);
+    scene.add(g);
+    const v = P.vel.clone();
+    if (k === 'roc') {
+      f_.copy(AXF).applyQuaternion(P.q);
+      v.addScaledVector(f_, 40);
+      v.x += rnd(2.4);
+      v.y += rnd(2.4);
+      v.z += rnd(2.4);
+    } else {
+      u_.copy(AXU).applyQuaternion(P.q);
+      v.addScaledVector(u_, -2.4);
+    }
+    BO.push({
+      k,
+      g,
+      pos: g.position,
+      vel: v,
+      t: -i * 0.07,
+      aim: k === 'gbu' && groundAim() ? P.aim.clone() : null,
+      f: k === 'roc' ? V3(0, 0, -1).applyQuaternion(P.q) : null,
+    });
+  }
+  if (k === 'roc') {
+    for (let i = 0; i < n; i++) sfx('cohetes', 0.5, { w: i * 0.07, pan: i % 2 ? 0.5 : -0.5 });
+    rumble(0.5, 0.5, 260);
+  } else {
+    sfx('suelta', 0.8);
+    rumble(0.4, 0.2, 120);
+    if (k === 'gbu' && !P.aim) say('Sin blanco en la mira: la bomba cae sin guía', 2.4);
+  }
+}
+/* un paso de balistica: gravedad, resistencia, impulso del cohete y guiado lateral */
+function ballStep(o, dt) {
+  const s = o.vel.length();
+  o.vel.y -= GRAV * dt * (o.k === 'roc' && o.t < 1.1 ? 0.4 : 1);
+  o.vel.multiplyScalar(1 - DRG[o.k] * s * dt);
+  if (o.k === 'roc' && o.t > 0 && o.t < 1.1) o.vel.addScaledVector(o.f, 430 * dt);
+  if (o.aim && o.t > 0.5) {
+    _bp.copy(o.aim).sub(o.pos);
+    const d = _bp.length(),
+      tg = d / Math.max(s, 40);
+    _bv.copy(_bp).divideScalar(Math.max(tg, 0.3));
+    _bv.y += GRAV * tg * 0.5;
+    _bv.sub(o.vel);
+    const al = o.vel.dot(_bv) / (s * s);
+    _bv.addScaledVector(o.vel, -al);
+    const l = _bv.length(),
+      mx = 3.6 * GRAV;
+    if (l > 1e-3) o.vel.addScaledVector(_bv, Math.min(mx * dt, l * 1.8 * dt) / l);
+  }
+  o.pos.addScaledVector(o.vel, dt);
+}
+function stepBombs(dt) {
+  for (let i = BO.length - 1; i >= 0; i--) {
+    const o = BO[i];
+    o.t += dt;
+    if (o.t < 0) {
+      o.pos.addScaledVector(P.vel, dt);
+      continue;
+    }
+    const a = o.pos.clone();
+    ballStep(o, dt);
+    lookQ(q2, _bv.copy(o.vel).normalize().clone(), AXU);
+    o.g.quaternion.slerp(q2, 1 - Math.exp(-(o.k === 'roc' ? 12 : 2.2) * dt));
+    if (o.k === 'roc' && o.t < 1.3) {
+      for (let k = 0; k < 3; k++)
+        emit(
+          3,
+          lerp(a.x, o.pos.x, k / 3),
+          lerp(a.y, o.pos.y, k / 3),
+          lerp(a.z, o.pos.z, k / 3),
+          rnd(1),
+          rnd(1),
+          rnd(1),
+          1.6,
+          0.32,
+        );
+      emit(4, o.pos.x, o.pos.y, o.pos.z, o.vel.x * 0.8, o.vel.y * 0.8, o.vel.z * 0.8, 0.06, 0.7);
+    }
+    let hit = null,
+      wat = false;
+    const n = Math.max(2, Math.ceil((o.vel.length() * dt) / 5));
+    for (let k = 1; k <= n && !hit; k++) {
+      _bp.lerpVectors(a, o.pos, k / n);
+      wat = coastDist(_bp.x, _bp.z) < 0;
+      if (_bp.y < (wat ? 0 : landH(_bp.x, _bp.z)) || (_bp.y < 200 && hitBuilding(_bp.x, _bp.y, _bp.z, 0.3)))
+        hit = _bp.clone();
+      else
+        for (const b of GT)
+          if (!b.dead && b.pos.distanceTo(_bp) < b.r + 1) {
+            hit = _bp.clone();
+            break;
+          }
+    }
+    if (hit) {
+      const roc = o.k === 'roc',
+        s = roc ? 0.55 : 1.5;
+      hit.y += 0.6;
+      boom(hit, s);
+      if (!roc) {
+        dust(hit.x, Math.max(hit.y, 0), hit.z, 9, wat ? 0 : 16);
+        for (let k = 0; k < 4; k++) emit(7, hit.x, hit.y + 2, hit.z, 0, 0, 0, 0.3, 26);
+      }
+      if (wat) splash(hit, roc ? 0.8 : 2.4);
+      for (const b of GT)
+        if (!b.dead) {
+          const d = b.pos.distanceTo(hit);
+          if (d < (roc ? 13 : 34)) {
+            b.hp -= (roc ? 45 : 160) * (1 - d / (roc ? 16 : 44));
+            hitMark = 0.3;
+            if (b.hp <= 0) sunk(b);
+          }
+        }
+      const dp = P.pos.distanceTo(hit);
+      if (!P.dead && !P.gnd && dp < (roc ? 14 : 44))
+        hurt(roc ? 8 : 34 * (1.2 - dp / 44), 'Te alcanzó tu propia bomba', hit);
+    }
+    if (hit || o.t > 40) {
+      scene.remove(o.g);
+      BO.splice(i, 1);
+    }
+  }
+}
+/* punto de impacto continuo */
+const CCI = { p: V3(), t: 0, ok: false, n: 0 };
+function ccip() {
+  if (CCI.n-- > 0) return CCI;
+  CCI.n = 1;
+  const o = {
+    k: P.wp,
+    pos: CCI.p.copy(P.pos),
+    vel: _vcc.copy(P.vel),
+    t: 0,
+    f: P.wp === 'roc' ? f_.copy(AXF).applyQuaternion(P.q).clone() : null,
+  };
+  if (P.wp === 'roc') o.vel.addScaledVector(o.f, 40);
+  else o.vel.addScaledVector(u_.copy(AXU).applyQuaternion(P.q), -2.4);
+  CCI.ok = false;
+  const h = P.wp === 'roc' ? 0.02 : 0.09;
+  for (let i = 0; i < 300; i++) {
+    o.t += h;
+    ballStep(o, h);
+    const y = o.pos.y;
+    if (y < Math.max(groundH(o.pos.x, o.pos.z), 0) || (y < 190 && hitBuilding(o.pos.x, y, o.pos.z, 0.5))) {
+      CCI.ok = true;
+      break;
+    }
+  }
+  CCI.t = o.t;
+  return CCI;
+}
+const _vcc = V3();
+function drawWpn(g, cx, cy, u, F, line) {
+  if (P.gnd || !P.sto || P.wp === 'msl' || (P.sto[P.wp] <= 0 && mode !== 'libre')) return;
+  const am = '#ffb347',
+    gr = '#7dffae';
+  F(12);
+  if (P.wp === 'gbu') {
+    const a = groundAim(),
+      c = ccip();
+    if (!a) {
+      g.fillStyle = am;
+      g.textAlign = 'center';
+      g.fillText('APUNTÁ LA NARIZ AL BLANCO', cx, cy + 150 * u);
+      return;
+    }
+    const s = proj(t3.copy(a));
+    if (s[2]) return;
+    const off = c.ok ? Math.hypot(c.p.x - a.x, c.p.z - a.z) : 9e9,
+      ok = off < 60 + c.t * c.t * 9,
+      z = 13 * u;
+    g.strokeStyle = g.fillStyle = ok ? gr : am;
+    g.strokeRect(s[0] - z, s[1] - z, z * 2, z * 2);
+    g.beginPath();
+    g.arc(s[0], s[1], 3 * u, 0, 7);
+    g.fill();
+    g.textAlign = 'left';
+    g.fillText(
+      ok
+        ? `LARGAR  ${c.t.toFixed(0)} s`
+        : `${((P.aimD * MPU) / 1000).toFixed(1)} km  ${a.distanceTo(P.pos) > c.p.distanceTo(P.pos) ? 'ACERCATE' : 'MUY CERCA'}`,
+      s[0] + z * 1.4,
+      s[1],
+    );
+    return;
+  }
+  const c = ccip();
+  if (!c.ok) return;
+  const s = proj(t3.copy(c.p)),
+    v = proj(t1.copy(P.vel).normalize().multiplyScalar(900).add(camera.position));
+  let x = s[0],
+    y = s[1];
+  const vis = !s[2] && y < HH - 60 * u && y > 0 && x > 0 && x < HW,
+    low = P.wp === 'bomb' && c.p.distanceTo(P.pos) < 95;
+  if (!vis) {
+    y = HH - 74 * u;
+    x = clamp(s[2] ? cx : x, 60, HW - 60);
+  }
+  g.strokeStyle = g.fillStyle = low ? '#ff5a4a' : vis ? gr : am;
+  g.lineWidth = 2;
+  if (!vis) g.setLineDash([5, 5]);
+  if (!v[2]) line(v[0], v[1] + 9 * u, x, y - 13 * u);
+  g.beginPath();
+  g.arc(x, y, 13 * u, 0, 7);
+  g.stroke();
+  g.setLineDash([]);
+  g.beginPath();
+  g.arc(x, y, 2.4 * u, 0, 7);
+  g.fill();
+  g.textAlign = 'left';
+  g.fillText(low ? 'MUY BAJO' : `${c.t.toFixed(1)} s`, x + 18 * u, y);
+}

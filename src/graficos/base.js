@@ -1,0 +1,92 @@
+/* ===== Graficos: atmosfera, nubes, agua, PBR, particulas y posproceso ===== */
+const G = {};
+const U = {
+  // uniforms compartidos
+  uT: { value: 0 },
+  uSun: { value: V3(0, 1, 0) },
+  uSunCol: { value: V3(1, 1, 1) },
+  uNight: { value: 0 },
+  uSky: { value: null },
+  uSdf: { value: null },
+  uBake: { value: null },
+  uN3: { value: null },
+  uCam: { value: V3(0, 0, 0) },
+  uAmb: { value: V3(0.1, 0.1, 0.1) },
+  uShC: { value: V3(0, 0, 0) },
+  uCover: { value: 0.5 },
+  uWind: { value: new THREE.Vector2() },
+  uFogD: { value: 1 },
+  uTn: { value: null },
+  uCloudOn: { value: 1 },
+  uEnvK: { value: 1.5 },
+  uWet: { value: 0 },
+  uStorm: { value: 0 },
+  uFlash: { value: 0 },
+  uFlP: { value: V3(0, 1200, 0) },
+  uFrm: { value: 0 },
+  uSunT: { value: V3(0, 1, 0) },
+  uSunRaw: { value: V3(1, 1, 1) },
+  uMoon: { value: V3(0, -1, 0) },
+  uStar: { value: new THREE.Matrix3() },
+};
+const GL_COMMON = `
+#define PI 3.14159265
+uniform sampler2D uSky; uniform vec3 uSun,uSunCol; uniform float uNight,uT;
+vec2 skyUV(vec3 d){float e=asin(clamp(d.y,-1.,1.))/1.5707963;return vec2(atan(d.z,d.x)/6.2831853+.5,.5+.5*sign(e)*sqrt(abs(e)));}
+vec3 skyAt(vec3 d){return texture2D(uSky,skyUV(d)).rgb;}
+vec3 skyFog(vec3 d){d.y=max(d.y,.025);return skyAt(normalize(d));}
+float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+`;
+const GL_FOG = `
+uniform float uFogD;
+/* perspectiva aerea: extincion Rayleigh+Mie integrada en altura y dispersion tomada del cielo */
+vec3 airT(vec3 ro,vec3 rd,float t){float H=1100.;float k=rd.y/H;float od=exp(-max(ro.y,0.)/H)*(abs(k*t)<1e-3?t:(1.-exp(-k*t))/k);od=max(od,0.)*uFogD;return exp(-od*(vec3(5.8,11.5,24.)*1.55e-6+vec3(4.6e-5)));}
+vec3 airlight(vec3 col,vec3 ro,vec3 rd,float t){vec3 T=airT(ro,rd,t);return col*T+skyFog(rd)*(1.-T);}
+`;
+const VS_FS = `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
+const fsGeo = new THREE.BufferGeometry();
+fsGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+fsGeo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0, 0, 2, 0, 0, 2]), 2));
+const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1),
+  fsScene = new THREE.Scene(),
+  fsMesh = new THREE.Mesh(fsGeo);
+fsMesh.frustumCulled = false;
+fsScene.add(fsMesh);
+function pass(frag, uniforms, opt = {}) {
+  return new THREE.ShaderMaterial({
+    vertexShader: VS_FS,
+    fragmentShader: 'varying vec2 vUv;\n' + frag,
+    uniforms,
+    depthTest: false,
+    depthWrite: false,
+    ...opt,
+  });
+}
+function blit(mat, rt) {
+  fsMesh.material = mat;
+  R3.setRenderTarget(rt);
+  R3.render(fsScene, fsCam);
+}
+const HF = {
+  type: THREE.HalfFloatType,
+  format: THREE.RGBAFormat,
+  minFilter: THREE.LinearFilter,
+  magFilter: THREE.LinearFilter,
+  depthBuffer: false,
+  generateMipmaps: false,
+};
+let R3, scene, camera;
+/* dos cascadas de sombra: luz 0 = ciudad, luz 1 = entorno inmediato del avion */
+THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(
+  /(DirectionalLightShadow directionalLightShadow;\s*#endif)\s*#pragma unroll_loop_start[\s\S]*?#pragma unroll_loop_end/,
+  `$1
+directionalLight=directionalLights[0];getDirectionalLightInfo(directionalLight,directLight);
+#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 1
+if(receiveShadow){vec3 n0=vDirectionalShadowCoord[1].xyz/vDirectionalShadowCoord[1].w;vec2 ed=abs(n0.xy-.5);float an=fract(52.9829189*fract(dot(gl_FragCoord.xy+directionalLightShadows[0].shadowRadius*5.588,vec2(.06711056,.00583715))))*6.2832;float sh=0.;
+if(max(ed.x,ed.y)<.485&&n0.z<1.){vec2 t=1.6/directionalLightShadows[1].shadowMapSize;for(int k=0;k<8;k++){float r=sqrt((float(k)+.5)/8.),q=an+float(k)*2.39996;sh+=texture2DCompare(directionalShadowMap[1],n0.xy+vec2(cos(q),sin(q))*r*t,n0.z+directionalLightShadows[1].shadowBias);}sh/=8.;}else sh=1.;
+vec3 f0=vDirectionalShadowCoord[0].xyz/vDirectionalShadowCoord[0].w;if(f0.x>0.&&f0.x<1.&&f0.y>0.&&f0.y<1.&&f0.z<1.){float s2=0.;vec2 t=1.5/directionalLightShadows[0].shadowMapSize;for(int k=0;k<8;k++){float r=sqrt((float(k)+.5)/8.),q=an+float(k)*2.39996;s2+=texture2DCompare(directionalShadowMap[0],f0.xy+vec2(cos(q),sin(q))*r*t,f0.z+directionalLightShadows[0].shadowBias);}sh=min(sh,s2/8.);}
+directLight.color*=sh;}
+#endif
+RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);`,
+);
