@@ -61,6 +61,15 @@ for (const f of mp3) {
     falla(`recursos/sonidos/${f}: falta anotar su origen y su licencia`);
 }
 for (const k in origen) if (!mp3.includes(k + '.mp3')) falla(`origen.json nombra ${k}, que no existe`);
+if (!fs.readFileSync(aqui('LICENSE'), 'utf8').includes('GNU GENERAL PUBLIC LICENSE')) falla('LICENSE no es la GPL');
+for (const f of fs.readdirSync(aqui('recursos/letras/')).filter((f) => f.endsWith('.woff2'))) {
+  const fam = f.startsWith('saira') ? 'Saira-Extra-Condensed' : f.includes('mono') ? 'B612-Mono' : 'B612';
+  if (!fs.existsSync(aqui(`recursos/letras/OFL-${fam}.txt`))) falla(`recursos/letras/${f}: falta su licencia`);
+}
+const fuera = fs
+  .readFileSync(aqui('src/pagina.html'), 'utf8')
+  .match(/(<link|<script|<img)[^>]*(href|src)="https?:[^"]*"/g);
+if (fuera) falla('la página pide archivos a otros sitios: ' + fuera.join(', '));
 const visible =
   fuente().replace(/\/\*[\s\S]*?\*\//g, '') +
   fs.readFileSync(aqui('src/pagina.html'), 'utf8').replace(/<section[^>]*id="creditos"[\s\S]*?<\/section>/, ''); // los créditos sí nombran a los proyectos de origen

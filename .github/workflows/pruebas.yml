@@ -45,3 +45,31 @@ jobs:
           path: pruebas/salida
           if-no-files-found: ignore
           retention-days: 7
+
+  # prueba corta en los otros motores: Firefox y el de Safari
+  navegadores:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        navegador: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright-core install --with-deps ${{ matrix.navegador }}
+      - run: npm run armar
+      - name: Probar en ${{ matrix.navegador }}
+        run: xvfb-run -a node pruebas/navegadores.mjs ${{ matrix.navegador }}
+      - name: Guardar la captura
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: captura-${{ matrix.navegador }}
+          path: pruebas/salida
+          if-no-files-found: ignore
+          retention-days: 7

@@ -117,7 +117,9 @@ const SMP = {
     ab14: 0.3,
   },
 };
-function loadSamples(c) {
+async function loadSamples(c) {
+  /* las grabaciones van al final de la pagina: el juego arranca antes de que terminen de bajar */
+  if (document.readyState === 'loading') await new Promise((r) => addEventListener('DOMContentLoaded', r));
   try {
     SMP.b = SMP.b || JSON.parse($('muestras').textContent);
   } catch (e) {
