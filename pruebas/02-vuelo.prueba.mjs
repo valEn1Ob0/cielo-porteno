@@ -9,15 +9,15 @@ export default {
       'los dos aviones rinden como los reales',
       async (p) => {
         const { f14, f16 } = await p.evaluate(medir);
-        entre(f14.bajo, 1.1, 1.3, 'F-14, Mach a baja altura');
-        entre(f14.alto, 1.8, 2.3, 'F-14, Mach a 11 km');
-        entre(f14.g, 6.3, 7.6, 'F-14, G');
-        entre(f14.rolido, 120, 180, 'F-14, grados por segundo');
-        entre(f16.bajo, 1.1, 1.3, 'F-16, Mach a baja altura');
-        entre(f16.alto, 1.8, 2.15, 'F-16, Mach a 11 km');
-        entre(f16.g, 7.8, 9.1, 'F-16, G');
-        entre(f16.rolido, 220, 300, 'F-16, grados por segundo');
-        return `F-14 Mach ${f14.alto.toFixed(2)} y ${f14.g.toFixed(1)} G, F-16 Mach ${f16.alto.toFixed(2)} y ${f16.g.toFixed(1)} G`;
+        entre(f14.bajo, 1.1, 1.3, 'Carancho, Mach a baja altura');
+        entre(f14.alto, 1.8, 2.3, 'Carancho, Mach a 11 km');
+        entre(f14.g, 6.3, 7.6, 'Carancho, G');
+        entre(f14.rolido, 120, 180, 'Carancho, grados por segundo');
+        entre(f16.bajo, 1.1, 1.3, 'Chimango, Mach a baja altura');
+        entre(f16.alto, 1.8, 2.15, 'Chimango, Mach a 11 km');
+        entre(f16.g, 7.8, 9.1, 'Chimango, G');
+        entre(f16.rolido, 220, 300, 'Chimango, grados por segundo');
+        return `Carancho Mach ${f14.alto.toFixed(2)} y ${f14.g.toFixed(1)} G, Chimango Mach ${f16.alto.toFixed(2)} y ${f16.g.toFixed(1)} G`;
       },
     ],
     [

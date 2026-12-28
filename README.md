@@ -35,7 +35,7 @@ Si Chrome está en otro lugar: `CHROME=/ruta/a/chrome npm run probar`.
 | `src/interfaz` | datos en pantalla, menús, hangar e informe |
 | `recursos` | mapa y grabaciones |
 | `pruebas` | pruebas automáticas |
-| `herramientas` | programas que prepararon el mapa y los sonidos |
+| `herramientas` | programas que arman el mapa, los sonidos y las versiones |
 
 Los archivos de `src` se unen en el orden de `src/orden.json` y comparten los mismos nombres. Si agregás un archivo, sumalo a esa lista. `npm run revisar` avisa si dos cosas se llaman igual.
 

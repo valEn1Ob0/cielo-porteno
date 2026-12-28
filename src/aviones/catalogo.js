@@ -1,8 +1,9 @@
 /* ===== Aviones, armamento, bombas y reabastecimiento en vuelo ===== */
-/* F-16A/AM: superficie, inercias (NASA TP-1538), masas y empuje del F100-PW-220 publicados. El motor unico se calcula como dos mitades iguales sin brazo. */
+/* Los aviones del juego tienen nombre propio; los números salen de cazas reales publicados.
+   Chimango (f16 en el código): superficie, inercias (NASA TP-1538), masas y empuje del F100-PW-220 publicados. El motor unico se calcula como dos mitades iguales sin brazo. */
 const PLANES = {
   f14: {
-    n: 'F-14',
+    n: 'Carancho',
     d: 'Biturbina naval de alas variables. Pesado, estable y con mucho combustible.',
     ac: AC,
     bingo: 1500,
@@ -13,7 +14,7 @@ const PLANES = {
     dat: ['Vacío 18.950 kg', 'Empuje 247 kN', 'Hasta 7,3 g asistido', 'Opera en el portaaviones'],
   },
   f16: {
-    n: 'F-16',
+    n: 'Chimango',
     d: 'Monomotor liviano de mando eléctrico. Gira y rola mucho más, pero lleva menos de la mitad del combustible.',
     bingo: 900,
     gl: 10.1,

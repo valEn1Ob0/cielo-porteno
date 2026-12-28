@@ -1,0 +1,482 @@
+{
+ "ab14": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "gse/package/public/sounds/opengameart/airplane-2.mp3"
+  ],
+  "sintesis": true
+ },
+ "abE": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "gse/package/public/sounds/opengameart/airplane-2.mp3",
+   "gse/package/public/sounds/opengameart/campfire-1.mp3"
+  ],
+  "sintesis": true
+ },
+ "abI": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "gse/package/public/sounds/opengameart/airplane-2.mp3"
+  ],
+  "sintesis": true
+ },
+ "agua": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/40-cc0-water-splash-slime-sfx/splash_01.ogg",
+   "CC0-Public-Domain-Sounds/40-cc0-water-splash-slime-sfx/splash_09.ogg",
+   "gse/package/public/sounds/opengameart/ground_slam-4.mp3",
+   "gse/package/public/sounds/opengameart/ocean_wave-4.mp3"
+  ],
+  "sintesis": true
+ },
+ "alarma": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "gse/package/public/sounds/opengameart/car_horn-1.mp3"
+  ],
+  "sintesis": true
+ },
+ "bang": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/bang_08.ogg",
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/cannon_02.ogg",
+   "gse/package/public/sounds/freesound/firework-3.mp3"
+  ],
+  "sintesis": true
+ },
+ "bengala": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/bang_04.ogg",
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/cannon_01.ogg",
+   "gse/package/public/sounds/freesound/matchstick-2.mp3"
+  ],
+  "sintesis": true
+ },
+ "boom0": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/cannon_05.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_01.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_02.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_09.ogg",
+   "CC0-Public-Domain-Sounds/warfork-cc0/sounds/weapons/rocket_strong_explosion.ogg",
+   "gse/package/public/sounds/opengameart/thunder-1.mp3"
+  ],
+  "sintesis": true
+ },
+ "boom1": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/bang_03.ogg",
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/fw_01.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_02.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_06.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_07.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_08.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_09.ogg",
+   "CC0-Public-Domain-Sounds/warfork-cc0/sounds/weapons/gren_strong_explosion1.ogg",
+   "gse/package/public/sounds/opengameart/thunder-1.mp3"
+  ],
+  "sintesis": true
+ },
+ "boom2": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/100-CC0-SFX/explosion.ogg",
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/cannon_02.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_01.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_02.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_03.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_05.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_07.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_08.ogg",
+   "gse/package/public/sounds/opengameart/thunder-1.mp3"
+  ],
+  "sintesis": true
+ },
+ "bufet": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/100-cc0-sfx-2/sfx100v2_loop_machine_04.ogg"
+  ],
+  "sintesis": true
+ },
+ "cabM": {
+  "licencia": "CC0",
+  "grabaciones": [],
+  "sintesis": true
+ },
+ "cable": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/100-CC0-wood-metal-SFX/metal_slam_01.ogg",
+   "CC0-Public-Domain-Sounds/30-cc0-sfx-loops/saw.ogg",
+   "gse/package/public/sounds/opengameart/chain-1.mp3"
+  ],
+  "sintesis": true
+ },
+ "canon": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/shot_01.ogg",
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/shot_02.ogg",
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/shot_03.ogg",
+   "gse/package/public/sounds/opengameart/gunshot-2.mp3"
+  ],
+  "sintesis": true
+ },
+ "canonFin": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/shot_01.ogg",
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/shot_02.ogg",
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/shot_03.ogg",
+   "gse/package/public/sounds/opengameart/gunshot-2.mp3"
+  ],
+  "sintesis": true
+ },
+ "catapulta": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/100-CC0-wood-metal-SFX/metal_slam_01.ogg",
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/cannon_03.ogg",
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/cannon_05.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_metal_falling_03.ogg",
+   "gse/package/public/sounds/opengameart/steam_whistle-2.mp3"
+  ],
+  "sintesis": true
+ },
+ "choque": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "gse/package/public/sounds/opengameart/car_crash-1.mp3"
+  ],
+  "sintesis": true
+ },
+ "ciudad": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "gse/package/public/sounds/freesound/traffic-5.mp3"
+  ],
+  "sintesis": true
+ },
+ "cohete": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/warfork-cc0/sounds/weapons/rocket_fly_strong.ogg"
+  ],
+  "sintesis": true
+ },
+ "cohetes": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/warfork-cc0/sounds/weapons/rocket_fire_strong.ogg",
+   "gse/package/public/sounds/freesound/firework-1.mp3"
+  ],
+  "sintesis": true
+ },
+ "derrumbe0": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/100-CC0-wood-metal-SFX/metal_slam_01.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_breaking_01.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_breaking_02.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_breaking_03.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_breaking_05.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_metal_falling_04.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_01.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_02.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_03.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_05.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_06.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_07.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_08.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_09.ogg",
+   "gse/package/public/sounds/opengameart/car_crash-2.mp3",
+   "gse/package/public/sounds/opengameart/ground_slam-1.mp3",
+   "gse/package/public/sounds/opengameart/ground_slam-2.mp3",
+   "gse/package/public/sounds/opengameart/ground_slam-3.mp3",
+   "gse/package/public/sounds/opengameart/ground_slam-4.mp3",
+   "gse/package/public/sounds/opengameart/ground_slam-5.mp3"
+  ],
+  "sintesis": true
+ },
+ "derrumbe1": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/100-CC0-wood-metal-SFX/metal_slam_01.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_breaking_04.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_breaking_05.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_breaking_06.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_metal_falling_04.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_01.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_02.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_03.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_05.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_06.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_07.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_08.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_09.ogg",
+   "gse/package/public/sounds/opengameart/car_crash-2.mp3",
+   "gse/package/public/sounds/opengameart/ground_slam-1.mp3",
+   "gse/package/public/sounds/opengameart/ground_slam-2.mp3",
+   "gse/package/public/sounds/opengameart/ground_slam-3.mp3",
+   "gse/package/public/sounds/opengameart/ground_slam-4.mp3",
+   "gse/package/public/sounds/opengameart/ground_slam-5.mp3"
+  ],
+  "sintesis": true
+ },
+ "ex14": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "gse/package/public/sounds/opengameart/airplane-1.mp3"
+  ],
+  "sintesis": true
+ },
+ "eyec": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/100-CC0-wood-metal-SFX/metal_open_01.ogg",
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/cannon_03.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_breaking_03.ogg",
+   "CC0-Public-Domain-Sounds/warfork-cc0/sounds/weapons/rocket_fire_strong.ogg",
+   "gse/package/public/sounds/opengameart/whoosh-3.mp3"
+  ],
+  "sintesis": true
+ },
+ "fresco": {
+  "licencia": "CC0",
+  "grabaciones": [],
+  "sintesis": true
+ },
+ "fuego": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "gse/package/public/sounds/opengameart/campfire-1.mp3"
+  ],
+  "sintesis": true
+ },
+ "golpazo": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/100-CC0-wood-metal-SFX/metal_slam_01.ogg",
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/cannon_03.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_metal_falling_01.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_metal_falling_04.ogg",
+   "gse/package/public/sounds/opengameart/car_crash-2.mp3",
+   "gse/package/public/sounds/opengameart/chain-2.mp3",
+   "gse/package/public/sounds/opengameart/ground_slam-3.mp3"
+  ],
+  "sintesis": true
+ },
+ "golpe0": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_hit_01.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_hit_03.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_metal_hit_02.ogg"
+  ],
+  "sintesis": true
+ },
+ "golpe1": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_hit_01.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_hit_07.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_metal_hit_04.ogg"
+  ],
+  "sintesis": true
+ },
+ "golpe2": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_hit_01.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_hit_11.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_metal_hit_06.ogg"
+  ],
+  "sintesis": true
+ },
+ "goma": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_hit_08.ogg",
+   "gse/package/public/sounds/freesound/tire_skid-1.mp3",
+   "gse/package/public/sounds/freesound/tire_skid-3.mp3"
+  ],
+  "sintesis": true
+ },
+ "grunido": {
+  "licencia": "CC0",
+  "grabaciones": [],
+  "sintesis": true
+ },
+ "hinchada": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "gse/package/public/sounds/opengameart/crowd-1.mp3"
+  ],
+  "sintesis": true
+ },
+ "lluvia": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "gse/package/public/sounds/opengameart/rain-2.mp3"
+  ],
+  "sintesis": true
+ },
+ "mil": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "gse/package/public/sounds/opengameart/airplane-1.mp3"
+  ],
+  "sintesis": true
+ },
+ "misil": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/cannon_04.ogg",
+   "CC0-Public-Domain-Sounds/warfork-cc0/sounds/weapons/rocket_fire_strong.ogg",
+   "gse/package/public/sounds/opengameart/whoosh-1.mp3"
+  ],
+  "sintesis": true
+ },
+ "olas": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "gse/package/public/sounds/opengameart/ocean_wave-1.mp3",
+   "gse/package/public/sounds/opengameart/ocean_wave-2.mp3",
+   "gse/package/public/sounds/opengameart/ocean_wave-3.mp3",
+   "gse/package/public/sounds/opengameart/ocean_wave-4.mp3"
+  ],
+  "sintesis": true
+ },
+ "parab": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "gse/package/public/sounds/opengameart/rain-2.mp3"
+  ],
+  "sintesis": true
+ },
+ "ralenti": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "gse/package/public/sounds/opengameart/airplane-1.mp3"
+  ],
+  "sintesis": true
+ },
+ "respira": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/100-CC0-SFX/switch_01.ogg"
+  ],
+  "sintesis": true
+ },
+ "roto0": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_breaking_06.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_breaking_02.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_02.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_05.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_09.ogg",
+   "gse/package/public/sounds/opengameart/ground_slam-1.mp3"
+  ],
+  "sintesis": true
+ },
+ "roto1": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_falling_02.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_breaking_03.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_01.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_02.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_05.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_06.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_09.ogg",
+   "gse/package/public/sounds/opengameart/ground_slam-2.mp3"
+  ],
+  "sintesis": true
+ },
+ "rueda": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/30-cc0-sfx-loops/rolling.ogg",
+   "CC0-Public-Domain-Sounds/75-cc0-breaking-falling-hit-sfx/bfh1_hit_05.ogg"
+  ],
+  "sintesis": true
+ },
+ "sirena": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "gse/package/public/sounds/opengameart/siren-1.mp3"
+  ],
+  "sintesis": true
+ },
+ "suelta": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/100-CC0-SFX/slam_04.ogg",
+   "CC0-Public-Domain-Sounds/100-CC0-wood-metal-SFX/metal_slam_01.ogg",
+   "gse/package/public/sounds/opengameart/lever-1.mp3"
+  ],
+  "sintesis": true
+ },
+ "tiro": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "gse/package/public/sounds/opengameart/gunshot-2.mp3"
+  ],
+  "sintesis": true
+ },
+ "tren": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/100-CC0-SFX/metal_05.ogg",
+   "CC0-Public-Domain-Sounds/100-CC0-SFX/slam_02.ogg",
+   "CC0-Public-Domain-Sounds/100-CC0-wood-metal-SFX/metal_open_01.ogg",
+   "CC0-Public-Domain-Sounds/100-CC0-wood-metal-SFX/metal_slam_01.ogg"
+  ],
+  "sintesis": true
+ },
+ "trueno0": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/bang_06.ogg",
+   "CC0-Public-Domain-Sounds/25-CC0-bang-sfx/fw_01.ogg",
+   "gse/package/public/sounds/opengameart/thunder-1.mp3"
+  ],
+  "sintesis": true
+ },
+ "trueno1": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "gse/package/public/sounds/opengameart/thunder-1.mp3"
+  ],
+  "sintesis": true
+ },
+ "trueno2": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "gse/package/public/sounds/opengameart/thunder-1.mp3"
+  ],
+  "sintesis": true
+ },
+ "viento": {
+  "licencia": "CC0",
+  "grabaciones": [
+   "gse/package/public/sounds/opengameart/wind-4.mp3"
+  ],
+  "sintesis": true
+ }
+}

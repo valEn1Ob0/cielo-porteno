@@ -12,24 +12,16 @@ Estado al 27 de diciembre de 2026. El juego va a ser gratuito y para navegador.
 | Letras | B612, B612 Mono, Saira Extra Condensed | SIL Open Font | Conservar el aviso |
 | Modelos, texturas, efectos y música | Generados por el código | Propio | Nada |
 | Carteles de la ciudad | Marcas inventadas | Propio | Nada |
-| 11 sonidos: ciudad, hinchada, olas, lluvia, fuego, tiro, roto0, roto1, choque, alarma, sirena | OpenGameArt, Freesound, Kenney | CC0 | Nada |
+| Los 51 sonidos (`recursos/sonidos`) | Grabaciones de OpenGameArt, Freesound, Kenney, rubberduck y Warfork, y síntesis propia | CC0 y propio | Nada |
+| Nombres de los aviones | Carancho, Chimango, Pelícano y Cigüeña, puestos para el juego | Propio | Nada |
 
-## Por resolver (paso 2 del plan)
+`recursos/sonidos/origen.json` dice qué grabaciones usa cada sonido, y `herramientas/sonidos/hacer.py` los vuelve a armar desde cero.
 
-### 40 sonidos con grabaciones GPL v2
+## Lo que cambió en la 0.11.0
 
-Vienen, solos o mezclados, de los proyectos F-16 y F-14 para FlightGear. No está claro qué obliga a hacer esa licencia con un juego cerrado que los incluye. La salida elegida es reemplazarlos por grabaciones CC0 o sonidos propios.
+- Se fueron los 40 sonidos que usaban grabaciones GPL v2 de los proyectos F-16 y F-14 para FlightGear.
+- Los aviones reales dieron su comportamiento, pero ya no su nombre.
+- La Floralis Genérica, que es una escultura con autor, se reemplazó por una inventada, El Remolino.
+- Los estadios y torres con nombre comercial se llaman por su barrio.
 
-- Motor y vuelo: mil, abE, abI, cabM, fresco, ralenti, viento, bufet, ex14, ab14, bang
-- Cabina y tierra: grunido, respira, parab, rueda, tren, goma, cable, catapulta, eyec
-- Armas: canon, canonFin, misil, cohete, cohetes, bengala, suelta
-- Golpes y explosiones: golpe0, golpe1, golpe2, golpazo, boom0, boom1, boom2, agua, derrumbe0, derrumbe1
-- Tormenta: trueno0, trueno1, trueno2
-
-### Nombres de aviones
-
-"F-14", "F-16", "KC-130" y "KC-135" designan aviones reales. Que el juego sea gratis no resuelve por sí solo el uso de esas marcas. Falta decidir si se cambian por nombres propios.
-
-### Lugares reales
-
-Obelisco, estadios y edificios conocidos aparecen modelados y con su nombre. Falta revisar los que tienen marca o autor protegido, como los estadios y la Floralis Genérica.
+Las versiones anteriores a la 0.11.0, en el historial y en el release 0.10.1, todavía tienen los sonidos y nombres viejos.

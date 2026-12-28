@@ -1,8 +1,5 @@
 /* ===== Audio: grabaciones reales mezcladas por capas, sonidos en 3D con retardo real, radio, alarmas y musica =====
-   Cazas (motor, postcombustion, cañon M61, misiles, tren, truenos): proyectos F-16 y F-14 de FlightGear, licencia GNU GPL v2.
-   F-16: github.com/NikolaiVChr/f16, sonidos de Carsten "GEED" Brueggmann, Timi "MrChillStorm" y colaboradores.
-   F-14: github.com/FGMEMBERS/f-14b, Richard Harrison, Enrique Laso, Alexis Bory y Anders Gidenstam.
-   Ciudad, publico, olas, lluvia, fuego, explosiones, vidrios y escombros: grabaciones CC0 de OpenGameArt, Freesound y Kenney. */
+   Todo sale de grabaciones CC0 y de síntesis propia: ver herramientas/sonidos/hacer.py y recursos/sonidos/origen.json. */
 const AU = { on: false, B: {}, L: {}, em: [], n: 0 };
 const ASR = 32000;
 /* --- banco de sonidos: se calculan una vez, de a uno, sin trabar la pantalla --- */
