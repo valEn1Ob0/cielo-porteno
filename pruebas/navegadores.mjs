@@ -40,7 +40,7 @@ try {
   await p.evaluate(fs.readFileSync(path.join(AQUI, 'ayudas.js'), 'utf8'));
   await p.keyboard.press('Shift');
   const r = await p.evaluate(
-    `(() => { start('libre'); const q = palanca(); poner(wx(1400), 200, wz(1150), -0.1, 0.02, -1); q.gun = 1; fire('msl'); avanzar(1, 1); boom(V3(wx(1381), 14, wz(900)), 1.4); const m = mirar(4); return [m.brillo, m.contraste, m.vacio, P.dead, P.pos.y]; })()`,
+    `(() => { setClock('mediodia'); setWeather('nubes', true); start('libre'); const q = palanca(); poner(wx(1400), 200, wz(1150), -0.1, 0.02, -1); q.gun = 1; fire('msl'); avanzar(1, 1); boom(V3(wx(1381), 14, wz(900)), 1.4); const m = mirar(4); return [m.brillo, m.contraste, m.vacio, P.dead, P.pos.y]; })()`,
   );
   await p.screenshot({ path: path.join(AQUI, 'salida', cual + '.png'), timeout: 120000 }).catch(() => 0);
   entre(r[0], 60, 200, 'brillo');
