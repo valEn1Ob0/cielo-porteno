@@ -255,7 +255,8 @@ function readInput(dt) {
   IN.gun = gun;
   IN.lx = clamp(lx, -1, 1);
   IN.ly = clamp(ly, -1, 1);
-  IN.brk = brk;
+  /* sin potencia y pidiendo todavia menos: se abre el freno, sea con mando, teclado o pantalla tactil */
+  IN.brk = brk || (IN.th < -0.9 && P.thr < 0.03);
   IN.look = look;
 }
 let rumT = 0;

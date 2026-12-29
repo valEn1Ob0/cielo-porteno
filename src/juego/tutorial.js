@@ -128,7 +128,7 @@ const TUT = [
     init() {
       P.pos.set(RWY.ax - RWY.dx * 2300, 175, RWY.az - RWY.dz * 2300);
       lookQ(P.q, V3(RWY.dx, 0.04, RWY.dz), AXU);
-      P.vel.set(RWY.dx, 0, RWY.dz).multiplyScalar(82);
+      P.vel.set(RWY.dx, 0, RWY.dz).multiplyScalar(70);
       P.w.set(0, 0, 0);
       P.thr = 0.32;
       P.tookOff = true;

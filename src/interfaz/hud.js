@@ -630,7 +630,7 @@ function drawHud(dt) {
     g.fillStyle = '#eaf6ff';
     F(12);
     g.textAlign = 'center';
-    /* primero lo mas cercano; nada encima de los numeros, de la guia ni del tablero, y ocho como mucho */
+    /* primero lo mas cercano; nada encima de los numeros, de la guia ni del tablero, y pocos a la vez */
     const put = [
         [cx - tw - bw / 2, cy, bw / 2],
         [cx + tw + bw / 2, cy, bw / 2],
@@ -638,9 +638,10 @@ function drawHud(dt) {
       L = Object.keys(LM)
         .map((k) => [k, Math.hypot(wx(LM[k][0]) - P.pos.x, wz(LM[k][1]) - P.pos.z)])
         .sort((a, b) => a[1] - b[1]);
+    const fijos = put.push([cx, cy + 118 * u, 128 * u, 96 * u]); // el avion propio y sus avisos
     if (ILS_.on) put.push([cx, cy - 128 * u, 72 * u, 66 * u]);
     for (const [k] of L) {
-      if (put.length > 10) break;
+      if (put.length >= fijos + (mode === 'libre' ? 7 : 4)) break;
       const l = LM[k];
       if (OBJ && OBJ.n === l[3]) continue;
       if ((k === 'aero' || k === 'porta') && P.gnd) continue;

@@ -216,7 +216,8 @@ function flight(dt) {
     y: out ? 0 : IN.y,
     thr: P.thr,
     gear: P.gear,
-    brake: P.brake,
+    /* con ayuda y el tren abajo frena mas: da tiempo a ordenar la aproximacion */
+    brake: P.brake * (ast() && P.gear > 0.5 && m.kias > 135 ? 2.1 : 1),
     assist: ast(),
     msl: P.msl,
     ammo: P.ammo,

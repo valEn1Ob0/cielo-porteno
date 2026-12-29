@@ -10,6 +10,7 @@
 - Radar con flechas rojas para los rivales.
 - Tutorial con cielo despejado, barra de avance y carteles que dicen cuándo frenar y con qué botón.
 - La torre ya no da órdenes que se contradicen.
+- Al aterrizar se frena mucho más rápido: alcanza con mantener el botón de bajar potencia.
 - El cursor se esconde al volar, y los nombres de lugares ya no se escriben sobre el tablero.
 - La cámara ya no se mete en el agua ni queda tapada por los árboles.
 - Cabina con piso, horizonte de tormenta sin franja blanca y nubes que no encandilan por dentro.

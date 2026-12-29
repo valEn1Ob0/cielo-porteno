@@ -77,6 +77,8 @@ function probarCine(p, alto) {
       r: alto * 0.75,
     }),
   );
+  /* un poco mas alta, para que ningun techo tape la base */
+  CINE.p.y += alto * 0.3;
   CINE.l.copy(CINE.c).setY(CINE.c.y + alto * 0.5);
   CINE.h = alto;
   CINE.t = 0;
