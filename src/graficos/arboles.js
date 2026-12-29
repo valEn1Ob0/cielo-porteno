@@ -101,7 +101,7 @@ function makeTrees() {
     TP = `float n1=sin(iT.x*1.7+position.x*4.1)*sin(iT.z*2.3+position.z*3.7+position.y*5.);vec3 transformed=position*(1.+n1*.3)*vec3(iT.w,iT.w*.86,iT.w)*.98+iT.xyz+vec3(0.,iT.w*1.42,0.);`,
     CP = `float ta=iT.x*3.7+iT.z*1.9;mat2 tr=mat2(cos(ta),sin(ta),-sin(ta),cos(ta));vec3 tp=position;tp.xz=tr*tp.xz;${SW}vec3 transformed=tp*vec3(iT.w,iT.w*(.92+.16*sin(iT.x)),iT.w)+iT.xyz+vec3(0.,iT.w*1.42,0.)+sway;`;
   const LITT =
-      'reflectedLight.indirectDiffuse*=mix(.45,1.1,smoothstep(-1.,.7,vN0.y));reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*.10*pow(max(dot(-normalize(vViewPosition),directionalLights[0].direction)*.5+.5,0.),4.)*bk;',
+      'reflectedLight.indirectDiffuse*=mix(.45,1.1,smoothstep(-1.,.7,vN0.y));reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*.10*pow(max(dot(-normalize(vViewPosition),directionalLights[0].direction)*.5+.5,0.),4.)*bk;{vec3 Ls=directionalLights[0].direction,Vs=normalize(vViewPosition);float tr=pow(clamp(dot(Vs,-normalize(Ls+normal*.35)),0.,1.),3.),gr=.35+.65*smoothstep(-.6,.9,vN0.y);reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.35,1.3,.42)*directionalLights[0].color*tr*gr*.32*HOJA*(1.-texture2D(uBake,vWp.xz/16384.+.5).r);}',
     BASE = 'vec3(pow(vK,vec3(2.2)))';
   const m = new THREE.MeshStandardMaterial({ roughness: 0.95 });
   m.userData.u = { uGa: { value: G.ga } };
@@ -116,7 +116,7 @@ function makeTrees() {
       normal_fragment_maps:
         'normal=normalize(normal+(vec3(texture(uGa,vec3(vWp.xy/2.6,1.)).g,texture(uGa,vec3(vWp.zy/2.6,1.)).g,.12)-.12)*3.);',
       lights_fragment_end: GL_LIT,
-      aomap_fragment: LITT,
+      aomap_fragment: LITT.replace('HOJA', '1.'),
     },
   );
   const mc = new THREE.MeshStandardMaterial({ roughness: 0.9, side: THREE.DoubleSide });
@@ -136,7 +136,7 @@ function makeTrees() {
       normal_fragment_begin: 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;float faceDirection=1.;',
       normal_fragment_maps: '',
       lights_fragment_end: GL_LIT,
-      aomap_fragment: LITT,
+      aomap_fragment: LITT.replace('HOJA', 'step(.5,vA)'), // el tronco no deja pasar la luz
     },
   );
   const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
