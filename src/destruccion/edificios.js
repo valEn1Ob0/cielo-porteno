@@ -22,7 +22,7 @@ const DES = {
   },
   LMD = {},
   HIT = { i: -1, k: null };
-const RUBN = 2200,
+const RUBN = 3600,
   SCN = 260,
   dzQ = new THREE.Quaternion(),
   dzM = new THREE.Matrix4(),
@@ -148,7 +148,25 @@ const baseOf = (i) => {
   });
   return r;
 };
-function hitB(i, dmg, p) {
+/* rc: radio que se arranca; sin rc es un balazo o un golpe lejano */
+function hitB(i, dmg, p, rc = 0) {
+  const v = BLQ.v.get(i) || (rc || dmg < 40 ? volumenDe(i) : null);
+  if (v) return rc ? romper(v, p, rc, clamp(dmg / 120, 0.3, 1.5)) : balaB(v, p, dmg);
+  if (rc || !BLQ.on || dmg < 40) return hitB0(i, dmg, p);
+  chamuscar(i);
+}
+/* cerca de una explosion pero sin que le arranque nada: vidrios rotos y hollin */
+function chamuscar(i) {
+  const o = i * 4,
+    C = CITY.C;
+  if (DES.hp.get(i)) return;
+  DES.hp.set(i, { hp: 1e9, mx: 1e9, st: 1 });
+  keepB(i);
+  for (let k = 0; k < 3; k++) C[o + k] *= 0.6;
+  markB(i, 1);
+}
+/* sin lugar para mas bloques: el derrumbe simple de antes */
+function hitB0(i, dmg, p) {
   i = baseOf(i);
   const o = i * 4,
     D = CITY.D,
@@ -202,9 +220,12 @@ function clearTop(i) {
       markB(k);
     }
   });
+  sueltos((x, z, r) => footIn(i, x, z, r));
+}
+/* cupulas, balizas y carteles apoyados donde dice cae(x, z, margen) */
+function sueltos(cae) {
   for (const c of CITY.cup)
-    if (!c.off && footIn(i, c[0], c[2], 0.8)) {
-      c.off = 1;
+    if (!c.off && cae(c[0], c[2], 0.8)) {
       DES.cup.push(c);
       cupShow(c, 0);
       jot(
@@ -216,7 +237,7 @@ function clearTop(i) {
   if (T_) {
     const a = T_.array;
     for (let k = 0; k < a.length; k += 3)
-      if (a[k + 1] > 0 && footIn(i, a[k], a[k + 2], 1)) {
+      if (a[k + 1] > 0 && cae(a[k], a[k + 2], 1)) {
         DES.tops.push([k, a[k + 1]]);
         const y0 = a.slice(k + 1, k + 2);
         a[k + 1] = -500;
@@ -225,8 +246,7 @@ function clearTop(i) {
       }
   }
   for (const d of G.adsL || [])
-    if (!d.off && footIn(i, d.x, d.z, 3)) {
-      d.off = 1;
+    if (!d.off && cae(d.x, d.z, 3)) {
       adShow(d, 0);
       jot(
         () => adShow(d, 1),
@@ -236,6 +256,7 @@ function clearTop(i) {
     }
 }
 function cupShow(c, on) {
+  c.off = on ? 0 : 1;
   for (const [im, n] of c.refs || []) {
     im.getMatrixAt(n, dzM);
     if (!c.m0) c.m0 = 1;
@@ -247,6 +268,7 @@ function cupShow(c, on) {
   }
 }
 function adShow(d, on) {
+  d.off = on ? 0 : 1;
   for (const [at, s, n] of d.r) {
     for (let i = s; i < s + n; i++) at.setY(i, at.getY(i) + (on ? 900 : -900));
     at.needsUpdate = true;

@@ -287,7 +287,7 @@ function groundPx(s, u, v) {
 
 /* inyeccion comun: sombra horneada lejana sobre luz directa */
 const GL_WETA = `if(uWet>.01){float nvv=max(dot(normal,normalize(vViewPosition)),0.);gl_FragColor.a=-max(.0005,uWet*gP*(.03+.75*pow(1.-nvv,5.)));}`;
-const GL_BAKE = `uniform float uWet;uniform sampler2D uBake;uniform vec3 uShC;uniform float uNight;varying vec3 vWp;float bakeSh(){float s=texture2D(uBake,vWp.xz/16384.+.5).r;return 1.-s*.85*smoothstep(520.,760.,distance(vWp.xz,uShC.xz));}`;
+const GL_BAKE = `uniform sampler2D uCrT;uniform vec4 uCrP;void crat(vec2 p){if(uCrP.w>.5){vec2 q=(p-uCrP.xy)*uCrP.z+.5;if(q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.&&textureLod(uCrT,q,0.).r>.5)discard;}}uniform float uWet;uniform sampler2D uBake;uniform vec3 uShC;uniform float uNight;varying vec3 vWp;float bakeSh(){float s=texture2D(uBake,vWp.xz/16384.+.5).r;return 1.-s*.85*smoothstep(520.,760.,distance(vWp.xz,uShC.xz));}`;
 function patch(mat, key, vsHead, vsRep, fsHead, fsRep) {
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, mat.userData.u || {});

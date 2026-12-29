@@ -15,6 +15,7 @@ function encargarProgramas() {
     G.rain.visible = true;
     R3.setRenderTarget(ESM.rt);
     R3.compile(ESM.sc, fsCam);
+    R3.compile(CRA.sc, fsCam);
     renderFrame(1 / 60, 34);
     /* los que dependen de la calidad, la hora o el modo foto: la calidad automatica puede pedirlos en pleno vuelo */
     for (const [m, rt] of [

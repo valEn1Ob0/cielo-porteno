@@ -17,20 +17,11 @@ function makeBuildings(fa, fn, ga) {
     m = new THREE.MeshStandardMaterial({ roughness: 0.8 });
   m.userData.u = { uFa: { value: fa }, uFn: { value: fn }, uGa: { value: ga } };
   G.bld = [];
-  patch(
-    m,
-    'bld',
-    BVS + `varying vec3 vWp,vT;varying vec2 vF,vCS;varying vec4 vC;varying vec3 vR;`,
-    {
-      beginnormal_vertex: `float cb=cos(iP.w),sb=sin(iP.w);vec3 objectNormal=vec3(normal.x*cb-normal.z*sb,normal.y,normal.x*sb+normal.z*cb);`,
-      begin_vertex:
-        BPOS +
-        `vWp=transformed;vC=iC;vR=vec3(step(.5,normal.y),iD.w,iD.y);vec3 tl=abs(normal.x)>.5?vec3(0.,0.,-normal.x):vec3(normal.z,0.,0.);vT=normal.y>.5?vec3(iD.x,0.,iD.z):vec3(tl.x*ca-tl.z*sa,0.,tl.x*sa+tl.z*ca);vCS=vec2(ca,sa);vF=normal.y>.5?lp.xz:vec2(dot(lp,tl)+iD.w*64.,lp.y);`,
-    },
+  const fh =
     GL_BAKE +
-      `uniform float uStorm;uniform vec3 uSun,uAmb;uniform highp sampler2DArray uFa,uFn,uGa;varying vec3 vT,vR;varying vec2 vF,vCS;varying vec4 vC;float gR,gW;vec3 gN;vec3 gE;`,
-    {
-      map_fragment: `float st=floor(vC.a*255.+.5);float mos=step(8.5,st);if(mos>.5)st=vR.z>6.5?1.:4.;vec3 tint=pow(vC.rgb,vec3(2.2));gE=vec3(0.);
+    `uniform float uStorm;uniform vec3 uSun,uAmb;uniform highp sampler2DArray uFa,uFn,uGa;varying vec3 vT,vR;varying vec2 vF,vCS;varying vec4 vC;float gR,gW;vec3 gN;vec3 gE;`;
+  const fr = {
+    map_fragment: `float st=floor(vC.a*255.+.5);float mos=step(8.5,st);if(mos>.5)st=vR.z>6.5?1.:4.;vec3 tint=pow(vC.rgb,vec3(2.2));gE=vec3(0.);
 if(vR.x>.5){vec3 rc=texture(uGa,vec3(vF/9.+vR.y*7.,2.)).rgb;float k=fract(vR.y*37.);diffuseColor.rgb=st>5.5&&st<6.5?tint*.9:st>6.5?vec3(.3,.29,.28)*(.6+rc):k<.26?rc*vec3(.95,.52,.36):k<.6?rc*vec3(.78,.8,.82):rc*vec3(.62,.6,.56);gR=k>=.26&&k<.45?.42:.88;gN=vec3(0.);gW=0.;if(mos>.5)diffuseColor.rgb=texture(uGa,vec3(vF/42.+vR.y,4.)).rgb*(.95+.55*rc);
 else if(st<5.5||st>6.5){/* azotea: parapeto, membrana, patio de aire y luz, claraboyas, tanque y sombras propias */
 vec2 hw=vT.xz*.5,ed=hw-abs(vF);float e=min(ed.x,ed.y),pw=fwidth(vF.x)+fwidth(vF.y)+.01,kk=smoothstep(1.4,.35,pw);vec2 Ls=vec2(uSun.x*vCS.x+uSun.z*vCS.y,-uSun.x*vCS.y+uSun.z*vCS.x)/max(uSun.y,.25);
@@ -52,15 +43,28 @@ float cu=smoothstep(.02,.0,abs(f.x-.12)-.12*fract(r*31.));rc=mix(rc,vec3(.8,.76,
 float ao=mix(.42,1.,smoothstep(0.,16.,vWp.y-4.));diffuseColor.rgb*=mix(.8,1.,ao);gR=mix(gR,gR*.6,uWet);diffuseColor.rgb*=mix(1.,.8,uWet);}
 if(vR.x>.5){gR=mix(gR,.16,uWet);diffuseColor.rgb*=mix(1.,.6,uWet);}
 `,
-      roughnessmap_fragment: 'float roughnessFactor=gR;',
-      metalnessmap_fragment: 'float metalnessFactor=vR.x<.5?gW*(abs(vC.a*255.-2.)<.5?.72:.35):0.;',
-      normal_fragment_maps: `if(vR.x<.5){vec3 tv=normalize(mat3(viewMatrix)*vT),bv=normalize(mat3(viewMatrix)*vec3(0.,1.,0.));normal=normalize(normal+(tv*gN.x+bv*gN.y)*.9);}`,
-      emissivemap_fragment: 'totalEmissiveRadiance+=gE;',
-      lights_fragment_end: GL_LIT,
-      aomap_fragment: `float aoo=vR.x>.5?.95:mix(.52,1.,smoothstep(0.,18.,vWp.y-4.));if(vR.x<.5)reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.05,1.,.9)*directionalLights[0].color*max(uSun.y,0.)*.048*mix(.6,1.,smoothstep(0.,14.,vWp.y-4.));reflectedLight.indirectDiffuse*=aoo*1.5;reflectedLight.indirectSpecular*=aoo*1.15;if(vR.x<.5&&gW>.05){vec3 Vv=normalize(vViewPosition),Rw=(vec4(reflect(-Vv,normal),0.)*viewMatrix).xyz;float fr=pow(1.-max(dot(normal,Vv),0.),4.),f0=st>1.5&&st<2.5?.34:.10;reflectedLight.indirectSpecular+=uAmb*mix(vec3(.55,.56,.55),vec3(1.25,1.4,1.6),smoothstep(-.25,.35,Rw.y))*(f0+(1.-f0)*fr*.8)*gW*aoo*.8;}`,
+    roughnessmap_fragment: 'float roughnessFactor=gR;',
+    metalnessmap_fragment: 'float metalnessFactor=vR.x<.5?gW*(abs(vC.a*255.-2.)<.5?.72:.35):0.;',
+    normal_fragment_maps: `if(vR.x<.5){vec3 tv=normalize(mat3(viewMatrix)*vT),bv=normalize(mat3(viewMatrix)*vec3(0.,1.,0.));normal=normalize(normal+(tv*gN.x+bv*gN.y)*.9);}`,
+    emissivemap_fragment: 'totalEmissiveRadiance+=gE;',
+    lights_fragment_end: GL_LIT,
+    aomap_fragment: `float aoo=vR.x>.5?.95:mix(.52,1.,smoothstep(0.,18.,vWp.y-4.));if(vR.x<.5)reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.05,1.,.9)*directionalLights[0].color*max(uSun.y,0.)*.048*mix(.6,1.,smoothstep(0.,14.,vWp.y-4.));reflectedLight.indirectDiffuse*=aoo*1.5;reflectedLight.indirectSpecular*=aoo*1.15;if(vR.x<.5&&gW>.05){vec3 Vv=normalize(vViewPosition),Rw=(vec4(reflect(-Vv,normal),0.)*viewMatrix).xyz;float fr=pow(1.-max(dot(normal,Vv),0.),4.),f0=st>1.5&&st<2.5?.34:.10;reflectedLight.indirectSpecular+=uAmb*mix(vec3(.55,.56,.55),vec3(1.25,1.4,1.6),smoothstep(-.25,.35,Rw.y))*(f0+(1.-f0)*fr*.8)*gW*aoo*.8;}`,
+  };
+  /* los edificios rotos usan la misma fachada (destruccion/bloques.js) */
+  G.bldPart = { u: m.userData.u, fh, fr };
+  patch(
+    m,
+    'bld',
+    BVS + `varying vec3 vWp,vT;varying vec2 vF,vCS;varying vec4 vC;varying vec3 vR;`,
+    {
+      beginnormal_vertex: `float cb=cos(iP.w),sb=sin(iP.w);vec3 objectNormal=vec3(normal.x*cb-normal.z*sb,normal.y,normal.x*sb+normal.z*cb);`,
+      begin_vertex:
+        BPOS +
+        `vWp=transformed;vC=iC;vR=vec3(step(.5,normal.y),iD.w,iD.y);vec3 tl=abs(normal.x)>.5?vec3(0.,0.,-normal.x):vec3(normal.z,0.,0.);vT=normal.y>.5?vec3(iD.x,0.,iD.z):vec3(tl.x*ca-tl.z*sa,0.,tl.x*sa+tl.z*ca);vCS=vec2(ca,sa);vF=normal.y>.5?lp.xz:vec2(dot(lp,tl)+iD.w*64.,lp.y);`,
     },
+    fh,
+    fr,
   );
-  m.fragmentUniform = 1;
   const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   patch(dm, 'bldD', BVS, { begin_vertex: BPOS }, '', {});
   for (const c of CITY.chunks) {

@@ -96,6 +96,7 @@ function makeTrees() {
     cg = cardTree(),
     lt = leafTex();
   G.tree = [];
+  G.arb = { g: cg, t: lt };
   const VT = 'attribute vec4 iT;attribute vec3 iK;uniform float uT;',
     SW = `vec3 sway=vec3(sin(uT*1.3+iT.x*.3),0.,cos(uT*1.1+iT.z*.3))*.035*iT.w*max(position.y,0.);`,
     TP = `float n1=sin(iT.x*1.7+position.x*4.1)*sin(iT.z*2.3+position.z*3.7+position.y*5.);vec3 transformed=position*(1.+n1*.3)*vec3(iT.w,iT.w*.86,iT.w)*.98+iT.xyz+vec3(0.,iT.w*1.42,0.);`,

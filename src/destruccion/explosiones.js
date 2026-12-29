@@ -1,5 +1,5 @@
 /* --- daño por explosion o golpe en un radio --- */
-function hurtAt(p, R, D0) {
+function hurtAt(p, R, D0, rc = 4 + D0 / 48) {
   nearB(p.x, p.z, R, (i) => {
     const o = i * 4,
       P_ = CITY.P,
@@ -13,13 +13,19 @@ function hurtAt(p, R, D0) {
       v = Math.max(0, Math.abs(-dx * s + dz * c) - D[o + 2] / 2),
       y = Math.max(0, p.y - P_[o + 1] - D[o + 1], P_[o + 1] - p.y),
       d = Math.hypot(u, v, y);
-    if (d < R) DESQ.push([i, D0 * (1 - d / R), p]);
+    if (d < rc) DESQ.push([i, D0 * (1 - d / R), p, rc]);
+    else if (d < R) DESQ.push([i, Math.max(40, D0 * (1 - d / R)), p, 0]);
   });
+  for (const v of BLQ.v.values())
+    if (v.vivos && Math.hypot(p.x - v.x, p.z - v.z) < v.r + rc && p.y > v.y - rc && p.y < v.y + v.D[1] + rc)
+      romper(v, p, rc, clamp(D0 / 150, 0.3, 1.6));
+  empujar(p, R, D0);
+  golpeAutopista(p, rc);
   for (const s of CITY.sol || []) {
     if (s[3] < 0 || !s[4]) continue;
     const d = Math.hypot(Math.max(0, Math.hypot(p.x - s[0], p.z - s[1]) - s[2]), Math.max(0, p.y - s[3]));
     if (d < R) {
-      hitLM(s[4], D0 * (1 - d / R), p);
+      hitLM(s[4], D0 * (1 - d / R), p, d < rc ? rc : 0);
       break;
     }
   }
@@ -37,7 +43,11 @@ function hurtAt(p, R, D0) {
         const s0 = T_.array.slice(i * 4 + 3, i * 4 + 4),
           k0 = K.array.slice(i * 4, i * 4 + 4);
         DES.tr.push([t, i, s0[0], k0]);
-        T_.array[i * 4 + 3] *= 0.62;
+        if (x * x + z * z < R2 * 0.55) {
+          const c = [0, 1, 2].map((j) => Math.pow(k0[j] / 255, 2.2) * 0.8);
+          caeArbol(T_.array[i * 4], T_.array[i * 4 + 1], T_.array[i * 4 + 2], s0[0], c, p);
+          T_.array[i * 4 + 3] = 0;
+        } else T_.array[i * 4 + 3] *= 0.62;
         K.array[i * 4] = 10;
         K.array[i * 4 + 1] = 8;
         K.array[i * 4 + 2] = 7;
@@ -54,10 +64,9 @@ function hurtAt(p, R, D0) {
     if (Math.hypot(c.cx - p.x, c.cz - p.z) > c.R + R) continue;
     const a = c.a.array,
       b = c.b.array;
-    let ch = 0;
     for (let i = 0; i < a.length / 4; i++) {
       const q = i * 4;
-      if (b[q + 2] === 0) continue;
+      if (b[q] < -50) continue;
       const k = (b[q + 1] + T * b[q + 2]) % 1,
         dx = a[q + 2] - a[q],
         dz = a[q + 3] - a[q + 1],
@@ -65,28 +74,47 @@ function hurtAt(p, R, D0) {
         x = a[q] + dx * k - (dz / l) * b[q + 3],
         z = a[q + 1] + dz * k + (dx / l) * b[q + 3];
       if (Math.hypot(x - p.x, z - p.z) < R * 0.9 && Math.abs(b[q] - p.y) < R) {
-        const b0 = b.slice(q, q + 4),
-          c0 = c.c.array.slice(q, q + 4);
-        DES.car.push([c, i, b0, c0]);
-        b[q + 1] = k;
-        b[q + 2] = 0;
-        c.c.array.set([9, 8, 7, 0], q);
-        jA(c.b, q, b0);
-        jA(c.c, q, c0);
-        ch = 1;
-        if (Math.random() < 0.5) blaze(V3(x, b[q] + 0.6, z), 0.45, rnd(20, 45));
-        ev('choque', V3(x, b[q], z));
+        const f = (D0 / 200) * (1.2 - Math.hypot(x - p.x, z - p.z) / R),
+          h = Math.hypot(x - p.x, z - p.z) || 1;
+        quitarAuto(c, i, V3(((x - p.x) / h) * 15 * f + rnd(3), 5 + 13 * f, ((z - p.z) / h) * 15 * f + rnd(3)));
       }
     }
-    if (ch) c.b.needsUpdate = c.c.needsUpdate = true;
   }
 }
 const DESQ = [];
+/* la onda expansiva mueve lo que esta suelto */
+function empujar(p, R, D0) {
+  const f = D0 / 200;
+  for (const b of CRP.l) {
+    dzV.copy(b.p).sub(p);
+    const d = Math.max(2, dzV.length());
+    if (d < R * 1.6) {
+      b.v.addScaledVector(dzV, ((16 * f) / d) * (1 - d / (R * 1.6)) * clamp(140 / b.n, 0.25, 1.6));
+      /* lo pesado se empuja de costado, no sale volando para arriba */
+      b.v.y = Math.min(b.v.y, 1 + (6 * 60) / Math.max(60, b.n));
+      b.w.add(dzW.set(rnd(1.4), rnd(1), rnd(1.4)).multiplyScalar(f));
+      b.quieto = 0;
+    }
+  }
+  for (const c of CAS.l) {
+    dzV.copy(c.p).sub(p);
+    const d = Math.max(1, dzV.length());
+    if (d < R * 1.4) {
+      c.v.addScaledVector(dzV, (24 * f) / d);
+      tramoCas(c);
+    }
+  }
+}
 function blast(p, s) {
   if (!DES.rub || p.y > 260) return;
   const g = Math.max(groundH(p.x, p.z), 0);
   hurtAt(p.clone(), 8 + 9 * s, 200 * s);
   if (p.y < g + 7) scorch(p.x, p.z, 5 + 6 * s);
+  if (p.y < g + 5) {
+    let libre = true;
+    nearB(p.x, p.z, 4, (i) => (libre = libre && !(CITY.D[i * 4 + 1] > 1 && footIn(i, p.x, p.z))));
+    if (libre) crater(p.x, p.z, 1.8 + 2.4 * s);
+  }
 }
 /* impacto de proyectiles en lo que devolvio hitBuilding */
 function hitGun(p, dmg) {
@@ -99,9 +127,12 @@ function hitGun(p, dmg) {
 function stepDestr(dt) {
   DES.chain = Math.max(0, DES.chain - dt * 6);
   if (DESQ.length) {
-    const q = DESQ.splice(0, 40);
-    for (const [i, d, p] of q) hitB(i, d, p);
+    const q = DESQ.splice(0, 12); // repartido en varios cuadros para que no trabe
+    for (const [i, d, p, r] of q) hitB(i, d, p, r);
   }
+  stepBloques(dt);
+  stepCuerpos(dt);
+  stepAutos(dt);
   if (DES.co.length) stepFall(dt);
   if (DES.top.length) stepTop(dt);
   if (DES.lm.length) stepLM(dt);
@@ -113,6 +144,9 @@ function rebuildCity() {
   recClear();
   REC.bp.clear();
   DESQ.length = 0;
+  limpiarBloques();
+  limpiarCuerpos();
+  limpiarEntorno();
   for (const s of DES.top) {
     scene.remove(s.me);
     s.me.geometry.dispose();
@@ -127,25 +161,9 @@ function rebuildCity() {
   const any = DES.orig.size;
   DES.orig.clear();
   DES.hp.clear();
-  for (const k in LMD) {
-    const L = LMD[k];
-    L.hp = undefined;
-    L.f1 = 0;
-    if (L.dead) {
-      L.dead = 0;
-      for (const q of L.pc)
-        if (q.o0) {
-          const at = q.g.attributes.position;
-          at.array.set(q.o0, q.s * 3);
-          at.clearUpdateRanges();
-          at.needsUpdate = true;
-        }
-      L.solids.forEach((s) => (s[3] = s[5]));
-    }
-  }
+  for (const k in LMD) reponerHito(LMD[k]);
   DES.lm.length = 0;
   for (const c of DES.cup) {
-    c.off = 0;
     cupShow(c, 1);
   }
   for (const [k, y] of DES.tops) {
@@ -153,7 +171,6 @@ function rebuildCity() {
     G.topsP.needsUpdate = true;
   }
   for (const d of DES.ads) {
-    d.off = 0;
     adShow(d, 1);
   }
   for (const [t, i, s, k] of DES.tr.reverse()) {

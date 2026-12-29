@@ -120,6 +120,12 @@ async function boot() {
     makeCupolas();
     makeCrossings();
     initDestr();
+    initBloques();
+    initCascotes();
+    initCrateres();
+    initArboles();
+    initAutos();
+    initAutopistas();
     await paso('Cargando combustible', 90);
     buildMapImg();
     G.pj = buildPlayerJet();

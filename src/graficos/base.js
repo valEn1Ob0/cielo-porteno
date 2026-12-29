@@ -30,6 +30,8 @@ const U = {
   uStar: { value: new THREE.Matrix3() },
   uMist: { value: 0.1 },
   uMar: { value: 1 },
+  uCrT: { value: null },
+  uCrP: { value: new THREE.Vector4(0, 0, 0, 0) },
 };
 const GL_COMMON = `
 #define PI 3.14159265

@@ -29,7 +29,7 @@ Firefox y el motor de Safari se prueban solos en GitHub, con `pruebas/navegadore
 | `src/aviones` | datos de cada avión, cargas, bombas y cisterna |
 | `src/juego` | controles, jugador, daños, armas, rivales, misiones, tutorial |
 | `src/mundo` | ciudad, costa, reloj, clima, barcos y portaaviones |
-| `src/destruccion` | edificios, hitos y explosiones |
+| `src/destruccion` | bloques, derrumbes, hitos, cráteres y explosiones |
 | `src/graficos` | cielo, nubes, río, partículas y posproceso |
 | `src/modelos` | aviones, cabina, hitos, autopistas y tránsito |
 | `src/sonido` | banco de sonidos, mezcla, voces y música |

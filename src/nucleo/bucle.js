@@ -218,6 +218,8 @@ function dibujar(dt, now) {
   stepHeat();
   stepOndas();
   stepEspuma();
+  stepCrateres();
+  stepArboles();
   renderFrame(
     dt,
     state === 'foto'

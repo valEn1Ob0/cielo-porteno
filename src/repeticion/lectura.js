@@ -194,6 +194,8 @@ function pose(t) {
   }
   dbm.count = n;
   dbm.instanceMatrix.needsUpdate = true;
+  poseCascotes(t);
+  poseAutos(t);
 }
 function fxPush(a, b) {
   const E_ = REC.em;

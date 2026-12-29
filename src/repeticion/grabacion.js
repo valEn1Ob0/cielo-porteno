@@ -48,6 +48,7 @@ function recClear() {
   if (REP.on) return;
   REC.tr.clear();
   for (const k of ['em', 'ev', 'bl', 'db', 'J', 'px']) REC[k].length = 0;
+  CAS.seg.length = AUT.seg.length = 0;
   REC.ls = -9;
   REC.td = 0;
   REC.tq = null;
@@ -197,6 +198,7 @@ function recTick() {
   if (TK.k && TK.m[TK.k]) smp(trk(TK.m[TK.k], 'cis'), TK.m[TK.k].visible);
   if (G.chute && P.ej) smp(trk(G.chute, 'par'), G.chute.visible);
   for (const s of DES.top) smp(trk(s.me, 'tope', { mx: 1 }), 1);
+  for (const b of CRP.l) smp(trk(b.me, 'tope', { mx: 1 }), 1);
   const F = P.fd,
     S = P.sto || {},
     c = G.chute && P.ej ? G.chute.can.scale.x : 0;
@@ -251,6 +253,8 @@ function recTick() {
     cut(REC.ev);
     cut(REC.J);
     cut(REC.px);
+    CAS.seg = CAS.seg.filter((s) => s.t1 > lim);
+    AUT.seg = AUT.seg.filter((s) => s.t1 > lim);
     for (const k of ['bl', 'db']) {
       let n = 0;
       const a = REC[k];

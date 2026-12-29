@@ -138,6 +138,8 @@ function die(why) {
   else {
     boom(P.pos, 1.8, P.vel);
     throwDebris(P.pos, P.vel, 14);
+    /* el avion entra: el agujero sigue para adentro */
+    if (P.spd > 60) hurtAt(t2.copy(P.vel).setLength(9).add(P.pos).clone(), 13, 170);
   }
   G.pj.grp.visible = agua;
   if (score > best) {
@@ -405,6 +407,7 @@ function flight(dt) {
   if (warn) voz(warn === 'PÉRDIDA' ? 'Pérdida' : '¡Levante! ¡Levante!', 2.4);
   if (m.M > 1.005 && !P.mach) {
     P.mach = true;
+    estampido();
     ev('sonico');
     camS.sh = Math.max(camS.sh, 0.7);
     rumble(0.7, 0.3, 260);

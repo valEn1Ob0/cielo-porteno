@@ -2,6 +2,14 @@
 
 ## 0.12.0, sin fecha
 
+- Destrucción por bloques: cada edificio se rompe justo donde le pegás, con el agujero, los pisos y los ambientes a la vista.
+- Lo que se queda sin apoyo se cae entero, golpea lo que tiene al lado y se parte contra el piso. Una torre sin base se viene abajo sobre las vecinas.
+- Se puede volar por adentro de los agujeros, y los misiles y las balas también pasan.
+- Los hitos, como el Obelisco y la Casa Rosada, se rompen por partes y no de una sola vez.
+- Las autopistas se cortan por tramos: si cae un pilar, se cae lo que sostenía, con los autos que estaban arriba.
+- Las bombas dejan cráteres, voltean y queman árboles, y hacen volar los autos.
+- Pasar rasante a velocidad supersónica rompe los vidrios.
+- La repetición muestra los derrumbes para atrás y para adelante.
 - Niebla volumétrica baja, más densa sobre el río y con el sol bajo, y un clima nuevo: Niebla.
 - El río refleja la ciudad, los barcos y los aviones con un reflejo planar, en calidad alta y ultra.
 - Cáusticas: el sol que rebota en el agua dibuja en muros, puentes y cascos, y sobre el fondo de la orilla.

@@ -37,7 +37,7 @@ export default {
       'lo que se rompe se reconstruye idéntico',
       async (p) => {
         const r = await p.evaluate(
-          `(() => { start('combate'); clearWorld(); rebuildCity(); const a = huella(); for (let i = 0; i < 24; i++) boom(V3(wx(1330 + (i % 6) * 18), 14, wz(900 + (i / 6 | 0) * 22)), 1.4); for (const d of G.adsL.slice(0, 3)) for (let y = 6; y < 60; y += 9) boom(V3(d.x, y, d.z), 1.6); crumble('obelisco', V3(wx(1381) + 5, 10, wz(915))); avanzar(9); window.__c = DES.ads.length; const n = DES.n, b = huella(); rebuildCity(); const carteles = window.__c; return [n, Math.abs(b - a), Math.abs(huella() - a), carteles]; })()`,
+          `(() => { start('combate'); clearWorld(); rebuildCity(); const a = huella(); for (let i = 0; i < 24; i++) boom(V3(wx(1330 + (i % 6) * 18), 14, wz(900 + (i / 6 | 0) * 22)), 1.4); for (const d of G.adsL.slice(0, 3)) for (let y = 6; y < 60; y += 9) boom(V3(d.x, y, d.z), 1.6); hitLM('obelisco', 900, V3(wx(1381) + 2, 12, wz(915)), 7); romperPilar(HWB.pi[40], V3(0, 0, 0)); avanzar(9); window.__c = DES.ads.length; const n = DES.n, b = huella(); rebuildCity(); const carteles = window.__c; return [n, Math.abs(b - a), Math.abs(huella() - a), carteles]; })()`,
         );
         entre(r[0], 10, 2000, 'edificios destruidos');
         cierto(r[1] > 1, 'la ciudad no cambió');
