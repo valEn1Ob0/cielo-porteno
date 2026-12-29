@@ -226,6 +226,7 @@ function apply() {
   const k = SET.q === 'auto' ? autoQ : SET.q,
     nivel = QUAL[k] ? k : 'media';
   OPT.mb = SET.mb;
+  ponerEstilo();
   OPT.clouds = SET.clouds;
   /* solo si cambio el nivel pedido: tocar otro ajuste no pierde lo que ya acomodo la calidad automatica */
   if (R3 && (apply.nivel !== nivel || !RT.w)) {
@@ -243,6 +244,7 @@ function bindAll() {
   bind('s-inv', 'inv');
   bind('s-as', 'assist');
   bind('s-mb', 'mb');
+  bind('s-est', 'estilo');
   bind('s-voz', 'voz');
   bind('s-nub', 'clouds');
   bind('s-lab', 'labels');

@@ -66,6 +66,24 @@ export default {
       },
     ],
     [
+      'los barcos siguen las olas: la lancha mucho, el carguero poco',
+      async (p) => {
+        const r = await p.evaluate(
+          `(() => { const mide = (clima) => { setWeather(clima, true); stepSky(0, true); start('libre'); GT.length = 0; const l = spawnBoat(wx(2000), wz(500), 1), c = SHIPS[0].g, a = [], b = [], inc = []; let peor = 0; const up = V3(0, 0, 0); for (let i = 0; i < 60 * 30; i++) { T += 1 / 60; stepGT(1 / 60); stepWorld(0); a.push(l.g.position.y); b.push(c.position.y); peor = Math.max(peor, Math.abs(l.g.position.y - olaY(l.g.position.x, l.g.position.z))); up.set(0, 1, 0).applyQuaternion(l.g.quaternion); inc.push(up.y); } const rango = (v) => Math.max(...v) - Math.min(...v); GT.forEach((o) => scene.remove(o.g)); GT.length = 0; return [rango(a), rango(b), peor, Math.min(...inc)]; }; const o = [mide('nubes'), mide('tormenta')]; setWeather('nubes', true); stepSky(0, true); clearWorld(); return o; })()`,
+        );
+        for (const [i, k] of ['calmo', 'tormenta'].entries()) {
+          cierto(
+            r[i][0] > r[i][1] * 1.3,
+            `${k}: la lancha sube ${r[i][0].toFixed(2)} y el carguero ${r[i][1].toFixed(2)}`,
+          );
+          entre(r[i][2], 0, 1.2, k + ', separación entre casco y agua');
+          entre(r[i][3], 0.8, 1, k + ', inclinación');
+        }
+        cierto(r[1][0] > r[0][0] * 1.5, 'la tormenta no levanta más oleaje');
+        return `la lancha sube y baja ${r[0][0].toFixed(1)}, con tormenta ${r[1][0].toFixed(1)}`;
+      },
+    ],
+    [
       'contra el río rebota o se clava, flota y se hunde',
       async (p) => {
         const r = await p.evaluate(

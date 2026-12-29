@@ -217,6 +217,7 @@ function dibujar(dt, now) {
   stepCockpit(dt);
   stepHeat();
   stepOndas();
+  stepEspuma();
   renderFrame(
     dt,
     state === 'foto'

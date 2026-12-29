@@ -10,6 +10,9 @@
 - Brillo de borde en los aviones a contraluz.
 - Ya no hay rayas de calle pintadas sobre el agua.
 - Choque nuevo contra el agua: el avión rebota si entra rasante o levanta una columna si entra de punta, flota sobre las olas, se llena y se hunde, con espuma, ondas y restos a flote.
+- Mapa de espuma: los barcos, las lanchas y los aviones que pasan rozando dejan su estela marcada en el río.
+- El viento levanta el oleaje, y cada barco se mueve con las olas según su tamaño.
+- Ocho estilos de color para volar, en Ajustes. El modo foto suma Vivo y Frío.
 - En Windows, los efectos apagados ya no gastan: la placa se saltea las cuentas que no hacen falta.
 - Botón para medir el rendimiento en el informe de problemas, y aviso si el navegador dibuja sin la placa de video.
 

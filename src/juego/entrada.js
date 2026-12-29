@@ -37,6 +37,7 @@ const SET = {
   hudm: 'completa',
   voz: true,
   mb: true,
+  estilo: 'natural',
   clouds: true,
   labels: true,
   shake: true,

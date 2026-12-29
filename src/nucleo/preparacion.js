@@ -13,6 +13,8 @@ function encargarProgramas() {
     if (!SKY.wb) bakeShadows(true); // si se carga de noche, las sombras largas de la ciudad recien se usan al amanecer
     FX.live = 1;
     G.rain.visible = true;
+    R3.setRenderTarget(ESM.rt);
+    R3.compile(ESM.sc, fsCam);
     renderFrame(1 / 60, 34);
     /* los que dependen de la calidad, la hora o el modo foto: la calidad automatica puede pedirlos en pleno vuelo */
     for (const [m, rt] of [

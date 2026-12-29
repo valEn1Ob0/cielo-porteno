@@ -11,10 +11,36 @@ function olaY(x, z) {
       k = 6.28318 / w[2];
     y += w[3] * sh * Math.sin((k * (w[0] * x + w[1] * z)) / l - Math.sqrt(9.8 * k) * T * 1.25);
   }
-  return y;
+  return y * U.uMar.value;
 }
 const enAgua = (p) => coastDist(p.x, p.z) < 0;
 
+/* acomoda un casco sobre el agua: mira la superficie en nueve puntos y toma la altura y la inclinacion medias.
+   Por eso una lancha sube y baja con cada ola y un carguero casi no se entera. base: cuanto sobresale. giro: por si la proa es +x */
+const _fF = V3(),
+  _fU = V3();
+function flotar(o, x, z, fx, fz, largo, ancho, base, proa = 0, giro = 0) {
+  let y = 0,
+    c = 0,
+    r = 0;
+  for (let i = -1; i < 2; i++)
+    for (let j = -1; j < 2; j++) {
+      const h = olaY(
+        x + fx * i * largo * 0.36 - fz * j * ancho * 0.4,
+        z + fz * i * largo * 0.36 + fx * j * ancho * 0.4,
+      );
+      y += h;
+      c += h * i;
+      r += h * j;
+    }
+  c /= 6 * largo * 0.36;
+  r /= 6 * ancho * 0.4;
+  o.position.set(x, y / 9 + base, z);
+  _fF.set(fx, c + proa, fz);
+  _fU.set(-fx * c + fz * r, 1, -fz * c - fx * r);
+  lookQ(o.quaternion, _fF, _fU);
+  if (giro) o.quaternion.multiply(q1.setFromAxisAngle(AXU, giro));
+}
 /* ondas y espuma que deja cada golpe; el agua dibuja las 6 mas recientes */
 const ONDAS = { l: [], u: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, -1, 0)) };
 function onda(x, z, s) {

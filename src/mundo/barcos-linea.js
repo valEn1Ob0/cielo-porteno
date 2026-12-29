@@ -1,4 +1,4 @@
-/* ---------- Barcos en marcha con estela ---------- */
+/* ---------- Barcos en marcha ---------- */
 const SHIPS = [];
 function shipMesh(L, cont, hull) {
   const st = [],
@@ -53,18 +53,6 @@ function shipMesh(L, cont, hull) {
   return m;
 }
 function buildShips() {
-  const wk = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    polygonOffset: true,
-    polygonOffsetFactor: -4,
-    polygonOffsetUnits: -200,
-    uniforms: U,
-    vertexShader:
-      'varying vec2 v;varying vec3 w;void main(){v=uv;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-    fragmentShader:
-      'uniform vec3 uSunCol,uAmb,uSun;uniform highp sampler3D uN3;uniform float uT;varying vec2 v;varying vec3 w;void main(){float x=1.-v.x,y=abs(v.y-.5)*2.;float n=texture(uN3,vec3(w.xz/17.,uT*.05)).g;float arm=smoothstep(.13,.0,abs(y-(.1+x*.86)))*(1.-x);float mid=smoothstep(.16+x*.12,.0,y)*(1.-x)*.9;float a=clamp((arm+mid)*smoothstep(.25,.75,n+.25*(1.-x)),0.,1.);gl_FragColor=vec4((uSunCol*max(uSun.y,.08)*.3+uAmb)*.95,a*.75);}',
-  });
   for (const [ps, L, c, h, sp] of [
     [
       [
@@ -110,12 +98,6 @@ function buildShips() {
     const g = new THREE.Group(),
       m = shipMesh(L, c, h);
     g.add(m);
-    const w = new THREE.PlaneGeometry(L * 3.2, L * 0.95, 30, 6);
-    w.rotateX(-Math.PI / 2);
-    w.translate(-L * 1.35, 1.75, 0);
-    const q = new THREE.Mesh(w, wk);
-    q.renderOrder = 3;
-    g.add(q);
     scene.add(g);
     SHIPS.push({ g, a: [wx(ps[0][0]), wz(ps[0][1])], b: [wx(ps[1][0]), wz(ps[1][1])], sp, L });
   }
@@ -193,16 +175,24 @@ function buildLiner() {
   scene.add(g);
   LN.g = g;
 }
+/* donde esta un barco en el momento t y hacia donde apunta: va y viene por su ruta */
+const _bq = {};
+function barcoEn(s, t, o) {
+  const dx = s.b[0] - s.a[0],
+    dz = s.b[1] - s.a[1],
+    L = Math.hypot(dx, dz),
+    k = ((((t * s.sp) / L + 0.35) % 2) + 2) % 2,
+    f = k < 1 ? k : 2 - k,
+    d = (k < 1 ? 1 : -1) / L;
+  o.x = s.a[0] + dx * f;
+  o.z = s.a[1] + dz * f;
+  o.fx = dx * d;
+  o.fz = dz * d;
+}
 function stepWorld(dt) {
   for (const s of SHIPS) {
-    const dx = s.b[0] - s.a[0],
-      dz = s.b[1] - s.a[1],
-      L = Math.hypot(dx, dz),
-      k = ((T * s.sp) / L + 0.35) % 2,
-      f = k < 1 ? k : 2 - k,
-      d = k < 1 ? 1 : -1;
-    s.g.position.set(s.a[0] + dx * f, Math.sin(T * 0.6 + s.L) * 0.25 - 0.4, s.a[1] + dz * f);
-    s.g.rotation.set(Math.sin(T * 0.5 + s.L) * 0.012, Math.atan2(-dz * d, dx * d), Math.sin(T * 0.43) * 0.008);
+    barcoEn(s, T, _bq);
+    flotar(s.g, _bq.x, _bq.z, _bq.fx, _bq.fz, s.L, s.L * 0.15, -0.4, 0, Math.PI / 2);
   }
   if (CV.radar) CV.radar.rotation.y = T * 1.6;
   LN.t = (LN.t + dt) % 95;

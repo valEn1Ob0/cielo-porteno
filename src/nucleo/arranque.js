@@ -109,6 +109,7 @@ async function boot() {
     makeBuildings(fa, fn, ga);
     makeTrees();
     makeWater();
+    initEspuma();
     await paso('Ubicando el Obelisco en su lugar', 80);
     makeLandmarks();
     makeRunway();
