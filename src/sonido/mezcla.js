@@ -16,6 +16,11 @@ function stepAudio() {
     ck = P.cam === 1 && live,
     dt = clamp(T - (AU.pt ?? T), 0, 0.1);
   AU.pt = T;
+  /* si el navegador dejo el sonido en pausa, se vuelve a pedir */
+  if (AU.c.state === 'suspended' && !document.hidden && performance.now() - (AU.tr || 0) > 900) {
+    AU.tr = performance.now();
+    AU.c.resume();
+  }
   sA(AU.m.gain, SET.vol, 0.03);
   sA(AU.sfx.gain, SET.volS);
   sA(AU.vz.gain, SET.volV);
@@ -113,6 +118,7 @@ function stepAudio() {
       h = cp.y,
       land = coastDist(cp.x, cp.z),
       lo = clamp(1 - h / 260, 0, 1);
+    /* entre edificios todo rebota mas */ if (AU.rvG) sA(AU.rvG.gain, land > 10 ? 0.4 + lo * 0.65 : 0.35, 0.4);
     sA(L.ciu.g, (live || state === 'dead') && land > 10 ? lo * 0.16 : 0, 0.4);
     sA(L.ola.g, (live || state === 'dead') && land < 60 ? clamp(1 - h / 90, 0, 1) * 0.3 : 0, 0.4);
     let cr = 0;

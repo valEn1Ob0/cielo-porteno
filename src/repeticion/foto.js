@@ -194,8 +194,7 @@ function fotoCam() {
   );
   const y0 = camera.position.y;
   clr(camera.position);
-  if (camera.position.y - y0 > 40)
-    camera.position.y = Math.max(y0, groundH(camera.position.x, camera.position.z) + 2.2);
+  if (camera.position.y - y0 > 40) camera.position.y = Math.max(y0, pisoCam(camera.position.x, camera.position.z, 2.2));
   camera.up.copy(AXU);
   camera.lookAt(FO.tg);
   q1.setFromAxisAngle(AXF, (fv('f-giro') * Math.PI) / 180);

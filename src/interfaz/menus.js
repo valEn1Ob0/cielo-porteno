@@ -24,6 +24,9 @@ const clearWorld = () => {
   if (LN.t < 0) LN.t = 0;
   if (G.chute) G.chute.visible = false;
   P.ej = P.ag = null;
+  CINE.on = false;
+  CINE.pend = null;
+  CINE.cd = 0;
   ONDAS.l.length = 0;
   MS.forEach((m) => scene.remove(m.g));
   MS.length = 0;
@@ -73,6 +76,19 @@ function start(m) {
     setupMission();
   }
   if (m === 'tutorial') {
+    /* se aprende con cielo limpio y de dia; despues vuelve el clima de siempre */
+    G.skyDirty = true;
+    setWeather('despejado', true);
+    if (U.uNight.value > 0.25) setClock('mediodia');
+    stepSky(0, true);
+    if (!ti) {
+      /* empieza sobre el rio, mirando a la ciudad */
+      P.pos.set(wx(2450), 430, wz(560));
+      const f = V3(wx(1384), 0, wz(960)).sub(P.pos).setY(0).normalize();
+      lookQ(P.q, f.clone(), AXU);
+      P.vel.copy(f).multiplyScalar(150);
+      camS.init = false;
+    }
     TU = { i: ti, s: {}, d: 0 };
     TUT[ti].init?.(TU.s);
   }
@@ -243,6 +259,8 @@ function bindAll() {
   bind('s-vv', 'volV', 1);
   bind('s-inv', 'inv');
   bind('s-as', 'assist');
+  bind('s-sal', 'salva');
+  bind('s-cin', 'cine');
   bind('s-mb', 'mb');
   bind('s-est', 'estilo');
   bind('s-voz', 'voz');
@@ -381,7 +399,14 @@ hc.addEventListener('pointerdown', (e) => {
     hc.setPointerCapture(e.pointerId);
   }
 });
+/* el puntero se ve solo mientras se mueve: quieto en el medio parecia otra mira */
+let ratonT = 0;
 hc.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) {
+    document.body.classList.add('raton');
+    clearTimeout(ratonT);
+    ratonT = setTimeout(() => state === 'fly' && document.body.classList.remove('raton'), 1200);
+  }
   if (mouse.d) {
     mouse.x = clamp(mouse.x + e.movementX * 0.005, -3, 3);
     mouse.y = clamp(mouse.y - e.movementY * 0.004, -1.3, 1.3);

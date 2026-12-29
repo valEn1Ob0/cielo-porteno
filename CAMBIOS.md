@@ -2,6 +2,19 @@
 
 ## 0.12.0, sin fecha
 
+- Misión nueva, Demolición: tres torres abandonadas para tirar abajo con bombas guiadas.
+- Cámara de derrumbes: cuando se viene abajo algo grande, la imagen va a mirarlo y el avión sube solo. Se apaga en Ajustes.
+- Ayuda para no chocar: nivela y tira a último momento. Empujar el stick a fondo la anula, y se apaga en Ajustes.
+- Los rivales te iluminan con el radar antes de tirar, y una flecha muestra de dónde viene cada misil.
+- Pantalla más clara: números y textos con borde oscuro, un solo aviso a la vez, mensajes al pie y guía de aterrizaje arriba del avión.
+- Radar con flechas rojas para los rivales.
+- Tutorial con cielo despejado, barra de avance y carteles que dicen cuándo frenar y con qué botón.
+- La torre ya no da órdenes que se contradicen.
+- El cursor se esconde al volar, y los nombres de lugares ya no se escriben sobre el tablero.
+- La cámara ya no se mete en el agua ni queda tapada por los árboles.
+- Cabina con piso, horizonte de tormenta sin franja blanca y nubes que no encandilan por dentro.
+- El tren y los choques en el agua se oyen más, y entre edificios hay más eco.
+- Las nubes cuestan menos en alta y ultra.
 - Destrucción por bloques: cada edificio se rompe justo donde le pegás, con el agujero, los pisos y los ambientes a la vista.
 - Lo que se queda sin apoyo se cae entero, golpea lo que tiene al lado y se parte contra el piso. Una torre sin base se viene abajo sobre las vecinas.
 - Se puede volar por adentro de los agujeros, y los misiles y las balas también pasan.

@@ -1,4 +1,6 @@
 /* Funciones que se inyectan en la pagina para volar sin mirar la pantalla */
+/* las pruebas se estrellan a proposito y miran su propia camara: estas ayudas se prueban aparte */
+SET.salva = SET.cine = false;
 window.sembrar = (n) => {
   let a = n >>> 0;
   Math.random = () => {

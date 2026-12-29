@@ -42,6 +42,15 @@ function buildCockpit() {
     k.add(new THREE.Mesh(g, m));
   }
   B(0.93, 0.4, 0.03, 0, -0.4, -0.7, dk, -0.16);
+  /* piso, mamparo y paredes: cierran la cabina por abajo y por los costados del tablero */
+  B(1.24, 0.03, 2.4, 0, -0.98, 0.1, le);
+  B(1.18, 0.78, 0.03, 0, -0.63, -0.74, le);
+  B(0.34, 0.12, 0.5, 0, -0.93, -0.35, dk);
+  for (const s of [-1, 1]) {
+    B(0.03, 0.62, 2.3, s * 0.585, -0.7, 0.1, dk);
+    B(0.2, 0.5, 1.1, s * 0.46, -0.74, -0.12, le);
+    B(0.12, 0.035, 0.2, s * 0.17, -0.9, -0.62, gy, 0.5);
+  }
   /* tres pantallas multifuncion con marco y teclas */ const cv = document.createElement('canvas');
   cv.width = 1536;
   cv.height = 512;
@@ -322,8 +331,9 @@ function stepCockpit(dt) {
   k.lamp[3].color.set(MS.some((m) => !m.own) && bl ? 0xff3020 : 0x260504);
   mfdT -= dt;
   if (mfdT > 0) return;
-  mfdT = 1 / 20;
-  drawDials(k);
+  mfdT = 1 / 14;
+  /* los relojes cambian despacio: uno de cada tres */
+  if ((k.nd = ((k.nd || 0) + 1) % 3) === 0) drawDials(k);
   const g = k.g,
     F = (s, b) => (g.font = `${b ? 700 : 400} ${s}px "B612 Mono",monospace`);
   g.setTransform(1, 0, 0, 1, 0, 0);

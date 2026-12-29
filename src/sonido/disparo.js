@@ -209,7 +209,8 @@ function ev(k, p, s = 1) {
       snd3('boom' + ((Math.random() * 3) | 0), p, 1.25 * Math.sqrt(s), 260 * s);
       break;
     case 'agua':
-      snd3('agua', p, 0.8 * Math.min(1.7, s), 90 * Math.max(1, s), { r: clamp(1.1 / Math.sqrt(s), 0.65, 1) });
+      snd3('agua', p, 1.5 * Math.min(1.7, s), 150 * Math.max(1, s), { r: clamp(1.1 / Math.sqrt(s), 0.65, 1) });
+      if (s > 1.2) snd3('agua', p, 0.9, 170, { r: 0.5, w: 0.18 }); // la columna que vuelve a caer
       break;
     case 'misil':
       if (s === 1) sfx('misil', 0.75);
@@ -232,7 +233,8 @@ function ev(k, p, s = 1) {
       for (let i = 0; i < 4; i++) sfx('bengala', 0.3, { w: i * 0.07, pan: i % 2 ? 0.4 : -0.4 });
       break;
     case 'tren':
-      sfx('tren', 0.42);
+      sfx('tren', 0.95);
+      sfx('golpe1', 0.4, { w: 1.7, r: 0.7 }); // traba
       break;
     case 'cat':
       sfx('catapulta', 0.62, { x: 1 });

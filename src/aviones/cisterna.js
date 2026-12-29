@@ -429,7 +429,7 @@ function drawTanker(g, cx, cy, u, F) {
   }
   if (P.fd.fuel >= fcap() * 0.985 && !TK.con) return;
   const x = cx,
-    y = cy + 168 * u,
+    y = cy + 246 * u,
     w = 250 * u;
   g.fillStyle = 'rgba(6,20,30,.62)';
   g.fillRect(x - w / 2, y - 14 * u, w, 58 * u);

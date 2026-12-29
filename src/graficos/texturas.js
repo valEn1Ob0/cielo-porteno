@@ -299,4 +299,4 @@ function patch(mat, key, vsHead, vsRep, fsHead, fsRep) {
   mat.customProgramCacheKey = () => key;
   return mat;
 }
-const GL_LIT = `#include <lights_fragment_end>\nfloat bk=bakeSh();reflectedLight.directDiffuse*=bk;reflectedLight.directSpecular*=bk;`;
+const GL_LIT = `#include <lights_fragment_end>\nfloat bk=bakeSh();reflectedLight.directDiffuse*=bk;reflectedLight.directSpecular=min(reflectedLight.directSpecular,directionalLights[0].color*mix(1.2,.16,uWet))*bk;`;

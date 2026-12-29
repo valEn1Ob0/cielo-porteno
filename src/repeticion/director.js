@@ -1,7 +1,7 @@
 /* --- Director: elige planos a partir de lo que paso --- */
 const clr = (v) => {
   for (let i = 0; i < 14; i++) {
-    const g = Math.max(groundH(v.x, v.z), 0) + 2.2;
+    const g = pisoCam(v.x, v.z, 2.4);
     if (v.y < g) v.y = g;
     if (v.y > 195 || !hitBuilding(v.x, v.y, v.z, 1.6)) break;
     v.y += 7;
@@ -204,6 +204,7 @@ function repCam(sh, t, dt) {
   if (kind === 'impacto') {
     const m = sh.m;
     C.copy(sh.pos);
+    C.y = Math.max(C.y, pisoCam(C.x, C.z, 2.4));
     _rb.copy(m.p);
     if (m.vic && at(m.vic, t, _rp)) _rb.lerp(_rp, m.air || m.vic === y ? 1 : 0.5);
     else if (m.arm && at(m.arm, t, _rp)) _rb.lerp(_rp, clamp((m.t - t) * 0.5, 0, 0.8));
@@ -243,6 +244,7 @@ function repCam(sh, t, dt) {
       } else sh.pos = clr(_ra.clone().add(V3(40, 12, 40)));
     }
     C.copy(sh.pos);
+    C.y = Math.max(C.y, pisoCam(C.x, C.z, 2.4));
     camera.lookAt(_ra);
     fov = clamp(1200 / Math.max(C.distanceTo(_ra), 8), 10, 66);
   } else if (kind === 'ala') {
@@ -286,6 +288,8 @@ function repCam(sh, t, dt) {
     const d = C.distanceTo(REP.fp);
     REP.nm = kind === 'impacto' && !(sh.m.air || sh.m.vic === y) ? 0.5 : d < 34 ? 34 : d < 420 ? d * 1.12 : 0.5;
   }
+  /* ninguna camara atraviesa el agua ni el suelo, aunque el avion se hunda */
+  C.y = Math.max(C.y, pisoCam(C.x, C.z, 1.6));
   /* pulso de camara en mano y sacudida por explosiones */ const h = kind === 'ala' ? 0.0012 : 0.0022,
     q = performance.now() / 1000;
   camS.sh = Math.max(0, camS.sh - dt * 1.5);

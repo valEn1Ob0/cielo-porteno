@@ -106,6 +106,9 @@ button.go:hover {
   color: var(--sun);
 }
 .vuelo #hud {
+  cursor: none;
+}
+.vuelo.raton #hud {
   cursor: crosshair;
 }
 @media (prefers-reduced-motion: reduce) {

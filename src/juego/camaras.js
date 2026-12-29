@@ -9,12 +9,13 @@ function stepCamera(dt) {
     mouse.x = damp(mouse.x, 0, 3, dt);
     mouse.y = damp(mouse.y, 0, 3, dt);
   }
+  if (camaraCine(dt)) return;
   if (P.ej) {
     P.deadT += dt;
     const e = P.ej,
       a = P.deadT * 0.22 + 2;
     t1.set(Math.cos(a) * 17, 5 + Math.sin(e.t * 0.3) * 2, Math.sin(a) * 17).add(e.p);
-    t1.y = Math.max(t1.y, groundH(t1.x, t1.z) + 2);
+    t1.y = Math.max(t1.y, pisoCam(t1.x, t1.z, 2));
     camera.position.lerp(t1, 1 - Math.exp(-3.4 * dt));
     if (camera.position.distanceTo(e.p) > 260) camera.position.copy(t1);
     camera.up.copy(AXU);
@@ -89,7 +90,7 @@ function stepCamera(dt) {
     const dist = 19 + P.ab * 2.4 + clamp(P.spd - 150, 0, 200) * 0.014;
     t1.set(0, 4.3, dist).applyQuaternion(q1).add(P.pos);
     const cs = surface(t1.x, t1.z),
-      mg = Math.max(groundH(t1.x, t1.z), cs && P.pos.y > cs.y ? cs.y : 0) + 1.4;
+      mg = Math.max(pisoCam(t1.x, t1.z), cs && P.pos.y > cs.y ? cs.y + 1.4 : 0);
     if (t1.y < mg) t1.y = mg;
     camera.position.copy(t1);
     camera.quaternion.copy(q1);

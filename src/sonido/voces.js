@@ -86,19 +86,19 @@ function stepAprox() {
     );
     return;
   }
-  if (T < APX.t || b.al < 160) return;
+  if (T < APX.t || b.al < 160 || P.warn) return;
   const gs = Math.atan2(b.h, b.al) - 0.061,
     lc = b.lat / b.al,
     v = P.fd.kias;
   const s =
-    gs < -0.02
-      ? 'Estás bajo, potencia'
+    v > 185
+      ? 'Muy rápido, reducí'
       : v < 112
         ? 'Lento, potencia'
-        : gs > 0.03
-          ? 'Estás alto, bajá un poco'
-          : v > 175 && b.al < 1500
-            ? 'Muy rápido, reducí'
+        : gs < -0.02
+          ? 'Estás bajo, subí un poco'
+          : gs > 0.03
+            ? 'Estás alto, bajá un poco'
             : lc > 0.045
               ? 'Vení a la izquierda'
               : lc < -0.045

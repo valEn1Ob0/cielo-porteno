@@ -63,7 +63,7 @@ const LOADS = {
   cohetes: { n: 'Cohetes', d: '38 cohetes y 4 misiles', msl: 4, roc: 38 },
   lejos: { n: 'Largo alcance', d: '2 tanques externos y 6 misiles', msl: 6, tank: 2 },
 };
-const LOD = () => LOADS[mode === 'tutorial' ? 'caza' : SET.lo] || LOADS.caza,
+const LOD = () => (MI && MI.m.carga) || LOADS[mode === 'tutorial' ? 'caza' : SET.lo] || LOADS.caza,
   MXM = () => Math.min(LOD().msl, PLN().msl);
 const extFuel = () => (P.sto && P.sto.tank ? P.sto.tank * (PLN().one ? 1120 : 800) : 0),
   fcap = () => PLN().ac.fuel + extFuel();

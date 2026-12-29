@@ -45,7 +45,7 @@ float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))
 const GL_FOG = `
 uniform float uFogD;
 /* perspectiva aerea: extincion Rayleigh+Mie integrada en altura y dispersion tomada del cielo */
-vec3 airT(vec3 ro,vec3 rd,float t){float H=1100.;float k=rd.y/H;float od=exp(-max(ro.y,0.)/H)*(abs(k*t)<1e-3?t:(1.-exp(-k*t))/k);od=max(od,0.)*uFogD;return exp(-od*(vec3(5.8,11.5,24.)*1.55e-6+vec3(4.6e-5)));}
+vec3 airT(vec3 ro,vec3 rd,float t){float H=1100.;float k=rd.y/H;float od=exp(-max(ro.y,0.)/H)*(abs(k*t)<1e-3?t:(1.-exp(-k*t))/k);od=max(od,0.)*uFogD;return exp(-od*(vec3(5.8,11.5,24.)*1.55e-6+vec3(4.6e-5)))*smoothstep(17000.,9500.,t);}
 vec3 airlight(vec3 col,vec3 ro,vec3 rd,float t){vec3 T=airT(ro,rd,t);return col*T+skyFog(rd)*(1.-T);}
 `;
 const VS_FS = `varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;

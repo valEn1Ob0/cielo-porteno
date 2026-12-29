@@ -61,8 +61,10 @@ const E = [],
   BL = [],
   FL = [];
 let msgs = [];
-const say = (s, d = 3) => {
-  msgs.push({ s, t: d });
+/* k: los mensajes de la misma clase se reemplazan, no se apilan */
+const say = (s, d = 3, k = s) => {
+  msgs = msgs.filter((m) => m.k !== k);
+  msgs.push({ s, t: d, k });
   if (msgs.length > 3) msgs.shift();
 };
 function lookQ(q, fwd, up) {
@@ -92,6 +94,8 @@ function resetPlayer() {
     hurt: 0,
     sweep: 0,
     gray: 0,
+    salva: 0,
+    catT: -99,
     cat: 0,
     arr: 0,
     deck: false,
@@ -130,7 +134,7 @@ function resetPlayer() {
   clearDamage(G.pj);
   if (SK() === 'porta') {
     toCatapult();
-    say('Potencia a fondo (R2 / Shift) para la catapulta', 6);
+    say(`Potencia a fondo con ${hint('thp')} para la catapulta`, 6);
   } else if (SK() === 'despegue') {
     P.pos.set(RWY.ax + RWY.dx * 22, RWY.y + GH, RWY.az + RWY.dz * 22);
     lookQ(P.q, t1.set(RWY.dx, 0, RWY.dz).clone(), AXU);
@@ -244,7 +248,8 @@ function catapult(dt) {
     P.vel.y = 1.5;
     q1.setFromAxisAngle(AXR, 0.16);
     P.q.multiply(q1);
-    say('¡Fuera de la cubierta! Subí el tren con L / flecha abajo');
+    P.catT = T;
+    say(`¡Fuera de la cubierta! Subí el tren con ${hint('gear')}`);
     P.tookOff = true;
   }
 }

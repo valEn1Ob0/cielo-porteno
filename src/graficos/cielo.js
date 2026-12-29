@@ -19,7 +19,7 @@ for(int i=0;i<N;i++){float f=(float(i)+1.)/float(N);float t=t1*f*f,s=t-tp;vec3 p
 float mu=dot(d,uSun),g=.78;float pR=.0596831*(1.+mu*mu),pM=.1193662*((1.-g*g)*(1.+mu*mu))/((2.+g*g)*pow(1.+g*g-2.*g*mu,1.5));
 vec3 c=20.*(sR*pR+sM*pM+ms*.055);
 vec3 nc=vec3(.0045,.0075,.016)*(1.+1.2*exp(-eo*3.))+vec3(.030,.018,.0085)*exp(-eo*9.);c=c*(1.-uNight*.985)+nc*uNight;
-c=mix(c,vec3(.86,.95,1.06)*(dot(c,vec3(.25,.5,.25))*.35+.32)*(1.-.35*smoothstep(0.,.9,eo)),uStorm*.88);
+c=mix(c,vec3(.86,.95,1.06)*(dot(c,vec3(.25,.5,.25))*.35+.32)*(1.-.35*smoothstep(0.,.9,eo))*mix(.46,1.,smoothstep(.0,.42,eo)),uStorm*.88);
 if(low){vec3 gr=c*.5;c=mix(c,gr*vec3(.75,.72,.65),smoothstep(0.,-.25,e));}
 gl_FragColor=vec4(max(c,0.),1.);}`,
   { uSun: U.uSunT, uNight: U.uNight, uStorm: U.uStorm, uMie: { value: 6e-6 } },

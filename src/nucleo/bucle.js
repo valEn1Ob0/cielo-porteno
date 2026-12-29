@@ -99,14 +99,14 @@ function update(dt) {
   }
   if (IN.ev.time) {
     addHours(1);
-    say(`Adelantaste el reloj a las ${clockText().h.slice(0, 5)}`, 2.5);
+    say(`Adelantaste el reloj a las ${clockText().h.slice(0, 5)}`, 2.5, 'reloj');
   }
   if (IN.ev.wx) {
     const L = Object.keys(WXM),
       m = L[(L.indexOf(WX.mode) + 1) % L.length];
     setWeather(m, true);
     stepSky(0, true);
-    say('Clima: ' + m, 2.5);
+    say('Clima: ' + m, 2.5, 'clima');
   }
   if (IN.ev.hud) hudOn = !hudOn;
   if (IN.ev.labels) {
@@ -121,7 +121,7 @@ function update(dt) {
   }
   if (IN.ev.gear && !P.gnd && !P.dead) {
     P.gearOn = !P.gearOn;
-    say(P.gearOn ? 'Tren abajo' : 'Tren arriba', 2);
+    say(P.gearOn ? 'Tren abajo' : 'Tren arriba', 2, 'tren');
     ev('tren');
   }
   if (IN.ev.restart) {
@@ -234,7 +234,7 @@ function dibujar(dt, now) {
               ? G.ckLow
                 ? 4
                 : 17
-              : P.cam === 2
+              : P.cam === 2 || CINE.on
                 ? 0.5
                 : 34,
   );

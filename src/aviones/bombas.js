@@ -138,7 +138,7 @@ function stepBombs(dt) {
     }
     if (hit) {
       const roc = o.k === 'roc',
-        s = roc ? 0.55 : 1.5;
+        s = roc ? 0.55 : MI && MI.m.carga ? 2 : 1.5; // las torres de la demolicion ya vienen debilitadas
       hit.y += 0.6;
       boom(hit, s);
       if (!roc) {
@@ -205,7 +205,7 @@ function drawWpn(g, cx, cy, u, F, line) {
     if (!a) {
       g.fillStyle = am;
       g.textAlign = 'center';
-      g.fillText('APUNTÁ LA NARIZ AL BLANCO', cx, cy + 150 * u);
+      g.fillText('APUNTÁ LA NARIZ AL BLANCO', cx, cy + 252 * u);
       return;
     }
     const s = proj(t3.copy(a));

@@ -20,6 +20,8 @@ const SET = {
   lo: 'caza',
   inv: false,
   assist: true,
+  salva: true,
+  cine: true,
   comb: true,
   numeral: true,
   hora: 'real',

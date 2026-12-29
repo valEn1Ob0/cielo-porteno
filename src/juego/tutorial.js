@@ -2,26 +2,28 @@
 const stickT = () => (IN.src === 'pad' ? 'el stick izquierdo' : null);
 const TUT = [
   {
-    t: () =>
-      stickT()
-        ? 'Llevá el stick izquierdo hacia vos para subir y hacia adelante para bajar'
-        : `Apretá ${hint('pu')} para levantar la nariz y ${hint('pd')} para bajarla`,
+    t: (s) =>
+      !s.a
+        ? `Levantá la nariz: ${stickT() ? 'llevá el stick izquierdo hacia vos' : 'mantené ' + hint('pu')}`
+        : `Ahora bajala: ${stickT() ? 'llevá el stick hacia adelante' : 'mantené ' + hint('pd')}`,
     ok(s) {
-      if (P.pitch > 0.28) s.a = 1;
-      if (P.pitch < -0.12) s.b = 1;
+      if (P.pitch > 0.17) s.a = 1;
+      if (s.a && P.pitch < -0.07) s.b = 1;
       return s.a && s.b;
     },
-    p: (s) => `${s.a ? 'Subiste. ' : ''}${s.b ? 'Bajaste.' : ''}`,
+    b: (s) => (s.a ? 0.5 + clamp((0.17 - P.pitch) / 0.24, 0, 1) / 2 : clamp(P.pitch / 0.17, 0, 1) / 2),
   },
   {
-    t: () =>
-      stickT() ? 'Llevá el stick a los costados para inclinar las alas' : `Inclinate con ${hint('rl')} y ${hint('rr')}`,
+    t: (s) =>
+      !s.a
+        ? `Inclinate a la derecha: ${stickT() ? 'stick a la derecha' : hint('rr')}`
+        : `Ahora a la izquierda: ${stickT() ? 'stick a la izquierda' : hint('rl')}`,
     ok(s) {
-      if (P.bank > 0.9) s.a = 1;
-      if (P.bank < -0.9) s.b = 1;
+      if (P.bank > 0.6) s.a = 1;
+      if (s.a && P.bank < -0.6) s.b = 1;
       return s.a && s.b;
     },
-    p: (s) => `${s.b ? 'Izquierda. ' : ''}${s.a ? 'Derecha.' : ''}`,
+    b: (s) => (s.a ? 0.5 + clamp((0.6 - P.bank) / 1.2, 0, 1) / 2 : clamp(P.bank / 0.6, 0, 1) / 2),
   },
   {
     t: () => `Mantené ${hint('thp')} hasta encender la postcombustión. Con ${hint('thm')} bajás la potencia`,
@@ -29,15 +31,19 @@ const TUT = [
       s.n = P.ab > 0.8 ? (s.n || 0) + dt : 0;
       return s.n > 1;
     },
+    b: (s) => (s.n > 0 ? 0.6 + s.n * 0.4 : clamp(P.thr / 1.1, 0, 1) * 0.6),
   },
   {
     t: () => 'Para virar, inclinate y tirá de la nariz. Pasá por los tres aros',
     init() {
       f_.copy(AXF).applyQuaternion(P.q).setY(0).normalize();
       const p = P.pos.clone();
+      /* los aros van llevando de vuelta hacia la ciudad */
       let a = Math.atan2(f_.x, -f_.z);
+      const c = Math.atan2(wx(1384) - p.x, -(wz(1000) - p.z)) - a,
+        l = Math.sin(c) >= 0 ? 1 : -1;
       for (let i = 0; i < 3; i++) {
-        a += [0, 0.7, -0.5][i];
+        a += [0, 0.7, Math.cos(c) > 0.3 ? -0.5 : 0.6][i] * l;
         const v = V3(Math.sin(a), 0, -Math.cos(a));
         p.addScaledVector(v, i ? 950 : 900);
         addGate(p.x, clamp(P.pos.y, 380, 900) + [0, 40, -20][i], p.z, v, 62);
@@ -109,18 +115,22 @@ const TUT = [
     },
   },
   {
-    t: () =>
-      P.gnd
-        ? 'Frená hasta detenerte'
-        : P.gear > 0.5
-          ? 'Seguí las agujas amarillas hasta la pista, a unos 135 nudos'
-          : `Último paso: aterrizá en Aeroparque. Bajá el tren con ${hint('gear')}. Desde Pausa podés saltearlo`,
+    /* una cosa por vez, segun lo que haga falta en ese momento */
+    t: () => {
+      const v = P.fd.kias;
+      if (P.gnd) return `Mantené ${hint('thm')} para frenar hasta detenerte`;
+      if (!P.gearOn) return `Último paso: aterrizá en Aeroparque. Bajá el tren con ${hint('gear')}`;
+      if (v > 165) return `Vas a ${Math.round(v)} nudos: mantené ${hint('thm')} para frenar hasta 140`;
+      if (v < 118) return `Vas lento: dale potencia con ${hint('thp')}`;
+      return 'Bien de velocidad. Llevá la cruz amarilla al centro y bajá con ella hasta la pista';
+    },
+    p: () => (P.gnd ? '' : 'Desde Pausa podés saltearlo.'),
     init() {
       P.pos.set(RWY.ax - RWY.dx * 2300, 175, RWY.az - RWY.dz * 2300);
       lookQ(P.q, V3(RWY.dx, 0.04, RWY.dz), AXU);
       P.vel.set(RWY.dx, 0, RWY.dz).multiplyScalar(82);
       P.w.set(0, 0, 0);
-      P.thr = 0.55;
+      P.thr = 0.32;
       P.tookOff = true;
       LN.t = 74;
       camS.init = false;

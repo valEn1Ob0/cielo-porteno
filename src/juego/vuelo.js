@@ -128,6 +128,7 @@ function stepEject(dt) {
 function die(why) {
   if (P.dead) return;
   P.dead = true;
+  CINE.on = false;
   P.ej = null;
   P.hp = 0;
   P.why = why;
@@ -148,7 +149,8 @@ function die(why) {
       localStorage.setItem('cieloporteno_rec', best);
     } catch (e) {}
   }
-  onDead(agua ? 5600 : 2200);
+  /* si le dio a un edificio, deja ver como termina de caerse */
+  onDead(agua ? 5600 : /edificio/.test(why) ? 3800 : 2200);
 }
 
 const CT = {};
@@ -198,6 +200,16 @@ function flight(dt) {
     r = clamp(-P.bank * 0.55, -0.32, 0.32);
   if (ast() && Math.abs(IN.p) < 0.05 && !P.gnd && Math.abs(P.bank) < 0.5)
     p = clamp((-P.vel.y / Math.max(P.spd, 30)) * 0.5, -0.1, 0.1) * (P.gear > 0.5 ? 0.25 : 1);
+  /* recien salido de la catapulta: sostiene la trompa arriba unos segundos si nadie la mueve */
+  if (ast() && T - (P.catT ?? -99) < 5 && Math.abs(IN.p) < 0.25) p = clamp((0.17 - P.pitch) * 2.4, -0.1, 0.55);
+  if (CINE.on) {
+    r = clamp(-P.bank * 0.9, -0.7, 0.7);
+    p = clamp((0.2 - P.pitch) * 1.4, -0.15, 0.6);
+  }
+  if (stepSalva(dt)) {
+    r = clamp(-P.bank * 1.9 + P.w.z * 0.25, -1, 1);
+    p = Math.abs(P.bank) < 1.2 ? 1 : 0.1;
+  }
   Object.assign(CT, {
     p,
     r,
@@ -308,7 +320,7 @@ function flight(dt) {
       P.gnd = false;
       if (!P.tookOff) {
         P.tookOff = true;
-        say('¡En el aire! Subí el tren con L / flecha abajo');
+        say(`¡En el aire! Subí el tren con ${hint('gear')}`);
       }
     } else P.pos.y = Math.max(P.pos.y, P.gy + gh);
     if (P.vel.y <= 0) P.pos.y = P.gy + gh;
@@ -392,7 +404,9 @@ function flight(dt) {
   }
   let warn = '';
   if (!P.gnd && P.vel.y < -4) {
-    for (const k of [1, 2, 3.2]) {
+    /* en la senda, con el tren abajo y bajando despacio, acercarse al suelo es lo correcto */
+    const senda = P.gear > 0.5 && ILS_.on && P.vel.y > -10;
+    for (const k of senda ? [0.5] : [1, 2, 3.2]) {
       const x = P.pos.x + P.vel.x * k,
         z = P.pos.z + P.vel.z * k,
         y = P.pos.y + P.vel.y * k;

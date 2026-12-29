@@ -13,6 +13,9 @@ function olaY(x, z) {
   }
   return y * U.uMar.value;
 }
+/* piso para las camaras: el suelo, o la ola que tenga debajo mas un margen */
+const pisoCam = (x, z, m = 1.4) =>
+  coastDist(x, z) < 6 ? Math.max(groundH(x, z), olaY(x, z) + 0.9 * U.uMar.value) + m : groundH(x, z) + m;
 const enAgua = (p) => coastDist(p.x, p.z) < 0;
 
 /* acomoda un casco sobre el agua: mira la superficie en nueve puntos y toma la altura y la inclinacion medias.
@@ -113,7 +116,7 @@ function chocarAgua() {
   } else {
     splash(P.pos, 3.6 * f, t1.copy(P.vel).multiplyScalar(0.16), 1.9);
     ev('agua', P.pos, 2.6);
-    ev('boom', P.pos, 0.55);
+    ev('boom', P.pos, 0.22);
     a.v.multiplyScalar(0.2);
     a.v.y = -7;
     partir(v > 95 ? 2 : 1);

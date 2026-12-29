@@ -64,7 +64,10 @@ https://openfontlicense.org
 Mapa: © colaboradores de OpenStreetMap, ODbL 1.0. https://www.openstreetmap.org/copyright
 Sonidos: el origen de cada uno está en recursos/sonidos/origen.json`;
 export async function armar({ dev = false } = {}) {
-  const { version } = JSON.parse(leer('package.json'));
+  /* si CAMBIOS.md tiene arriba una version sin fecha, esto es una prueba de esa version y lo dice */
+  const px = leer('CAMBIOS.md').match(/^## (\d+\.\d+\.\d+), sin fecha/m);
+  let { version } = JSON.parse(leer('package.json'));
+  if (px && px[1] !== version) version = `${px[1]} de prueba`;
   const fecha = new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeZone: 'America/Buenos_Aires' }).format();
   let js = fuente().replace('__VERSION__', version).replace('__FECHA__', fecha);
   let css = leer('src', 'estilos.css');

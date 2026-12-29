@@ -2,6 +2,35 @@
 const $ = (id) => document.getElementById(id);
 const hc = $('hud'),
   hx = hc.getContext('2d');
+/* todo lo que se escribe o se traza lleva un borde oscuro: se lee igual contra una nube blanca que de noche */
+const BOR = 'rgba(0,20,14,.78)';
+{
+  const C = CanvasRenderingContext2D.prototype,
+    dos = (f, ancho) =>
+      function (...a) {
+        const c = this.strokeStyle,
+          l = this.lineWidth;
+        this.strokeStyle = BOR;
+        this.lineWidth = l + ancho;
+        f.apply(this, a);
+        this.strokeStyle = c;
+        this.lineWidth = l;
+        f.apply(this, a);
+      };
+  hx.stroke = dos(C.stroke, 2.2);
+  hx.strokeRect = dos(C.strokeRect, 2.2);
+  hx.fillText = function (s, x, y, w) {
+    const c = this.strokeStyle,
+      l = this.lineWidth;
+    this.strokeStyle = BOR;
+    this.lineWidth = 3.4;
+    this.lineJoin = 'round';
+    C.strokeText.call(this, s, x, y, w);
+    this.strokeStyle = c;
+    this.lineWidth = l;
+    C.fillText.call(this, s, x, y, w);
+  };
+}
 let HW = 0,
   HH = 0,
   HD = 1;
@@ -98,7 +127,7 @@ function drawObj(g, cx, cy, u, F) {
       g.lineTo(s[0] - z, s[1]);
       g.closePath();
       g.stroke();
-      g.fillText(`${OBJ.n ? OBJ.n + '  ' : ''}${((d * MPU) / 1000).toFixed(1)} km`, s[0], s[1] - z - 10 * u);
+      if (!ILS_.on) g.fillText(`${OBJ.n ? OBJ.n + '  ' : ''}${((d * MPU) / 1000).toFixed(1)} km`, s[0], s[1] - z - 10 * u); // prettier-ignore
     } else {
       t1.copy(OBJ.pos).sub(camera.position).applyQuaternion(q1.copy(camera.quaternion).invert());
       const a = Math.atan2(t1.y, t1.x),
@@ -126,13 +155,13 @@ function drawObj(g, cx, cy, u, F) {
     const q = TUT[TU.i];
     l1 = TU.d > 0 ? '¡Bien!' : q.t(TU.s);
     l2 = `Paso ${TU.i + 1} de ${TUT.length}. ${!TU.d && q.p ? q.p(TU.s) : ''}`;
+    if (q.b && !TU.d) bar = q.b(TU.s);
   }
   if (l1) {
     F(TU ? 16 : 14, 1);
     const y = 74 * u + (HW < 620 ? 62 : 12),
       W = Math.min(HW - 24, Math.max(g.measureText(l1).width, 160) + 34);
-    g.shadowBlur = 0;
-    g.fillStyle = 'rgba(6,20,30,.62)';
+    g.fillStyle = 'rgba(6,20,30,.72)';
     g.fillRect(cx - W / 2, y - 16 * u, W, (bar == null ? 42 : 50) * u);
     g.fillStyle = TU && TU.d > 0 ? HG_ : '#fff';
     g.textAlign = 'center';
@@ -143,10 +172,9 @@ function drawObj(g, cx, cy, u, F) {
     if (bar != null) {
       g.fillStyle = 'rgba(255,255,255,.2)';
       g.fillRect(cx - 80 * u, y + 27 * u, 160 * u, 4 * u);
-      g.fillStyle = bar < 0.35 ? HR : HB;
+      g.fillStyle = TU || (MI && MI.m.cine) ? HG_ : bar < 0.35 ? HR : HB;
       g.fillRect(cx - 80 * u, y + 27 * u, 160 * u * clamp(bar, 0, 1), 4 * u);
     }
-    g.shadowBlur = 4;
   }
   g.strokeStyle = g.fillStyle = HG_;
 }
@@ -158,14 +186,13 @@ function drawRadar(g, x, y, R, rng_, z) {
   g.lineWidth = 1.8 * z;
   g.beginPath();
   g.arc(x, y, R, 0, 7);
-  g.fillStyle = 'rgba(3,22,16,.5)';
+  g.fillStyle = 'rgba(3,22,16,.66)';
   g.fill();
   g.stroke();
   g.clip();
   g.translate(x, y);
   g.rotate(-hd);
   const s = SDF_L * k;
-  g.shadowBlur = 0;
   g.drawImage(mapImg, (-SDF_L / 2 - P.pos.x) * k, (-SDF_L / 2 - P.pos.z) * k, s, s);
   const dot = (p, c, r) => {
     let dx = (p.x - P.pos.x) * k,
@@ -195,10 +222,42 @@ function drawRadar(g, x, y, R, rng_, z) {
     g.fillRect(-2 * z, -6 * z, 4 * z, 12 * z);
     g.restore();
   }
-  for (const e of HOST()) dot(e.pos, e === P.tgt ? '#fff' : HR, e === P.tgt ? 4.6 : 3.4);
+  /* rivales: flecha roja que apunta hacia donde vuelan; el elegido lleva un aro blanco */
+  for (const e of HOST()) {
+    let dx = (e.pos.x - P.pos.x) * k,
+      dy = (e.pos.z - P.pos.z) * k;
+    const l = Math.hypot(dx, dy),
+      m = R - 8 * z;
+    if (l > m) {
+      dx *= m / l;
+      dy *= m / l;
+    }
+    g.save();
+    g.translate(dx, dy);
+    if (e === P.tgt) {
+      g.lineWidth = 1.6 * z;
+      g.strokeStyle = '#fff';
+      g.beginPath();
+      g.arc(0, 0, 8.5 * z, 0, 7);
+      g.stroke();
+    }
+    g.rotate(Math.atan2(e.vel ? e.vel.x : 0, -(e.vel ? e.vel.z : -1)));
+    g.beginPath();
+    g.moveTo(0, -7.5 * z);
+    g.lineTo(5.4 * z, 5.6 * z);
+    g.lineTo(0, 2.6 * z);
+    g.lineTo(-5.4 * z, 5.6 * z);
+    g.closePath();
+    g.lineWidth = 1.4 * z;
+    g.strokeStyle = '#2a0500';
+    g.stroke();
+    g.fillStyle = '#ff5a45';
+    g.fill();
+    g.restore();
+  }
   if (WM && !WM.dead) dot(WM.pos, HB, 3.6);
   if (TK.k && !TU && TK.m[TK.k].visible) dot(TK.pos, '#c9a7ff', 3.6);
-  for (const m of MS) dot(m.pos, m.own ? '#fff' : '#ffd54a', 2);
+  for (const m of MS) dot(m.pos, m.own ? '#fff' : '#ffd54a', m.own ? 2 : T % 0.3 < 0.18 ? 4.4 : 2.6);
   g.restore();
   g.save();
   g.translate(x, y);
@@ -214,8 +273,10 @@ function drawRadar(g, x, y, R, rng_, z) {
   g.restore();
   g.fillStyle = HG_;
 }
-/* agujas de senda y eje con el tren abajo, hacia Aeroparque o el portaaviones */
+/* agujas de senda y eje con el tren abajo, hacia Aeroparque o el portaaviones. Van arriba del avion, sobre el cielo */
+const ILS_ = { on: false };
 function drawILS(g, cx, cy, u, F, line) {
+  ILS_.on = false;
   if (P.gear < 0.5 || P.gnd) return;
   let best = null;
   for (const [x, z, dx, dz, y, n] of [
@@ -231,12 +292,15 @@ function drawILS(g, cx, cy, u, F, line) {
     if (!best || along < best.along) best = { along, lat, h: P.pos.y - y - GH, n };
   }
   if (!best) return;
+  ILS_.on = true;
   const gs = Math.atan2(best.h, best.along) - 0.061,
     lc = Math.atan2(best.lat, best.along),
     S = 60 * u,
-    y0 = cy + 96 * u,
+    y0 = cy - 128 * u,
     px = cx + clamp(-lc / 0.09, -1, 1) * S,
     py = y0 + clamp(gs / 0.035, -1, 1) * S * 0.7;
+  g.fillStyle = 'rgba(6,20,30,.42)';
+  g.fillRect(cx - S - 12 * u, y0 - S * 0.7 - 24 * u, S * 2 + 24 * u, S * 1.4 + 50 * u);
   g.strokeStyle = g.fillStyle = '#ffd23f';
   line(px, y0 - S * 0.7, px, y0 + S * 0.7);
   line(cx - S, py, cx + S, py);
@@ -260,6 +324,7 @@ function drawHud(dt) {
   g.setTransform(HD, 0, 0, HD, 0, 0);
   g.clearRect(0, 0, HW, HH);
   if (!hudOn || state === 'menu' || state === 'rep' || state === 'foto' || P.dead || P.cam === 2) return;
+  if (CINE.on) return pieCine(g);
   if (P.dm.avi > 0.55 && Math.sin(T * 37) * Math.sin(T * 11.3) > 1.35 - P.dm.avi) return;
   const cx = HW / 2,
     cy = HH / 2,
@@ -270,8 +335,6 @@ function drawHud(dt) {
     F = (s, b) => (g.font = `700 ${Math.max(11, s * u * (b ? 1.04 : 1))}px "B612 Mono",ui-monospace,monospace`);
   g.strokeStyle = g.fillStyle = HG_;
   g.lineWidth = 1.9 * Math.max(0.8, u);
-  g.shadowColor = 'rgba(0,34,16,.95)';
-  g.shadowBlur = 4;
   g.textBaseline = 'middle';
   const line = (a, b, c, d) => {
     g.beginPath();
@@ -293,10 +356,12 @@ function drawHud(dt) {
     g.save();
     const L = Math.min(HW * 0.3, 230 * u);
     g.beginPath();
-    g.rect(cx - L, cy - 210 * u, L * 2, 420 * u);
+    /* en cabina la escalera termina donde empieza el tablero */
+    g.rect(cx - L, cy - 210 * u, L * 2, ck ? 210 * u + HH * 0.1 : 420 * u);
     g.clip();
     F(13);
     for (let a = -80; a <= 80; a += 10) {
+      if (ILS_.on && a > 0) continue;
       const e = (a * Math.PI) / 180;
       ofs.copy(fw).multiplyScalar(Math.cos(e) * 900);
       ofs.y = Math.sin(e) * 900;
@@ -558,24 +623,26 @@ function drawHud(dt) {
         g.closePath();
         g.stroke();
       }
-      if (!m.fl && !m.lost) {
-        F(22, 1);
-        g.textAlign = 'center';
-        if (T % 0.3 < 0.18) {
-          g.fillText('MISIL', cx, cy + 118 * u);
-        }
-      }
     }
   /* objetivo de la mision o del tutorial */ drawObj(g, cx, cy, u, F);
   /* nombres de lugares */
   if (SET.labels && P.pos.y < 2200) {
     g.fillStyle = '#eaf6ff';
-    g.shadowColor = 'rgba(0,20,40,.9)';
     F(12);
     g.textAlign = 'center';
-    const put = [];
-    for (const k in LM) {
+    /* primero lo mas cercano; nada encima de los numeros, de la guia ni del tablero, y ocho como mucho */
+    const put = [
+        [cx - tw - bw / 2, cy, bw / 2],
+        [cx + tw + bw / 2, cy, bw / 2],
+      ],
+      L = Object.keys(LM)
+        .map((k) => [k, Math.hypot(wx(LM[k][0]) - P.pos.x, wz(LM[k][1]) - P.pos.z)])
+        .sort((a, b) => a[1] - b[1]);
+    if (ILS_.on) put.push([cx, cy - 128 * u, 72 * u, 66 * u]);
+    for (const [k] of L) {
+      if (put.length > 10) break;
       const l = LM[k];
+      if (OBJ && OBJ.n === l[3]) continue;
       if ((k === 'aero' || k === 'porta') && P.gnd) continue;
       t1.set(wx(l[0]), 0, wz(l[1]));
       const d = t1.distanceTo(P.pos);
@@ -583,23 +650,24 @@ function drawHud(dt) {
       t1.y =
         (k === 'porta' ? 0 : landH(t1.x, t1.z)) +
         ({ espacial: 118, alvear: 134, kavanagh: 64, barolo: 58, obelisco: 42, porta: 44 }[k] || 26);
-      const s = proj(t1);
+      const s = proj(t1),
+        an = g.measureText(l[3]).width / 2;
       if (
         s[2] ||
         s[0] < 0 ||
         s[0] > HW ||
         s[1] < 60 * u ||
-        put.some((q) => Math.abs(q[0] - s[0]) < 95 * u && Math.abs(q[1] - s[1]) < 17 * u)
+        (ck && tapaTablero(t1)) ||
+        put.some((q) => Math.abs(q[0] - s[0]) < q[2] + an + 10 && Math.abs(q[1] - s[1] + 14) < (q[3] || 20 * u))
       )
         continue;
-      put.push(s);
+      put.push([s[0], s[1] - 14, an]);
       g.globalAlpha = clamp((2300 - d) / 900, 0, 0.95) * clamp(d / 160, 0, 1);
       g.fillText(l[3], s[0], s[1] - 16);
       g.fillRect(s[0] - 0.5, s[1] - 8, 1, 8);
     }
     g.globalAlpha = 1;
   }
-  g.shadowColor = 'rgba(0,34,16,.95)';
   g.strokeStyle = g.fillStyle = HG_;
   /* radar con el mapa real */
   if (P.cam !== 1 || sm) {
@@ -690,36 +758,141 @@ function drawHud(dt) {
       26 + 38 * u,
     );
   }
-  if (P.warn) {
-    F(26, 1);
-    g.textAlign = 'center';
-    g.fillStyle = HR;
-    if (T % 0.4 < 0.26) g.fillText(P.warn, cx, cy + 82 * u);
-  }
-  F(15);
+  drawAmenaza(g, cx, cy, u, F);
+  drawAviso(g, cx, cy, u, F, ck);
+  drawMsgs(g, cx, u, F, sm);
+}
+/* franjas de cine mientras se ve un derrumbe */
+function pieCine(g) {
+  const h = HH * 0.07,
+    s = `El avión sube solo. ${hint('cam')}: volver`;
+  g.fillStyle = '#05080a';
+  g.fillRect(0, 0, HW, h);
+  g.fillRect(0, HH - h, HW, h);
+  g.font = `700 ${clamp(h * 0.34, 11, 17)}px "B612 Mono",ui-monospace,monospace`;
   g.textAlign = 'center';
-  g.fillStyle = '#fff';
-  g.shadowColor = 'rgba(0,0,0,.8)';
-  let my = HH * 0.2 + ((MI && !MI.end) || TU ? (sm ? 20 : 46 * u) : 0);
-  const mw = Math.min(HW - 30, Math.max(HW * 0.44, 330));
-  msgs.forEach((m) => {
-    g.globalAlpha = clamp(m.t * 2, 0, 1);
+  g.textBaseline = 'middle';
+  g.fillStyle = '#cfe0e8';
+  g.fillText(s, HW / 2, HH - h / 2);
+}
+/* en cabina, un punto del mundo queda tapado por el tablero o por la baranda */
+const _tt = V3();
+function tapaTablero(p) {
+  _tt.copy(p).sub(camera.position).applyQuaternion(q1.copy(P.q).invert());
+  const z = Math.max(-_tt.z, 1e-3),
+    x = Math.abs(_tt.x);
+  return (x < z * 0.5 && _tt.y < -0.16 * z) || (x >= z * 0.5 && _tt.y < -0.3 * x);
+}
+/* de donde viene lo que te apunta: flecha en un circulo alrededor del avion. Arriba es adelante, abajo es atras */
+function flechaA(g, cx, cy, R, p, u, llena) {
+  const hd = Math.atan2(f_.x, -f_.z),
+    a = Math.atan2(p.x - P.pos.x, -(p.z - P.pos.z)) - hd;
+  g.save();
+  g.translate(cx + Math.sin(a) * R, cy - Math.cos(a) * R);
+  g.rotate(a);
+  g.beginPath();
+  g.moveTo(0, -17 * u);
+  g.lineTo(13 * u, 9 * u);
+  g.lineTo(0, 3 * u);
+  g.lineTo(-13 * u, 9 * u);
+  g.closePath();
+  g.stroke();
+  if (llena) g.fill();
+  g.restore();
+  return [cx + Math.sin(a) * (R + 42 * u), cy - Math.cos(a) * (R + 28 * u)];
+}
+const misilA = () => {
+  let b = null,
+    t = 1e9;
+  for (const m of MS) {
+    if (m.own || m.tgt !== P || m.fl || m.lost) continue;
+    const s = m.pos.distanceTo(P.pos) / Math.max(m.sp, 60);
+    if (s < t) {
+      t = s;
+      b = m;
+    }
+  }
+  return b && { m: b, t };
+};
+function drawAmenaza(g, cx, cy, u, F) {
+  const R = 150 * u,
+    q = misilA();
+  g.textAlign = 'center';
+  if (q) {
+    g.strokeStyle = g.fillStyle = HR;
+    g.lineWidth = 2;
+    const c = flechaA(g, cx, cy, R, q.m.pos, u, T % 0.3 < 0.18);
+    F(13, 1);
+    g.fillText(`${((q.m.pos.distanceTo(P.pos) * MPU) / 1000).toFixed(1)} km`, c[0], c[1]);
+  }
+  for (const e of E)
+    if (!e.dead && e.apu > 0.25) {
+      g.strokeStyle = g.fillStyle = '#ffb347';
+      g.lineWidth = 2;
+      flechaA(g, cx, cy, R, e.pos, u, false);
+    }
+}
+/* un solo aviso a la vez, el mas urgente, abajo del avion y con fondo */
+function drawAviso(g, cx, cy, u, F, ck) {
+  const q = misilA();
+  let s = '',
+    c = HR,
+    tit = true;
+  if (q) s = P.flares > 0 || INF() ? `MISIL  ${hint('flare')}: bengalas y virá` : 'MISIL  virá fuerte';
+  else if (P.salva > 0.05) {
+    s = 'TE SACO DE LA PICADA';
+    tit = false;
+    c = '#ffb347';
+  } else if (P.warn) s = P.warn;
+  else if (E.some((e) => !e.dead && e.apu > 0.25)) {
+    s = 'TE ESTÁN APUNTANDO';
+    c = '#ffb347';
+  } else if (!TU && Math.hypot(P.pos.x, P.pos.z) > 9000 && !(OBJ && OBJ.pos.distanceTo(P.pos) < 3500)) {
+    s = 'Volvé a la ciudad';
+    c = '#ffb347';
+    tit = false;
+  }
+  if (!s) return;
+  F(18, 1);
+  g.textAlign = 'center';
+  const y = ck ? cy - 150 * u : cy + 218 * u,
+    w = Math.min(HW - 20, g.measureText(s).width + 34 * u);
+  g.fillStyle = 'rgba(24,8,6,.7)';
+  g.fillRect(cx - w / 2, y - 17 * u, w, 34 * u);
+  if (tit && T % 0.4 > 0.27) return;
+  g.fillStyle = g.strokeStyle = c;
+  g.lineWidth = 2;
+  g.strokeRect(cx - w / 2, y - 17 * u, w, 34 * u);
+  g.fillText(s, cx, y + 1, w - 8);
+}
+/* mensajes y radio: como subtitulos, al pie. Con controles tactiles van arriba, que abajo estan los botones */
+function drawMsgs(g, cx, u, F, sm) {
+  if (!msgs.length) return;
+  F(15);
+  const mw = Math.min(HW - 30, Math.max(HW * 0.4, 330)),
+    L = [];
+  for (const m of msgs) {
     let ln = '';
     for (const w of (m.s + ' \n').split(' ')) {
       const nx = ln ? ln + ' ' + w : w;
       if (w === '\n' || (ln && g.measureText(nx).width > mw)) {
-        g.fillText(ln, cx, my, HW - 30);
-        my += 21 * u;
+        L.push([ln, clamp(m.t * 2, 0, 1)]);
         ln = w;
       } else ln = nx;
     }
-    my += 5 * u;
-  });
-  g.globalAlpha = 1;
-  if (Math.hypot(P.pos.x, P.pos.z) > 9000 && !(OBJ && OBJ.pos.distanceTo(P.pos) < 3500)) {
-    F(16, 1);
-    g.fillStyle = '#ffb347';
-    g.fillText('Volvé a la ciudad', cx, my + 8 * u);
   }
-  g.shadowBlur = 0;
+  const h = 22 * u,
+    arr = sm || document.body.classList.contains('tactil');
+  let y = arr ? HH * 0.2 + ((MI && !MI.end) || TU ? (sm ? 20 : 46 * u) : 0) : HH - 26 * u - (L.length - 1) * h;
+  g.textAlign = 'center';
+  for (const [s, a] of L) {
+    const w = Math.min(HW - 24, g.measureText(s).width + 22 * u);
+    g.globalAlpha = a;
+    g.fillStyle = 'rgba(6,16,24,.58)';
+    g.fillRect(cx - w / 2, y - h / 2, w, h);
+    g.fillStyle = '#fff';
+    g.fillText(s, cx, y, w - 8);
+    y += h;
+  }
+  g.globalAlpha = 1;
 }

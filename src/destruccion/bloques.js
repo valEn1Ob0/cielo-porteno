@@ -615,6 +615,7 @@ function soltar(v, g) {
     v.o[a] = 0;
   }
   const b = cuerpo(v, o, g, null);
+  if (b && v.D[1] > 24 && g.length > v.ini * 0.12) verDerrumbe(_g1.set(v.x, v.y, v.z).clone(), v.D[1]);
   if (b && im) {
     _g1.copy(b.p).sub(im.p);
     const d = Math.max(3, _g1.length());
@@ -680,6 +681,7 @@ function ceder(v) {
   dust(w.x, w.y, w.z, v.r, 14);
   ev(v.D[1] > 7 ? 'derrumbe' : 'roto', w.clone(), clamp(v.D[1] / 24, 0.5, 1.5));
   if (v.D[1] > 9) ev('despues', w.clone());
+  if (v.D[1] > 24) verDerrumbe(V3(v.x, v.y, v.z), v.D[1]);
   const d = w.distanceTo(camera.position);
   if (d < 420) {
     camS.sh = Math.max(camS.sh, 0.9 * (1 - d / 420));

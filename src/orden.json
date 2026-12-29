@@ -26,6 +26,7 @@
   "juego/entrada",
   "juego/jugador",
   "juego/danos",
+  "juego/ayudas-vuelo",
   "juego/vuelo",
   "juego/choque-agua",
   "juego/armas",

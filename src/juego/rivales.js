@@ -221,6 +221,7 @@ function stepEnemies(dt) {
     e.gcd -= dt;
     e.mcd -= dt;
     e.fcd -= dt;
+    e.apu = Math.max(0, (e.apu || 0) - dt);
     const FO = typeof e.foe === 'object' ? (e.foe.dead ? P : e.foe) : e.foe === 'w' && WM && !WM.dead ? WM : P,
       big = FO.r || 0;
     t2.copy(FO.pos).sub(e.pos);
@@ -292,7 +293,17 @@ function stepEnemies(dt) {
         e.bur = 0.55;
         e.gcd = 3.1 - SET.dif * 0.6;
       }
-      if (off > 0.95 && d > (big ? 450 : 650) && d < 2700 && e.mcd <= 0 && !MS.some((m) => !m.own && m.tgt === FO)) {
+      const tiro =
+        off > 0.95 && d > (big ? 450 : 900) && d < 2700 && e.mcd <= 0 && !MS.some((m) => !m.own && m.tgt === FO);
+      /* antes de tirarle al jugador lo ilumina un rato con el radar: hay tiempo de virar */
+      if (tiro && FO === P && e.apu < 2.6 - SET.dif * 0.6) {
+        e.apu += dt * 2;
+        if ((e.pip = (e.pip || 0) - dt) < 0) {
+          e.pip = 0.42;
+          beep(1250, 0.05, 0.05, 0, 'square');
+        }
+      } else if (tiro) {
+        e.apu = 0;
         e.mcd = (big ? 11 : 17) - SET.dif * 2.5;
         launch(e.pos.clone().addScaledVector(e.f, 7), e.vel, e.q, FO, 0);
         if (FO === P) {

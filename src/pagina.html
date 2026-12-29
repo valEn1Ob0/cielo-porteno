@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cielo Porteño</title>
-<meta name="claude:search" content="Simulador de vuelo de combate en 3D sobre una Buenos Aires a escala reducida, con calles reales, Obelisco, Puerto Madero, Aeroparque y el Río de la Plata. Se pilotea el Carancho, un bimotor de alas variables, o el Chimango, un monomotor liviano, con teclado o mando de PlayStation 4, desde cabina 3D o cámara externa, en ocho misiones con medallas, contra oleadas de rivales, en vuelo libre, desde Aeroparque o desde un portaaviones con catapulta, con la hora real de Buenos Aires, clima variable, física de vuelo realista y daños por componentes. Tiene tutorial, controles reasignables, repetición con cámaras de cine y modo foto. Dogfight, flight simulator, jet fighter game.">
+<meta name="claude:search" content="Simulador de vuelo de combate en 3D sobre una Buenos Aires a escala reducida, con calles reales, Obelisco, Puerto Madero, Aeroparque y el Río de la Plata. Se pilotea el Carancho, un bimotor de alas variables, o el Chimango, un monomotor liviano, con teclado o mando de PlayStation 4, desde cabina 3D o cámara externa, en nueve misiones con medallas, contra oleadas de rivales, en vuelo libre, desde Aeroparque o desde un portaaviones con catapulta, con la hora real de Buenos Aires, clima variable, física de vuelo realista y daños por componentes. Tiene tutorial, controles reasignables, repetición con cámaras de cine y modo foto. Dogfight, flight simulator, jet fighter game.">
 <style>/*CSS*/</style>
 </head>
 <body>
@@ -17,7 +17,7 @@
 
 <section class="p" id="menu" hidden>
 <header><span style="float:right"><claude-share></claude-share></span><h1>Cielo Porteño</h1><p>Combate aéreo sobre Buenos Aires a escala 1:2, con sus calles reales.</p><p id="hora" style="font:700 20px 'B612 Mono',ui-monospace,monospace;color:var(--sun)"></p><p class="mapa">Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p></header>
-<div class="modos"><button class="go" id="b-mis">Misiones<small>Ocho encargos con medallas</small></button><button id="b-tut" data-m="tutorial">Tutorial<small>Volar, pelear y aterrizar en cinco minutos</small></button><button data-m="combate">Combate<small>Oleadas de bandidos sobre la ciudad</small></button><button data-m="libre">Vuelo libre<small>Paseo sin enemigos, con los lugares marcados</small></button></div>
+<div class="modos"><button class="go" id="b-mis">Misiones<small>Nueve encargos con medallas</small></button><button id="b-tut" data-m="tutorial">Tutorial<small>Volar, pelear y aterrizar en cinco minutos</small></button><button data-m="combate">Combate<small>Oleadas de bandidos sobre la ciudad</small></button><button data-m="libre">Vuelo libre<small>Paseo sin enemigos, con los lugares marcados</small></button></div>
 <div class="mas"><button id="b-hang">Hangar: avión y armamento</button><button data-m="despegue">Despegar de Aeroparque</button><button data-m="porta">Catapulta del portaaviones</button><button data-ct="menu">Controles</button><button data-aj="menu">Ajustes</button><button id="b-full">Pantalla completa</button><button id="b-cred">Créditos</button><p class="pad"></p></div>
 </section>
 
@@ -47,6 +47,7 @@
 <label>Música<input type="range" id="s-vm" min="0" max="1" step="0.05"></label>
 <label>Voces y radio<input type="range" id="s-vv" min="0" max="1" step="0.05"></label>
 <label>Vuelo asistido (limita G y pérdida, nivela solo)<input type="checkbox" id="s-as"></label>
+<label>Ayuda para no chocar<input type="checkbox" id="s-sal"></label>
 <label>Combustible limitado<input type="checkbox" id="s-comb"></label>
 <label>Volar con un numeral<input type="checkbox" id="s-num"></label>
 <label>Invertir cabeceo<input type="checkbox" id="s-inv"></label>
@@ -54,6 +55,7 @@
 <label>Desenfoque de movimiento<input type="checkbox" id="s-mb"></label>
 <label>Nubes volumétricas<input type="checkbox" id="s-nub"></label>
 <label>Vibración de cámara y efectos de G<input type="checkbox" id="s-shk"></label>
+<label>Cámara de derrumbes<input type="checkbox" id="s-cin"></label>
 <label>Voces de cabina, radio y torre<input type="checkbox" id="s-voz"></label>
 <label>Datos en pantalla<select id="s-hudm"><option value="completa">Completos</option><option value="minima">Mínimos</option></select></label>
 <label>Nombres de lugares<input type="checkbox" id="s-lab"></label>
