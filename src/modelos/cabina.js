@@ -671,6 +671,19 @@ function stepDebris(dt) {
   for (let i = DB.length - 1; i >= 0; i--) {
     const d = DB[i];
     d.t -= dt;
+    if (d.fl) {
+      /* flotan un rato, se mecen y al final se hunden */
+      d.fl += dt;
+      const y = olaY(d.p.x, d.p.z) - 0.1 - Math.max(0, 2 - d.t) * 1.1;
+      d.v.multiplyScalar(Math.exp(-1.4 * dt));
+      d.p.x += d.v.x * dt;
+      d.p.z += d.v.z * dt;
+      d.p.y = damp(d.p.y, y, 5, dt);
+      d.w = damp(d.w, Math.sin(d.fl * 1.7 + d.s * 9) * 0.5, 2, dt);
+      d.r += d.w * dt;
+      if (d.t < 0) DB.splice(i, 1);
+      continue;
+    }
     d.v.y -= 15 * dt;
     d.v.multiplyScalar(Math.exp(-0.25 * dt));
     d.p.addScaledVector(d.v, dt);
@@ -682,8 +695,16 @@ function stepDebris(dt) {
     const g = groundH(d.p.x, d.p.z);
     if (d.p.y < g || d.t < 0) {
       if (d.p.y < g + 2) {
-        if (coastDist(d.p.x, d.p.z) < 0) emit(5, d.p.x, 0.5, d.p.z, 0, 16, 0, 1, 1.2);
-        else emit(8, d.p.x, g + 0.5, d.p.z, 0, 5, 0, 1.4, 1.2);
+        if (coastDist(d.p.x, d.p.z) < 0) {
+          for (let k = 0; k < 6; k++) emit(5, d.p.x, 0.5, d.p.z, R1() * 4, 7 + Math.random() * 11, R1() * 4, 1, 0.9);
+          onda(d.p.x, d.p.z, 0.22);
+          d.fl = 0.001;
+          d.f = false;
+          d.t = 11 + Math.random() * 9;
+          d.p.y = 0;
+          d.v.multiplyScalar(0.25).setY(0);
+          continue;
+        } else emit(8, d.p.x, g + 0.5, d.p.z, 0, 5, 0, 1.4, 1.2);
       }
       DB.splice(i, 1);
     }

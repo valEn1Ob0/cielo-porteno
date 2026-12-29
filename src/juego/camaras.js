@@ -27,6 +27,7 @@ function stepCamera(dt) {
   }
   if (P.dead) {
     P.deadT += dt;
+    if (P.ag) return camaraAgua(dt);
     const a = P.deadT * 0.25 + 1;
     t1.set(Math.cos(a) * 95, 42 + P.deadT * 3, Math.sin(a) * 95).add(P.pos);
     t1.y = Math.max(t1.y, groundH(t1.x, t1.z) + 45);

@@ -23,7 +23,8 @@ const clearWorld = () => {
   endPanel.id = (endPanel.id || 0) + 1;
   if (LN.t < 0) LN.t = 0;
   if (G.chute) G.chute.visible = false;
-  P.ej = null;
+  P.ej = P.ag = null;
+  ONDAS.l.length = 0;
   MS.forEach((m) => scene.remove(m.g));
   MS.length = 0;
   BO.forEach((o) => scene.remove(o.g));

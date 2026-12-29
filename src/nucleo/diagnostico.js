@@ -92,7 +92,8 @@ function informe() {
   L.push(
     `Calidad: ${SET.q} (${q}), resolución ${Math.round(dynS * 100)}%, ${CARGA.n} ${CARGA.n === 1 ? 'cambio' : 'cambios'} de la calidad automática`,
   );
-  L.push(...textoRitmo());
+  L.push(...textoRitmo(), ...MED.txt);
+  if (sinPlaca()) L.push('Atención: se está dibujando sin la placa de video');
   L.push(`Prueba inicial: ${bench.ms ? bench.ms.toFixed(1) + ' ms por cuadro' : 'no se midió'}`);
   L.push(`Mando: ${IN.pad ? IN.pad.id : IN.padBlocked ? 'bloqueado por el visor' : 'ninguno'}`);
   L.push(`Sonido: ${AU.on ? AU.c.state : 'apagado'}`);

@@ -53,7 +53,7 @@ function recClear() {
   REC.tq = null;
 }
 const recLive = () =>
-  REC.on && !REP.on && (state === 'fly' || state === 'dead') && (!REC.td || T < REC.td + (P.ej ? 9 : 6));
+  REC.on && !REP.on && (state === 'fly' || state === 'dead') && (!REC.td || T < REC.td + (P.ej || P.ag ? 9 : 6));
 function recEmit(a, i) {
   if (!recLive()) return;
   const q = REC.tq || (REC.tq = []);
@@ -161,12 +161,12 @@ function recTick() {
       d.rc = { p: d.p.clone(), v: d.v.clone(), a: d.a, w: d.w, s: d.s, r: d.r, t0: T };
       REC.db.push(d.rc);
     }
-    d.rc.t1 = T;
+    if (!d.fl) d.rc.t1 = T;
   }
   if (T - REC.ls < 0.03) return;
   REC.ls = T;
   const K = G.pj;
-  smp(trk(K.grp, 'yo', { m: K, po: 1 }), !P.dead || !!(P.ej && !P.ej.gone), {
+  smp(trk(K.grp, 'yo', { m: K, po: 1 }), !P.dead || !!(P.ej && !P.ej.gone) || !!(P.ag && P.ag.ver), {
     sw: P.sweep,
     n: P.g,
     flap: P.fd.flap,

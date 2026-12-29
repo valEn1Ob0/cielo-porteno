@@ -106,8 +106,11 @@ function stepStorm(dt) {
   }
   matOut.uniforms.uDrop.value = damp(
     matOut.uniforms.uDrop.value,
-    on && camera.position.y < 1500 ? (P.cam === 1 && state === 'fly' ? 0.55 : 0.22) : 0,
-    2,
+    Math.max(
+      on && camera.position.y < 1500 ? (P.cam === 1 && state === 'fly' ? 0.55 : 0.22) : 0,
+      Math.min(0.8, LENTE.t),
+    ),
+    LENTE.t > 0 ? 9 : 2,
     dt,
   );
 }

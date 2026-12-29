@@ -54,10 +54,14 @@ const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1),
   fsMesh = new THREE.Mesh(fsGeo);
 fsMesh.frustumCulled = false;
 fsScene.add(fsMesh);
+/* Las texturas de pantalla no tienen niveles de detalle. Pedirlas con nivel fijo importa mucho en Windows: si no, Direct3D
+   no puede saltear los "if" que tienen un bucle adentro y termina calculando todos los efectos, incluso los apagados */
+const sinNiveles = (s) => s.replace(/\btexture(2D)?\(/g, 'TX0(');
+const GL_TX0 = '#define TX0(s,u) textureLod(s,u,0.)\n';
 function pass(frag, uniforms, opt = {}) {
   return new THREE.ShaderMaterial({
     vertexShader: VS_FS,
-    fragmentShader: 'varying vec2 vUv;\n' + frag,
+    fragmentShader: GL_TX0 + 'varying vec2 vUv;\n' + sinNiveles(frag),
     uniforms,
     depthTest: false,
     depthWrite: false,
@@ -118,9 +122,13 @@ function trocear(me, L, margen = 4, sirve = null) {
   return r;
 }
 /* penumbra real: se busca que tan lejos esta lo que tapa el sol. Pegado al objeto la sombra es nitida; lejos, se ablanda */
+THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace(
+  'texture2D( depths, uv )',
+  'textureLod( depths, uv, 0. )',
+);
 THREE.ShaderChunk.shadowmap_pars_fragment += `
 #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 1
-float penumbra(sampler2D m,vec2 u,float z,float r,float a,float k,float lo,float hi){float s=0.,c=0.;for(int i=0;i<6;i++){float q=sqrt((float(i)+.5)/6.)*r,b=a+float(i)*2.39996;float d=unpackRGBAToDepth(texture2D(m,u+vec2(cos(b),sin(b))*q));if(d<z){s+=d;c+=1.;}}return c<.5?lo:clamp((z-s/c)*k,lo,hi);}
+float penumbra(sampler2D m,vec2 u,float z,float r,float a,float k,float lo,float hi){float s=0.,c=0.;for(int i=0;i<6;i++){float q=sqrt((float(i)+.5)/6.)*r,b=a+float(i)*2.39996;float d=unpackRGBAToDepth(textureLod(m,u+vec2(cos(b),sin(b))*q,0.));if(d<z){s+=d;c+=1.;}}return c<.5?lo:clamp((z-s/c)*k,lo,hi);}
 #endif
 `;
 /* dos cascadas de sombra: luz 0 = ciudad, luz 1 = entorno inmediato del avion */

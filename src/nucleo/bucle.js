@@ -58,6 +58,7 @@ function update(dt) {
       T += dt;
       U.uT.value = T;
       stepEject(dt);
+      stepAgua(dt);
       stepWing(dt);
       stepCamera(dt);
       stepEnemies(dt);
@@ -68,7 +69,7 @@ function update(dt) {
       stepDebris(dt);
       stepDestr(dt);
       stepWorld(dt);
-      if (T < REC.td + (P.ej ? 9 : 6)) recTick();
+      if (T < REC.td + (P.ej || P.ag ? 9 : 6)) recTick();
     }
     if (IN.ev.time) addHours(1);
     IN.ev = {};
@@ -139,7 +140,10 @@ function update(dt) {
   if (!P.dead) {
     targeting(dt);
     jetFx(dt);
-  } else stepEject(dt);
+  } else {
+    stepEject(dt);
+    stepAgua(dt);
+  }
   stepWing(dt);
   stepGun(dt);
   stepMissiles(dt);
@@ -153,7 +157,7 @@ function update(dt) {
   stepMission(dt);
   if (TU) stepTut(dt);
   stepCamera(dt);
-  if (!P.dead || !REC.td || T < REC.td + (P.ej ? 9 : 6)) recTick();
+  if (!P.dead || !REC.td || T < REC.td + (P.ej || P.ag ? 9 : 6)) recTick();
   hitMark -= dt;
   P.hurt = Math.max(0, P.hurt - dt * 1.4);
   G.sunOcc = false;
@@ -174,6 +178,7 @@ function tick(now) {
   let dt = Math.min(real / 1000, 0.1);
   last = now;
   if (dt <= 0) dt = 0.016;
+  if (MED.on) return;
   if (DIAG.gpu || DIAG.roto) {
     protegido('mando', () => readInput(dt));
     if (IN.ev.ok) document.activeElement?.click?.();
@@ -211,6 +216,7 @@ function dibujar(dt, now) {
   stepFX(state === 'pause' || state === 'rep' || state === 'foto' ? 0 : dt);
   stepCockpit(dt);
   stepHeat();
+  stepOndas();
   renderFrame(
     dt,
     state === 'foto'

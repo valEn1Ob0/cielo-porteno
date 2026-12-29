@@ -209,7 +209,7 @@ function ev(k, p, s = 1) {
       snd3('boom' + ((Math.random() * 3) | 0), p, 1.25 * Math.sqrt(s), 260 * s);
       break;
     case 'agua':
-      snd3('agua', p, 0.8, 90);
+      snd3('agua', p, 0.8 * Math.min(1.7, s), 90 * Math.max(1, s), { r: clamp(1.1 / Math.sqrt(s), 0.65, 1) });
       break;
     case 'misil':
       if (s === 1) sfx('misil', 0.75);

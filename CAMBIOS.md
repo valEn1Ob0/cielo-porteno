@@ -9,6 +9,9 @@
 - La luz atraviesa las hojas de los árboles y las crestas de las olas cuando el sol está detrás.
 - Brillo de borde en los aviones a contraluz.
 - Ya no hay rayas de calle pintadas sobre el agua.
+- Choque nuevo contra el agua: el avión rebota si entra rasante o levanta una columna si entra de punta, flota sobre las olas, se llena y se hunde, con espuma, ondas y restos a flote.
+- En Windows, los efectos apagados ya no gastan: la placa se saltea las cuentas que no hacen falta.
+- Botón para medir el rendimiento en el informe de problemas, y aviso si el navegador dibuja sin la placa de video.
 
 ## 0.11.0, 28 de diciembre de 2026
 

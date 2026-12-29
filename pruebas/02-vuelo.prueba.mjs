@@ -66,6 +66,28 @@ export default {
       },
     ],
     [
+      'contra el río rebota o se clava, flota y se hunde',
+      async (p) => {
+        const r = await p.evaluate(
+          `(() => { const caso = (y, fy, v) => { sembrar(11); start('libre'); palanca(); poner(wx(1900), y, wz(900), 0.2, fy, -1, v); for (let i = 0; i < 600 && !P.dead; i++) { if (fy < -0.3) { lookQ(P.q, V3(0.2, fy, -1).normalize(), V3(0, 1, 0)); P.vel.copy(AXF).applyQuaternion(P.q).multiplyScalar(v); } else P.vel.y = Math.min(P.vel.y, -6); update(1 / 60); } if (!P.ag) return ['no fue al agua']; const a = P.ag, plano = a.plano, picos = a.picos; let flota = 0, alto = 0, hundido = 0, malo = false; for (let i = 0; i < 60 * 24; i++) { avanzar(1 / 60); const d = P.pos.y - olaY(P.pos.x, P.pos.z); if (!Number.isFinite(d + P.q.x)) malo = true; if (a.ver && Math.abs(d) < 3) flota++; alto = Math.max(alto, d); if (!a.ver && !hundido) hundido = i / 60; } const o = [plano, picos, flota / 60, alto, hundido, malo, DB.filter((q) => q.fl).length, G.pj.grp.visible]; start('libre'); avanzar(0.1); return [...o, G.pj.grp.visible, P.ag, ONDAS.l.length]; }; const o = [caso(14, -0.09, 130), caso(90, -0.8, 140)]; clearWorld(); return o; })()`,
+        );
+        const [ra, pi] = r;
+        igual([ra[0], pi[0]], [true, false], 'rasante o de punta');
+        cierto(ra[1] >= 2, 'rasante no rebota');
+        entre(ra[3], 1.5, 12, 'altura del rebote');
+        for (const [k, c] of [
+          ['rasante', ra],
+          ['de punta', pi],
+        ]) {
+          entre(c[2], 2, 22, k + ', segundos a flote');
+          entre(c[4], 3, 23, k + ', segundos hasta hundirse');
+          igual([c[5], c[7]], [false, false], k + ', posición inválida o avión a la vista');
+          igual(c.slice(8), [true, null, 0], k + ', el vuelo siguiente empieza limpio');
+        }
+        return `rasante: ${ra[1]} rebotes y se hunde a los ${ra[4].toFixed(0)} s; de punta, a los ${pi[4].toFixed(0)} s`;
+      },
+    ],
+    [
       'chocar, eyectarse y volver a empezar no rompe nada',
       async (p) => {
         const r = await p.evaluate(

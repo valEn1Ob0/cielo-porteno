@@ -132,17 +132,21 @@ function die(why) {
   P.hp = 0;
   P.why = why;
   P.deadT = 0;
-  boom(P.pos, 1.8, P.vel);
-  throwDebris(P.pos, P.vel, 14);
-  if (coastDist(P.pos.x, P.pos.z) < 0 && P.pos.y < 20) splash(P.pos, 2);
-  G.pj.grp.visible = false;
+  P.ag = null;
+  const agua = enAgua(P.pos) && P.pos.y < 20 && !P.deck && !surface(P.pos.x, P.pos.z);
+  if (agua) chocarAgua();
+  else {
+    boom(P.pos, 1.8, P.vel);
+    throwDebris(P.pos, P.vel, 14);
+  }
+  G.pj.grp.visible = agua;
   if (score > best) {
     best = score;
     try {
       localStorage.setItem('cieloporteno_rec', best);
     } catch (e) {}
   }
-  onDead();
+  onDead(agua ? 5600 : 2200);
 }
 
 const CT = {};

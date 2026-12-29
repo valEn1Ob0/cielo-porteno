@@ -22,6 +22,7 @@ const QUAL = {
     esd: 0,
     est: 0,
     pen: 0,
+    fmin: 1,
   },
   media: {
     s: 0.85,
@@ -45,6 +46,7 @@ const QUAL = {
     esd: 0,
     est: 0,
     pen: 0,
+    fmin: 0.3,
   },
   alta: {
     s: 1,
@@ -68,6 +70,7 @@ const QUAL = {
     esd: 2600,
     est: 0,
     pen: 1,
+    fmin: 0.004,
   },
   ultra: {
     s: 1,
@@ -91,6 +94,7 @@ const QUAL = {
     esd: 4200,
     est: 800,
     pen: 1,
+    fmin: 0.004,
   },
 };
 let Q = QUAL.alta,
@@ -278,7 +282,7 @@ function renderFrame(dt, nearMask) {
     matShaft.uniforms.tDepth.value = D;
     blit(matShaft, RT.shf);
   }
-  const nie = Q.fog && U.uMist.value > 0.004;
+  const nie = Q.fog && U.uMist.value > Q.fmin;
   if (nie) {
     matNiebla.uniforms.tDepth.value = D;
     matNiebla.uniforms.uPas.value = Q.fog;

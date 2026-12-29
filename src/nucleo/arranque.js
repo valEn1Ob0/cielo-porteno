@@ -195,6 +195,11 @@ async function boot() {
       );
     show('menu');
     RITMO.carga = performance.now();
+    if (sinPlaca() && !window.__snap)
+      avisar(
+        'Tu navegador está dibujando sin la placa de video y por eso va a ir lento. Activá la aceleración por hardware en su configuración y volvé a abrirlo.',
+        25,
+      );
     $(SET.tut ? 'b-mis' : 'b-tut').focus();
     requestAnimationFrame(tick);
   } catch (e) {

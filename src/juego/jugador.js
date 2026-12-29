@@ -108,7 +108,7 @@ function resetPlayer() {
   P.ext = 2;
   P.gl = 1;
   P.loc = 0;
-  P.ej = null;
+  P.ej = P.ag = null;
   P.fireT = 0;
   P.bingo = 0;
   P.nh = 0;
@@ -297,19 +297,4 @@ function boom(p, s = 1, v) {
     camS.sh = Math.max(camS.sh, 1.4 * (1 - d / 500));
     rumble(1 - d / 500, 0.6, 420);
   }
-}
-function splash(p, s = 1) {
-  const R = () => (Math.random() - 0.5) * 2;
-  for (let i = 0; i < 70 * s; i++)
-    emit(
-      5,
-      p.x + R() * 3,
-      1,
-      p.z + R() * 3,
-      R() * 16,
-      14 + Math.random() * 34 * s,
-      R() * 16,
-      1.2 + Math.random() * 1.6,
-      1.6 + Math.random() * 2,
-    );
 }
