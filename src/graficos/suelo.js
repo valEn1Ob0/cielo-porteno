@@ -63,6 +63,7 @@ diffuseColor.rgb=c*mix(1.,.5,uWet);gR=mix(nn.b,mix(.38,.08,pud),uWet);gN=vec3((n
   );
   const me = new THREE.Mesh(g, m);
   me.receiveShadow = true;
+  me.userData.sinReflejo = true;
   /* bajo el rio no se ve: esos triangulos ni se mandan */
   trocear(me, 3750, 4, (x, z) => coastDist(x, z) > -160);
 }
@@ -148,5 +149,6 @@ diffuseColor.rgb=mix(sw.rgb*.92,A.rgb,inn);if(ty<.5){float dv=distance(cameraPos
   );
   const me = new THREE.Mesh(g, m);
   me.receiveShadow = true;
+  me.userData.sinReflejo = true;
   trocear(me, 2048);
 }

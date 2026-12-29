@@ -1,4 +1,6 @@
 /* --- Rio de la Plata: olas de Gerstner --- */
+/* red de luz que dibuja la superficie ondulada: lineas finas donde dos ruidos se igualan */
+const GL_CAUS = `float caus(vec2 p,float t){vec2 a=p/19.,b=vec2(p.y,-p.x)/15.;float n=texture(uN3,vec3(a+t*.011,t*.021)).b,m=texture(uN3,vec3(b-t*.013,.5-t*.017)).b,o=texture(uN3,vec3(p/9.+t*.02,t*.03)).g;float l=1.-abs(n-m)*5.5-abs(o-.5)*.7;return pow(clamp(l,0.,1.),3.);}`;
 const WAVES = [
   [0.95, 0.31, 88, 0.42, 0.22],
   [0.72, 0.69, 53, 0.27, 0.25],
@@ -44,7 +46,7 @@ for(int i=0;i<NW;i++){vec4 w=wv(i);float A=w.w*sh*smoothstep(1.,.3,r*w.z*.028);f
 vW=d;gl_Position=projectionMatrix*viewMatrix*vec4(d,1.);}`,
     fragmentShader:
       GL_COMMON +
-      `uniform sampler2D uSdf;uniform vec3 uCam,uAmb;uniform float uStorm;uniform highp sampler3D uN3;varying vec3 vW;varying vec2 vP;${W}
+      `uniform sampler2D uSdf;uniform vec3 uCam,uAmb;uniform float uStorm;uniform highp sampler3D uN3;varying vec3 vW;varying vec2 vP;${W}${GL_CAUS}
 void main(){float sd=texture2D(uSdf,vP/16384.+.5).r;if(sd>3.)discard;vec3 V=uCam-vW;float D=length(V);V/=D;float px=D*.0011/max(V.y,.05);float sh=clamp(-sd/60.,.12,1.);
 vec2 n=vec2(0.);float J=1.,rv=.0;for(int i=0;i<NW;i++){vec4 w=wv(i);float f=w.z*dot(w.xy,vP)-sqrt(9.8*w.z)*uT*1.25,k=smoothstep(3.2,.8,px*w.z),a=w.z*w.w*sh;n+=w.xy*a*cos(f)*k;J-=wq(i)*1.4*a*sin(f)*k;rv+=a*a*(1.-k)*.5;}
 float t=uT*.05;vec3 r1=texture(uN3,vec3(vP/31.+t,t*.7)).gba,r2=texture(uN3,vec3(vP.yx/9.1-t*1.7,t)).gba,r3=texture(uN3,vec3(vP/410.+t*.05,.3)).gba;float k1=smoothstep(5.,.4,px*.6),k2=smoothstep(2.,.2,px);
@@ -55,13 +57,16 @@ float F=.02+.98*pow(1.-nv,5.)/(1.+4.*sqrt(a2)*(1.-nv));vec3 R=reflect(-V,N);R.y=
 vec3 L=uSun,Hh=normalize(L+V);float nh=max(dot(N,Hh),0.),nl=max(dot(N,L),0.);float dd=nh*nh*(a2-1.)+1.;float Dg=a2/(PI*dd*dd);float vis=.25/max(mix(nl,1.,.12)*mix(nv,1.,.12),.02);vec3 spec=uSunCol*min(Dg*vis,90.)*nl*(.02+.98*pow(1.-max(dot(V,Hh),0.),5.));
 /* agua marron cargada de sedimento, mas verde-gris mar adentro */
 float off=smoothstep(200.,3800.,-sd);vec3 body=mix(vec3(.104,.079,.050),vec3(.062,.064,.052),off);body=mix(body,vec3(.058,.056,.040),.45*smoothstep(-34.,-4.,sd));
-vec3 dif=body*(uSunCol*max(L.y,0.)*.32+uAmb*1.05);vec3 c=mix(dif,sky,F)+spec;
+vec3 dif=body*(uSunCol*max(L.y,0.)*.32+uAmb*1.05);
+/* luz que atraviesa la cresta de la ola cuando el sol esta detras */float cre=smoothstep(.05,.75,vW.y)*k1;dif+=uSunCol*vec3(.050,.064,.036)*pow(max(dot(-V,normalize(vec3(L.x,L.y*.35,L.z))),0.),3.)*(.012+cre)*(1.-nv)*1.5;
+/* caustica sobre el fondo, solo donde el agua es playa */dif*=1.+2.2*caus(vP+N.xz*2.,uT)*smoothstep(-9.,-1.5,sd)*smoothstep(.02,.3,L.y)*(1.-uNight)*(1.-uStorm)*smoothstep(700.,60.,D);vec3 c=mix(dif,sky,F)+spec;
 float fo=smoothstep(.62,.36,J+ (r2.x-.5)*.35)*k2;fo+=smoothstep(-4.5,-1.,sd)*smoothstep(.5,.75,r1.x+.2*sin(sd*1.6+uT*1.4))*.3*k1;c=mix(c,(uSunCol*max(L.y,.05)*.3+uAmb)*.8,clamp(fo,0.,.8));
 c+=vec3(1.,.55,.2)*.05*uNight*smoothstep(-160.,0.,sd)*F;
 gl_FragColor=vec4(c,-clamp(F,.001,1.));}`,
   });
   const me = new THREE.Mesh(g, m);
   me.frustumCulled = false;
+  me.userData.sinReflejo = true;
   scene.add(me);
   G.water = me;
 }

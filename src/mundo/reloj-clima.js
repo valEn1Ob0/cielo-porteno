@@ -86,8 +86,15 @@ function addHours(h) {
   stepSky(0, true);
 }
 /* clima: nubosidad, lluvia y viento que evolucionan */
-const WX = { mode: 'variable', cov: 0.47, tc: 0.47, st: 0, ts: 0, wv: 5, wd: 2.2, t: 70 },
-  WXM = { despejado: [0.33, 0, 3], nubes: [0.48, 0, 6], cubierto: [0.66, 0, 9], tormenta: [0.76, 1, 14] };
+/* nubosidad, tormenta, viento y niebla baja */
+const WX = { mode: 'variable', cov: 0.47, tc: 0.47, st: 0, ts: 0, wv: 5, wd: 2.2, t: 70, mi: 0.06, tm: 0.06 },
+  WXM = {
+    despejado: [0.33, 0, 3, 0.04],
+    nubes: [0.48, 0, 6, 0.06],
+    cubierto: [0.66, 0, 9, 0.14],
+    tormenta: [0.76, 1, 14, 0.2],
+    niebla: [0.44, 0, 2, 1],
+  };
 function setWeather(m, now) {
   WX.mode = m;
   const w = WXM[m];
@@ -95,10 +102,12 @@ function setWeather(m, now) {
     WX.tc = w[0];
     WX.ts = w[1];
     WX.tw = w[2];
+    WX.tm = w[3];
   }
   if (now) {
     WX.cov = WX.tc;
     WX.st = WX.ts;
+    WX.mi = WX.tm;
     WX.wv = WX.tw || WX.wv;
   }
 }
@@ -112,6 +121,7 @@ function stepWeather(dt) {
       WX.tc = w[0];
       WX.ts = w[1];
       WX.tw = w[2];
+      WX.tm = w[3];
       if (state === 'fly')
         say(
           w[1]
@@ -129,6 +139,7 @@ function stepWeather(dt) {
   const k = dt / 28;
   WX.cov += clamp(WX.tc - WX.cov, -k * 0.35, k * 0.35);
   WX.st += clamp(WX.ts - WX.st, -k, k);
+  WX.mi += clamp(WX.tm - WX.mi, -k, k);
   WX.wv += clamp(WX.tw - WX.wv, -k * 9, k * 9);
   WX.wd += Math.sin(T * 0.013) * dt * 0.004;
 }
@@ -212,13 +223,17 @@ function stepSky(dt, force) {
   if (
     !force &&
     (SKY.t < 0.25 ||
-      (s.angleTo(SKY.sun) < 0.0021 && Math.abs(st - SKY.st) < 0.02 && Math.abs(WX.cov - SKY.cov) < 0.012))
+      (s.angleTo(SKY.sun) < 0.0021 &&
+        Math.abs(st - SKY.st) < 0.02 &&
+        Math.abs(WX.cov - SKY.cov) < 0.012 &&
+        Math.abs(WX.mi - SKY.mi) < 0.02))
   )
     return;
   SKY.t = 0;
   SKY.sun.copy(s);
   SKY.st = st;
   SKY.cov = WX.cov;
+  SKY.mi = WX.mi;
   SKY.el = el;
   SKY.moonUp = mo.y;
   const nt = 1 - sstep(-10.5, -2.5, el),
@@ -235,6 +250,8 @@ function stepSky(dt, force) {
   U.uMoon.value.copy(mo);
   U.uNight.value = nt;
   U.uStorm.value = st;
+  /* con el sol bajo la capa de aire humedo pegada al rio se nota mas */
+  U.uMist.value = OPT.niebla ? Math.min(1, WX.mi * (1 + 2.2 * sstep(-8, 1, el) * (1 - sstep(8, 22, el)))) : 0;
   U.uWet.value = sstep(0.25, 0.9, st);
   matSky.uniforms.uMie.value = mie;
   blit(matSky, G.sky);
@@ -336,7 +353,8 @@ function stepSky(dt, force) {
       2.1,
       st,
     ) *
-    (1 + 0.5 * sstep(0.55, 0.7, WX.cov) * (1 - st));
+    (1 + 0.5 * sstep(0.55, 0.7, WX.cov) * (1 - st)) *
+    (1 + (Q.fog ? 0.8 : 5) * sstep(0.3, 1, WX.mi)); // sin niebla volumetrica, al menos bruma pareja
   U.uCover.value = WX.cov;
   const wantB = G.lightSun && el > 1.5 && st < 0.5 && WX.cov < 0.72;
   if (force || L.angleTo(SKY.bk) > 0.007 || SKY.wb !== wantB) {

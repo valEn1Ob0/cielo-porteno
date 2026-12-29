@@ -28,6 +28,7 @@ const U = {
   uSunRaw: { value: V3(1, 1, 1) },
   uMoon: { value: V3(0, -1, 0) },
   uStar: { value: new THREE.Matrix3() },
+  uMist: { value: 0.1 },
 };
 const GL_COMMON = `
 #define PI 3.14159265
@@ -110,11 +111,18 @@ function trocear(me, L, margen = 4, sirve = null) {
     const o = new THREE.Mesh(h, me.material);
     o.castShadow = me.castShadow;
     o.receiveShadow = me.receiveShadow;
+    Object.assign(o.userData, me.userData);
     scene.add(o);
     r.push(o);
   }
   return r;
 }
+/* penumbra real: se busca que tan lejos esta lo que tapa el sol. Pegado al objeto la sombra es nitida; lejos, se ablanda */
+THREE.ShaderChunk.shadowmap_pars_fragment += `
+#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 1
+float penumbra(sampler2D m,vec2 u,float z,float r,float a,float k,float lo,float hi){float s=0.,c=0.;for(int i=0;i<6;i++){float q=sqrt((float(i)+.5)/6.)*r,b=a+float(i)*2.39996;float d=unpackRGBAToDepth(texture2D(m,u+vec2(cos(b),sin(b))*q));if(d<z){s+=d;c+=1.;}}return c<.5?lo:clamp((z-s/c)*k,lo,hi);}
+#endif
+`;
 /* dos cascadas de sombra: luz 0 = ciudad, luz 1 = entorno inmediato del avion */
 THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(
   /(DirectionalLightShadow directionalLightShadow;\s*#endif)\s*#pragma unroll_loop_start[\s\S]*?#pragma unroll_loop_end/,
@@ -122,8 +130,9 @@ THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begi
 directionalLight=directionalLights[0];getDirectionalLightInfo(directionalLight,directLight);
 #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 1
 if(receiveShadow){vec3 n0=vDirectionalShadowCoord[1].xyz/vDirectionalShadowCoord[1].w;vec2 ed=abs(n0.xy-.5);float an=fract(52.9829189*fract(dot(gl_FragCoord.xy+directionalLightShadows[0].shadowRadius*5.588,vec2(.06711056,.00583715))))*6.2832;float sh=0.;
-if(max(ed.x,ed.y)<.485&&n0.z<1.){vec2 t=1.6/directionalLightShadows[1].shadowMapSize;for(int k=0;k<8;k++){float r=sqrt((float(k)+.5)/8.),q=an+float(k)*2.39996;sh+=texture2DCompare(directionalShadowMap[1],n0.xy+vec2(cos(q),sin(q))*r*t,n0.z+directionalLightShadows[1].shadowBias);}sh/=8.;}else sh=1.;
-vec3 f0=vDirectionalShadowCoord[0].xyz/vDirectionalShadowCoord[0].w;if(f0.x>0.&&f0.x<1.&&f0.y>0.&&f0.y<1.&&f0.z<1.){float s2=0.;vec2 t=1.5/directionalLightShadows[0].shadowMapSize;for(int k=0;k<8;k++){float r=sqrt((float(k)+.5)/8.),q=an+float(k)*2.39996;s2+=texture2DCompare(directionalShadowMap[0],f0.xy+vec2(cos(q),sin(q))*r*t,f0.z+directionalLightShadows[0].shadowBias);}sh=min(sh,s2/8.);}
+bool bl=directionalLightShadows[1].shadowRadius>.5;
+if(max(ed.x,ed.y)<.485&&n0.z<1.){float w=1.6;if(bl)w=penumbra(directionalShadowMap[1],n0.xy,n0.z+directionalLightShadows[1].shadowBias,6./directionalLightShadows[1].shadowMapSize.x,an,316.,.9,9.);vec2 t=w/directionalLightShadows[1].shadowMapSize;for(int k=0;k<8;k++){float r=sqrt((float(k)+.5)/8.),q=an+float(k)*2.39996;sh+=texture2DCompare(directionalShadowMap[1],n0.xy+vec2(cos(q),sin(q))*r*t,n0.z+directionalLightShadows[1].shadowBias);}sh/=8.;}else sh=1.;
+vec3 f0=vDirectionalShadowCoord[0].xyz/vDirectionalShadowCoord[0].w;if(f0.x>0.&&f0.x<1.&&f0.y>0.&&f0.y<1.&&f0.z<1.){float s2=0.,w=1.5;if(bl)w=penumbra(directionalShadowMap[0],f0.xy,f0.z+directionalLightShadows[0].shadowBias,5./directionalLightShadows[0].shadowMapSize.x,an,251.,1.,7.);vec2 t=w/directionalLightShadows[0].shadowMapSize;for(int k=0;k<8;k++){float r=sqrt((float(k)+.5)/8.),q=an+float(k)*2.39996;s2+=texture2DCompare(directionalShadowMap[0],f0.xy+vec2(cos(q),sin(q))*r*t,f0.z+directionalLightShadows[0].shadowBias);}sh=min(sh,s2/8.);}
 directLight.color*=sh;}
 #endif
 RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);`,

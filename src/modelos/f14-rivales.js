@@ -153,10 +153,11 @@ function skin(top, bot, o = {}) {
       begin_vertex:
         'vec3 transformed=position;vOP=position;vON=normal;transformed.y+=uFx*pow(abs(position.x)/6.6,2.);vBP=(uJI*modelMatrix*vec4(transformed,1.)).xyz;',
     },
-    'uniform vec4 uH[14];uniform int uHN;uniform float uEmb;uniform vec2 uCut;varying vec3 vBP;float gEm;uniform mat3 normalMatrix;uniform sampler2D tJ;uniform vec3 cT,cB,cN;uniform float rA,zN;varying vec3 vOP,vON;vec4 gJ;',
+    'uniform vec3 uSun,uSunCol,uAmb;uniform vec4 uH[14];uniform int uHN;uniform float uEmb;uniform vec2 uCut;varying vec3 vBP;float gEm;uniform mat3 normalMatrix;uniform sampler2D tJ;uniform vec3 cT,cB,cN;uniform float rA,zN;varying vec3 vOP,vON;vec4 gJ;',
     {
       map_fragment: `vec2 ju=abs(vON.y)>.62?vOP.xz:vOP.yz;gJ=texture2D(tJ,ju/6.5);diffuseColor.rgb=mix(cB,cT,smoothstep(-.25,.2,vON.y))*gJ.a;if(vOP.z<zN)diffuseColor.rgb=cN*mix(1.,gJ.a,.4);gEm=0.;{float nz=texture2D(tJ,vBP.xz*.21+vBP.y*.13).b,nf=texture2D(tJ,vBP.xz*.9+vBP.yy*.7).b;float cx=abs(vOP.x)-(uCut.x+(nf-.45)*1.3),cy=vOP.y-(uCut.y+(nf-.45)*1.1);float cc=max(cx,cy);if(cc>0.)discard;float bk=smoothstep(-1.1,-.05,cc);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.02),bk*.9);gEm+=smoothstep(-.18,-.02,cc)*uEmb;for(int i=0;i<14;i++){if(i>=uHN)break;vec4 h=uH[i];float d=distance(vBP,h.xyz)/abs(h.w)+(nz-.45)*1.5;float so=smoothstep(2.6,.5,d);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.016,.015),so*.92);float rim=smoothstep(.62,.5,d)*smoothstep(.36,.46,d);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.53,.5),rim*step(abs(h.w),.5));if(d<.4){diffuseColor.rgb=vec3(.003);}gEm+=smoothstep(.75,.45,d)*smoothstep(.3,.45,d)*uEmb*step(.5,h.w);}}`,
-      emissivemap_fragment: 'totalEmissiveRadiance+=vec3(9.,1.9,.25)*gEm;',
+      emissivemap_fragment:
+        'totalEmissiveRadiance+=vec3(9.,1.9,.25)*gEm;{vec3 Vr=normalize(vViewPosition);float bo=pow(1.-clamp(abs(dot(normal,Vr)),0.,1.),3.5),co=pow(max(dot(-Vr,mat3(viewMatrix)*uSun),0.),2.);totalEmissiveRadiance+=bo*(uAmb*.42+uSunCol*(.012+.11*co))*(1.-roughnessFactor*.5);}',
       roughnessmap_fragment: 'float roughnessFactor=clamp(gJ.b+rA,.12,1.);',
       normal_fragment_maps: `{vec2 e=gJ.rg*2.-1.;vec3 dN=abs(vON.y)>.62?vec3(e.x,0.,e.y):vec3(0.,e.x,e.y);normal=normalize(normal+normalMatrix*dN*.8);}`,
     },

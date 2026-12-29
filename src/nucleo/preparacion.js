@@ -18,6 +18,7 @@ function encargarProgramas() {
     for (const [m, rt] of [
       [matAO, RT.ao],
       [matShaft, RT.shf],
+      [matNiebla, RT.nie],
       [matMB, RT.mb],
       [matDof, RT.mb],
     ])

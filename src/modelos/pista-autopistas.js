@@ -556,7 +556,8 @@ function makeMarks(M) {
   );
   const me = new THREE.Mesh(g, m);
   me.receiveShadow = true;
-  trocear(me, 4096);
+  me.userData.sinReflejo = true;
+  trocear(me, 4096, 4, (x, z) => coastDist(x, z) > 1); // sin rayas pintadas sobre el agua
 }
 /* muro costero siguiendo la costa real */
 function makeWalls(M) {

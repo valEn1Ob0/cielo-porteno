@@ -142,7 +142,7 @@ function fotoOff(quiet) {
   matOut.uniforms.uFv.value.w = 0;
   const r = CLK.rate === 0;
   Object.assign(CLK, FO.clk);
-  if (r || FO.wx.cov !== WX.cov || FO.wx.st !== WX.st) {
+  if (r || FO.wx.cov !== WX.cov || FO.wx.st !== WX.st || FO.wx.mi !== WX.mi) {
     Object.assign(WX, FO.wx);
     stepSky(0, true);
   }

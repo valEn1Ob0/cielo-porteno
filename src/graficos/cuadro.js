@@ -16,6 +16,12 @@ const QUAL = {
     card: 60,
     det: 0.4,
     shn: 3,
+    fog: 0,
+    fgs: 4,
+    esp: 0,
+    esd: 0,
+    est: 0,
+    pen: 0,
   },
   media: {
     s: 0.85,
@@ -33,6 +39,12 @@ const QUAL = {
     card: 220,
     det: 0.7,
     shn: 2,
+    fog: 12,
+    fgs: 4,
+    esp: 0,
+    esd: 0,
+    est: 0,
+    pen: 0,
   },
   alta: {
     s: 1,
@@ -50,6 +62,12 @@ const QUAL = {
     card: 480,
     det: 1.1,
     shn: 2,
+    fog: 18,
+    fgs: 4,
+    esp: 0.4,
+    esd: 2600,
+    est: 0,
+    pen: 1,
   },
   ultra: {
     s: 1,
@@ -67,6 +85,12 @@ const QUAL = {
     card: 900,
     det: 1.9,
     shn: 1,
+    fog: 26,
+    fgs: 2,
+    esp: 0.5,
+    esd: 4200,
+    est: 800,
+    pen: 1,
   },
 };
 let Q = QUAL.alta,
@@ -87,7 +111,9 @@ function resize() {
   RT.w = w;
   RT.h = h;
   RT.q = Q;
-  ['sc', 'hdr', 'mb', 'ldr', 'c0', 'h0', 'h1', 'ao', 'shf', 't0', 't1'].forEach((k) => RT[k] && RT[k].dispose());
+  ['sc', 'hdr', 'mb', 'ldr', 'c0', 'h0', 'h1', 'ao', 'shf', 't0', 't1', 'nie', 'esp'].forEach(
+    (k) => RT[k] && RT[k].dispose(),
+  );
   RT.b.forEach((r) => r.dispose());
   const dt = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
   dt.format = THREE.DepthFormat;
@@ -104,6 +130,12 @@ function resize() {
     magFilter: THREE.NearestFilter,
   });
   RT.shf = new THREE.WebGLRenderTarget(Math.max(24, w >> 2), Math.max(24, h >> 2), HF);
+  RT.nie = new THREE.WebGLRenderTarget(Math.max(24, (w / Q.fgs) | 0), Math.max(24, (h / Q.fgs) | 0), HF);
+  const es = Q.esp || 0.1;
+  RT.esp = new THREE.WebGLRenderTarget(Math.max(24, (w * es) | 0), Math.max(24, (h * es) | 0), {
+    ...HF,
+    depthBuffer: true,
+  });
   G.trst = 1;
   const cw = Math.max(32, Math.round(w / Q.cl)),
     ch = Math.max(32, Math.round(h / Q.cl));
@@ -132,7 +164,7 @@ const _m = new THREE.Matrix4(),
   _pj = new THREE.Matrix4();
 let havePrev = false,
   frameN = 0;
-const OPT = { mb: true, bloom: true, clouds: true };
+const OPT = { mb: true, bloom: true, clouds: true, niebla: true };
 const HAL = (() => {
   const f = (i, b) => {
     let r = 0,
@@ -206,12 +238,15 @@ function renderFrame(dt, nearMask) {
     G.sun.shadow.needsUpdate = true;
     G.shU.copy(U.uShC.value);
   }
+  G.sun2.shadow.radius = Q.pen; // le avisa a los materiales si calculan la penumbra
   if (G.pre) G.pre();
   R3.setRenderTarget(RT.sc);
   R3.setClearColor(0, 0);
   R3.clear();
   R3.render(scene, camera);
   const D = RT.sc.depthTexture;
+  ESP.on = !!Q.esp && hayRio();
+  if (ESP.on) dibujarEspejo();
   let cloudTex = G.blankCloud;
   if (OPT.clouds) {
     c.tDepth.value = D;
@@ -243,7 +278,19 @@ function renderFrame(dt, nearMask) {
     matShaft.uniforms.tDepth.value = D;
     blit(matShaft, RT.shf);
   }
+  const nie = Q.fog && U.uMist.value > 0.004;
+  if (nie) {
+    matNiebla.uniforms.tDepth.value = D;
+    matNiebla.uniforms.uPas.value = Q.fog;
+    blit(matNiebla, RT.nie);
+  }
   const k = matComp.uniforms;
+  k.uNie.value = nie ? 1 : 0;
+  k.tNie.value = RT.nie.texture;
+  k.uNPx.value.set(1 / RT.nie.width, 1 / RT.nie.height);
+  k.uEsp.value = ESP.on ? 1 : 0;
+  k.tEsp.value = RT.esp.texture;
+  if (ESP.on) k.uVE.value.copy(ESP.vp);
   U.uCloudOn.value = OPT.clouds ? 1 : 0;
   k.tCol.value = RT.sc.texture;
   k.tDepth.value = D;

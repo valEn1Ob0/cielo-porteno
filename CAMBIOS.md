@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.12.0, sin fecha
+
+- Niebla volumétrica baja, más densa sobre el río y con el sol bajo, y un clima nuevo: Niebla.
+- El río refleja la ciudad, los barcos y los aviones con un reflejo planar, en calidad alta y ultra.
+- Cáusticas: el sol que rebota en el agua dibuja en muros, puentes y cascos, y sobre el fondo de la orilla.
+- Sombras de borde variable: nítidas junto al objeto y más blandas lejos, en alta y ultra.
+- La luz atraviesa las hojas de los árboles y las crestas de las olas cuando el sol está detrás.
+- Brillo de borde en los aviones a contraluz.
+- Ya no hay rayas de calle pintadas sobre el agua.
+
 ## 0.11.0, 28 de diciembre de 2026
 
 - El juego es software libre, con licencia GNU GPL versión 2.

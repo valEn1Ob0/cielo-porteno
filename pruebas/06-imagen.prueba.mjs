@@ -10,6 +10,7 @@ export default {
       ['atardecer', 'despejado', 40, 190],
       ['noche', 'nubes', 4, 90],
       ['mediodia', 'tormenta', 25, 180],
+      ['amanecer', 'niebla', 50, 200],
     ].map(([h, c, a, b]) => [
       `${h}, ${c}: se ve bien expuesta`,
       async (p) => {
@@ -20,6 +21,34 @@ export default {
         return `brillo ${r.brillo.toFixed(0)}`;
       },
     ]),
+    [
+      'la niebla tapa la ciudad de cerca del suelo y no el cielo',
+      async (p) => {
+        const r = await p.evaluate(
+          `(() => { SET.q = 'media'; apply(); const ver = (w) => { retrato(); setWeather(w, true); setClock('amanecer'); poner(wx(1384), 1200, wz(1330), 0, 0.02, -1); avanzar(0.05); camera.position.set(wx(1384), 60, wz(1330)); camera.up.copy(AXU); camera.lookAt(wx(1384), 60, wz(900)); havePrev = false; const o = mirar(10, true).puntos, c = (y0, y1) => { let s = 0, s2 = 0, n = 0; for (let y = y0; y < y1; y++) for (let x = 0; x < 96; x++) { const l = o[(y * 96 + x) * 4 + 1]; s += l; s2 += l * l; n++; } return Math.sqrt(s2 / n - (s / n) ** 2); }; return [c(0, 20), c(28, 38)]; }; const a = ver('despejado'), b = ver('niebla'); setWeather('nubes', true); SET.q = 'baja'; apply(); return [a, b]; })()`,
+        );
+        cierto(
+          r[1][1] < r[0][1] * 0.8,
+          `contraste de la ciudad: ${r[0][1].toFixed(1)} sin niebla, ${r[1][1].toFixed(1)} con niebla`,
+        );
+        cierto(r[1][0] > r[0][0] * 0.5, 'la niebla borró el cielo');
+        return `contraste de la ciudad de ${r[0][1].toFixed(0)} a ${r[1][1].toFixed(0)}`;
+      },
+    ],
+    [
+      'el río refleja lo que tiene al lado y deja la ciudad como estaba',
+      async (p) => {
+        const r = await p.evaluate(
+          `(() => { SET.q = 'alta'; apply(); setClock('mediodia'); start('libre'); palanca(); const estado = () => [...G.bld.map((b) => [b.me.visible, b.pr && b.pr.visible, b.me.geometry.instanceCount]), ...G.tree.map((t) => [t.me.visible, t.cd.visible]), ...CELLS.map((c) => c.me.visible), ...scene.children.map((o) => o.visible)].join(); const mide = () => { renderFrame(1 / 60, 34); const on = ESP.on; if (!on) return [false, 0, true]; const a = estado(); dibujarEspejo(); const igual = a === estado(); const w = RT.esp.width, h = RT.esp.height, d = new Uint16Array(w * h * 4); R3.readRenderTargetPixels(RT.esp, 0, 0, w, h, d); let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return [on, n / (w * h), igual]; }; const mirarA = (x, y, z, tx, ty, tz) => { camera.position.set(x, y, z); camera.up.copy(AXU); camera.lookAt(tx, ty, tz); }; mirarA(CV.x + 90, 16, CV.z + 130, CV.x, 10, CV.z); const barco = mide(); mirarA(wx(1384), 40, wz(915), wx(1384), 0, wz(860)); const centro = mide(); mirarA(CV.x, 1500, CV.z, CV.x, 0, CV.z - 300); const alto = mide(); SET.q = 'baja'; apply(); return [barco, centro, alto, U.uWet.value, R3.shadowMap.autoUpdate, scene.matrixWorldAutoUpdate]; })()`,
+        );
+        igual(r[0][0], true, 'espejo junto al portaaviones');
+        entre(r[0][1], 0.02, 0.6, 'parte del espejo con algo reflejado');
+        igual(r[0][2], true, 'la ciudad queda como estaba');
+        igual([r[1][0], r[2][0]], [false, false], 'espejo sin río a la vista o muy alto');
+        igual(r.slice(3), [0, true, true], 'ajustes devueltos');
+        return `reflejo en el ${Math.round(r[0][1] * 100)}% del espejo`;
+      },
+    ],
     [
       'las tres cámaras muestran algo',
       async (p) => {
