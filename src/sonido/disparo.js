@@ -230,7 +230,7 @@ function ev(k, p, s = 1) {
       sfx('golpazo', 0.8, { r: 1.25 });
       break;
     case 'bengala':
-      for (let i = 0; i < 4; i++) sfx('bengala', 0.3, { w: i * 0.07, pan: i % 2 ? 0.4 : -0.4 });
+      for (let i = 0; i < 4; i++) sfx('bengala', 0.6, { w: i * 0.07, pan: i % 2 ? 0.4 : -0.4 });
       break;
     case 'tren':
       sfx('tren', 0.95);

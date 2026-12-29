@@ -307,7 +307,6 @@ function stepEnemies(dt) {
         e.mcd = (big ? 11 : 17) - SET.dif * 2.5;
         launch(e.pos.clone().addScaledVector(e.f, 7), e.vel, e.q, FO, 0);
         if (FO === P) {
-          say(`¡Misil! ${hint('flare')}: bengalas, y virá`, 2.5);
           voz('¡Misil! ¡Misil!', 2);
         } else if (FO === WM) radio('Dos', 'Misil encima, rompo');
         else say(`Misil contra ${FO.name}`, 2.5);

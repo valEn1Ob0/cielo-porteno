@@ -74,10 +74,10 @@ function stepAudio() {
     sA(L.abI.g, ck ? ab * 0.55 : 0);
     sA(L.cab.g, ck ? 0.1 + k2 * 0.42 : 0);
     sA(L.cab.r, 0.74 + 0.32 * pw);
-    sA(L.via.g, on * Math.min(1, qd) * (ck ? 0.2 : 0.11) * (1 + Math.min(1, Math.abs(P.g - 1) * 0.16)));
+    sA(L.via.g, on * Math.min(1, qd) * (ck ? 0.22 : 0.18) * (1 + Math.min(1, Math.abs(P.g - 1) * 0.16)));
     sA(L.via.r, clamp(0.7 + F.kias / 1100, 0.7, 1.5));
   }
-  sA(L.vie.g, on * qd * (ck ? 0.22 : 0.16) * (1 + (P.brake || 0) * 0.9 + Math.min(0.6, Math.abs(P.g - 1) * 0.09)));
+  sA(L.vie.g, on * qd * (ck ? 0.24 : 0.25) * (1 + (P.brake || 0) * 0.9 + Math.min(0.6, Math.abs(P.g - 1) * 0.09)));
   sA(L.vie.f, 420 + F.kias * 1.9);
   sA(L.sil.g, on * qd * (ck ? 0.06 : 0.045) * (M > 1 ? 0.45 : 1));
   sA(L.aire.g, ck ? 0.045 : 0);
@@ -88,7 +88,7 @@ function stepAudio() {
     on *
       (P.gnd
         ? Math.min(0.8, P.spd / 55)
-        : P.gear * Math.min(0.5, qd * 1.6) + (F.flap || 0) * qd * 0.25 + (P.brake || 0) * qd * 0.3),
+        : P.gear * Math.min(0.5, qd * 1.6) + (F.flap || 0) * qd * 0.25 + (P.brake || 0) * Math.min(1, qd * 1.6) * 0.5),
   );
   sA(L.tra.f, P.gnd ? 900 + P.spd * 30 : 420);
   sA(L.tra.r, P.gnd ? clamp(0.55 + P.spd / 95, 0.5, 1.6) : 1);

@@ -84,11 +84,13 @@ function probarCine(p, alto) {
   CINE.t = 0;
   CINE.pend = null;
   CINE.on = true;
+  FUN = 1;
   havePrev = false;
   G.rst = 1;
 }
 function finCine() {
   CINE.on = false;
+  FUN = 1;
   CINE.cd = T + (MI ? 9 : 35);
   camS.init = false;
   havePrev = false;

@@ -74,8 +74,8 @@ function splash(p, s = 1, d = null, ancho = 1) {
       v = (9 + Math.random() * 9) * Math.sqrt(s);
     emit(5, p.x + Math.cos(a) * 2 * ancho, y, p.z + Math.sin(a) * 2 * ancho, Math.cos(a) * v + dx * 0.5, 9 + Math.random() * 13 * Math.sqrt(s), Math.sin(a) * v + dz * 0.5, 1 + Math.random() * 1.2, 0.5 + Math.random() * 0.9); // prettier-ignore
   }
-  for (let i = 0; i < 5 * s; i++)
-    emit(6, p.x + R() * 5 * ancho, 1 + Math.random() * 5 * s, p.z + R() * 5 * ancho, dx * 0.3 + R() * 5, 3 + Math.random() * 9, dz * 0.3 + R() * 5, 1.6 + Math.random() * 1.8, 1.6 + Math.random() * 1.8 * Math.sqrt(s)); // prettier-ignore
+  for (let i = 0; i < 2.2 * s; i++)
+    emit(6, p.x + R() * 5 * ancho, 1 + Math.random() * 5 * s, p.z + R() * 5 * ancho, dx * 0.3 + R() * 5, 3 + Math.random() * 9, dz * 0.3 + R() * 5, 1.2 + Math.random() * 1.3, 1.1 + Math.random() * 1.1 * Math.sqrt(s)); // prettier-ignore
   onda(p.x, p.z, s);
 }
 /* gotas en el lente cuando el golpe es cerca de la camara */
@@ -116,7 +116,8 @@ function chocarAgua() {
   } else {
     splash(P.pos, 3.6 * f, t1.copy(P.vel).multiplyScalar(0.16), 1.9);
     ev('agua', P.pos, 2.6);
-    ev('boom', P.pos, 0.22);
+    ev('boom', P.pos, 0.3);
+    ev('golpazo'); // el fuselaje que se rompe
     a.v.multiplyScalar(0.2);
     a.v.y = -7;
     partir(v > 95 ? 2 : 1);

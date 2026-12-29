@@ -31,6 +31,17 @@ export default {
       },
     ],
     [
+      'una torre que se inclina se quiebra en el aire',
+      async (p) => {
+        const r = await p.evaluate(
+          `(() => { ${buscar} let roto = 0, casos = 0; for (let k = 0; k < 4; k++) { sembrar(40 + k); const i = buscar(50 + k * 6, 90), o = i * 4; if (i < 0) continue; casos++; const x = CITY.P[o], z = CITY.P[o + 2], y = CITY.P[o + 1], v = volumenDe(i); for (let j = 0; j < 4; j++) romper(v, V3(x + (j - 1) * 3, y + 5, z + 2), 7, 1); let r = 0; for (let s = 0; s < 1200; s++) { T += 1 / 60; stepDestr(1 / 60); FX.q.length = 0; for (const b of CRP.l) r = Math.max(r, b.rota); } if (r) roto++; rebuildCity(); } return [casos, roto, CRP.l.length]; })()`,
+        );
+        entre(r[1], 1, r[0], 'torres que se quebraron');
+        igual(r[2], 0, 'pedazos sin terminar');
+        return `${r[1]} de ${r[0]}`;
+      },
+    ],
+    [
       'todos los hitos se pueden romper',
       async (p) => {
         const r = await p.evaluate(

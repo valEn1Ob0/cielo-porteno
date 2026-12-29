@@ -16,6 +16,10 @@
 - Cabina con piso, horizonte de tormenta sin franja blanca y nubes que no encandilan por dentro.
 - El tren y los choques en el agua se oyen más, y entre edificios hay más eco.
 - Las nubes cuestan menos en alta y ultra.
+- Las torres se quiebran en el aire al caer, en vez de voltearse enteras.
+- El agua salpica en serio, con columna, corona y gotas. También se ven las chispas de las explosiones, que por un error no aparecían nunca.
+- El lente ya no queda mojado después de reaparecer.
+- Más viento con la velocidad, y bengalas y freno que se oyen por encima del motor.
 - Destrucción por bloques: cada edificio se rompe justo donde le pegás, con el agujero, los pisos y los ambientes a la vista.
 - Lo que se queda sin apoyo se cae entero, golpea lo que tiene al lado y se parte contra el piso. Una torre sin base se viene abajo sobre las vecinas.
 - Se puede volar por adentro de los agujeros, y los misiles y las balas también pasan.

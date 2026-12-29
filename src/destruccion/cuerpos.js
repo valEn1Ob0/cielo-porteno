@@ -57,6 +57,8 @@ function cuerpo(v, o, g, de) {
     v: V3(),
     w: V3(),
     t: 0,
+    rota: 0,
+    aguanta: rnd(0.045, 0.13),
     quieto: 0,
     enfr: 0.12,
     ruido: 0,
@@ -69,6 +71,7 @@ function cuerpo(v, o, g, de) {
     b.v.copy(de.v).add(_c2.copy(de.w).cross(_c1.copy(b.p).sub(de.p)));
     b.w.copy(de.w);
     b.t = de.t;
+    b.rota = de.rota;
   } else {
     b.q.copy(v.q);
     b.p.copy(com).applyQuaternion(v.q);
@@ -267,6 +270,14 @@ function moverCuerpo(b, dt) {
   b.t += dt;
   b.enfr -= dt;
   b.ruido -= dt;
+  if (
+    b.rota < 2 &&
+    b.n > 60 &&
+    b.t > 0.7 &&
+    1 - _c1.copy(AXU).applyQuaternion(b.q).y > b.aguanta * (1 + b.rota * 2.5)
+  ) {
+    if (partirTorre(b)) return;
+  }
   if (golpe > 3.5) choqueCuerpo(b, golpe, gp, gk, gv);
   if (b.fin) return;
   /* quieto: pasa a ser parte del paisaje */
@@ -316,6 +327,59 @@ function choqueCuerpo(b, vn, p, k, v) {
     else if (k >= 0) hitB(k, e * 9, p, rc);
   }
   quebrar(b, p, clamp(e * 0.13, 0.7, 3.2) * Math.max(...b.v0.c), vn);
+}
+/* una torre no aguanta caer entera: al inclinarse se quiebra a media altura, como una chimenea */
+function partirTorre(b) {
+  const v = b.v0,
+    [X, , Z] = v.n,
+    PL = X * Z;
+  let y0 = 1e9,
+    y1 = -1,
+    x0 = 1e9,
+    x1 = -1;
+  for (let a = 0; a < b.o.length; a++) {
+    if (!b.o[a]) continue;
+    const y = (a / PL) | 0,
+      x = a % X;
+    y0 = Math.min(y0, y);
+    y1 = Math.max(y1, y);
+    x0 = Math.min(x0, x);
+    x1 = Math.max(x1, x);
+  }
+  b.rota++;
+  if (y1 - y0 < 7 || (y1 - y0 + 1) * v.c[1] < (x1 - x0 + 1) * v.c[0] * 1.3) return false;
+  const c = Math.round(lerp(y0, y1, rnd(0.38, 0.62))),
+    o = b.o.slice();
+  let q = 0;
+  for (let a = 0; a < o.length; a++) {
+    /* grieta despareja: una planta entera y mordidas en la de arriba */
+    const y = (a / PL) | 0;
+    if (!o[a] || !(y === c || (y === c + 1 && azarB(a * 1.7) < 0.4))) continue;
+    o[a] = 0;
+    cenB(v, a % X, y, ((a / X) | 0) % Z, _c2)
+      .sub(b.com)
+      .applyQuaternion(b.q)
+      .add(b.p);
+    if (q++ < 22) cascote(_c2, _c3.copy(b.v).add(_c4.set(rnd(-6, 6), rnd(-1, 6), rnd(-6, 6))), Math.min(...v.c) * rnd(0.4, 1), colorDe(v, a)); // prettier-ignore
+    if (q % 5 === 0) emit(8, _c2.x, _c2.y, _c2.z, rnd(-5, 5), rnd(0, 4), rnd(-5, 5), 3, 2.6);
+  }
+  const p = _c2.clone();
+  quitarCuerpo(b);
+  for (const g of grupos(v, o)) {
+    if (g.length < 5) continue;
+    const w = new Uint8Array(o.length);
+    let alto = 0;
+    for (const a of g) {
+      w[a] = o[a];
+      alto += (a / PL) | 0;
+    }
+    const n = cuerpo(v, w, g, b);
+    /* la parte de arriba se atrasa y la de abajo sigue */
+    n.w.multiplyScalar(alto / g.length > c ? 0.62 : 1.18);
+    n.enfr = 0.2;
+  }
+  ev('derrumbe', p, 0.9);
+  return true;
 }
 function quebrar(b, p, r, vn) {
   const v = b.v0,

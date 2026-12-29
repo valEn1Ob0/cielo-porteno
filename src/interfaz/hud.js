@@ -324,7 +324,8 @@ function drawHud(dt) {
   g.setTransform(HD, 0, 0, HD, 0, 0);
   g.clearRect(0, 0, HW, HH);
   if (!hudOn || state === 'menu' || state === 'rep' || state === 'foto' || P.dead || P.cam === 2) return;
-  if (CINE.on) return pieCine(g);
+  if (CINE.on) return pieCine(g, dt);
+  fundir(g, dt);
   if (P.dm.avi > 0.55 && Math.sin(T * 37) * Math.sin(T * 11.3) > 1.35 - P.dm.avi) return;
   const cx = HW / 2,
     cy = HH / 2,
@@ -626,7 +627,16 @@ function drawHud(dt) {
     }
   /* objetivo de la mision o del tutorial */ drawObj(g, cx, cy, u, F);
   /* nombres de lugares */
-  if (SET.labels && P.pos.y < 2200) {
+  /* con algo urgente, o aterrizando, no se nombra nada; muy inclinado o en cabina, poquitos */
+  const nomb =
+    P.warn || P.salva > 0.05 || ILS_.on || MS.some((m) => !m.own && m.tgt === P)
+      ? 0
+      : Math.abs(P.bank) > 0.8 || HOST().length || mode !== 'libre'
+        ? 2
+        : ck
+          ? 3
+          : 5;
+  if (SET.labels && nomb && P.pos.y < 2200) {
     g.fillStyle = '#eaf6ff';
     F(12);
     g.textAlign = 'center';
@@ -639,9 +649,8 @@ function drawHud(dt) {
         .map((k) => [k, Math.hypot(wx(LM[k][0]) - P.pos.x, wz(LM[k][1]) - P.pos.z)])
         .sort((a, b) => a[1] - b[1]);
     const fijos = put.push([cx, cy + 118 * u, 128 * u, 96 * u]); // el avion propio y sus avisos
-    if (ILS_.on) put.push([cx, cy - 128 * u, 72 * u, 66 * u]);
     for (const [k] of L) {
-      if (put.length >= fijos + (mode === 'libre' ? 7 : 4)) break;
+      if (put.length >= fijos + nomb) break;
       const l = LM[k];
       if (OBJ && OBJ.n === l[3]) continue;
       if ((k === 'aero' || k === 'porta') && P.gnd) continue;
@@ -659,7 +668,7 @@ function drawHud(dt) {
         s[0] > HW ||
         s[1] < 60 * u ||
         (ck && tapaTablero(t1)) ||
-        put.some((q) => Math.abs(q[0] - s[0]) < q[2] + an + 10 && Math.abs(q[1] - s[1] + 14) < (q[3] || 20 * u))
+        put.some((q) => Math.abs(q[0] - s[0]) < q[2] + an + 10 && Math.abs(q[1] - s[1] + 14) < (q[3] || 46 * u))
       )
         continue;
       put.push([s[0], s[1] - 14, an]);
@@ -764,7 +773,15 @@ function drawHud(dt) {
   drawMsgs(g, cx, u, F, sm);
 }
 /* franjas de cine mientras se ve un derrumbe */
-function pieCine(g) {
+let FUN = 0;
+function fundir(g, dt) {
+  FUN = Math.max(0, FUN - dt * 3.2);
+  if (FUN <= 0) return;
+  g.fillStyle = `rgba(3,6,8,${Math.min(1, FUN).toFixed(3)})`;
+  g.fillRect(0, 0, HW, HH);
+}
+function pieCine(g, dt) {
+  fundir(g, dt);
   const h = HH * 0.07,
     s = `El avión sube solo. ${hint('cam')}: volver`;
   g.fillStyle = '#05080a';

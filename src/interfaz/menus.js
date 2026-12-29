@@ -26,6 +26,7 @@ const clearWorld = () => {
   P.ej = P.ag = null;
   CINE.on = false;
   CINE.pend = null;
+  LENTE.t = 0;
   CINE.cd = 0;
   ONDAS.l.length = 0;
   MS.forEach((m) => scene.remove(m.g));

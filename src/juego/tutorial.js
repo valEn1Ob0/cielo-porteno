@@ -116,11 +116,13 @@ const TUT = [
   },
   {
     /* una cosa por vez, segun lo que haga falta en ese momento */
-    t: () => {
+    t: (s) => {
       const v = P.fd.kias;
+      /* una vez que frenaste no vuelve a retar por unos nudos de mas */
+      s.fr = s.fr ? v > 145 : v > 168;
       if (P.gnd) return `Mantené ${hint('thm')} para frenar hasta detenerte`;
       if (!P.gearOn) return `Último paso: aterrizá en Aeroparque. Bajá el tren con ${hint('gear')}`;
-      if (v > 165) return `Vas a ${Math.round(v)} nudos: mantené ${hint('thm')} para frenar hasta 140`;
+      if (s.fr) return `Vas a ${Math.round(v)} nudos: mantené ${hint('thm')} para frenar hasta 140`;
       if (v < 118) return `Vas lento: dale potencia con ${hint('thp')}`;
       return 'Bien de velocidad. Llevá la cruz amarilla al centro y bajá con ella hasta la pista';
     },

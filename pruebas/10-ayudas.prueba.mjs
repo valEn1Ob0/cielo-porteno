@@ -66,9 +66,9 @@ export default {
       'el tutorial empieza con cielo despejado y guía el aterrizaje según la velocidad',
       async (p) => {
         const r = await p.evaluate(
-          `(() => { sembrar(3); SET.clima = 'tormenta'; start('tutorial'); palanca(); const o = [WX.mode]; const a = Math.hypot(P.pos.x - wx(1384), P.pos.z - wz(960)); avanzar(3); o.push(Math.hypot(P.pos.x - wx(1384), P.pos.z - wz(960)) < a); TU.i = TUT.length - 1; TUT[TU.i].init(TU.s); const t = () => TUT[TU.i].t(TU.s); o.push(/tren/.test(t())); P.gearOn = true; P.fd.kias = 230; o.push(/230 nudos/.test(t())); P.fd.kias = 140; o.push(/Bien de velocidad/.test(t())); P.fd.kias = 100; o.push(/lento/.test(t())); P.gnd = true; o.push(/frenar/.test(t())); P.gnd = false; SET.clima = 'variable'; clearWorld(); TU = null; start('libre'); o.push(WX.mode); return o; })()`,
+          `(() => { sembrar(3); SET.clima = 'tormenta'; start('tutorial'); palanca(); const o = [WX.mode]; const a = Math.hypot(P.pos.x - wx(1384), P.pos.z - wz(960)); avanzar(3); o.push(Math.hypot(P.pos.x - wx(1384), P.pos.z - wz(960)) < a); TU.i = TUT.length - 1; TUT[TU.i].init(TU.s); const t = () => TUT[TU.i].t(TU.s); o.push(/tren/.test(t())); P.gearOn = true; P.fd.kias = 230; o.push(/230 nudos/.test(t())); P.fd.kias = 155; o.push(/155 nudos/.test(t())); P.fd.kias = 140; o.push(/Bien de velocidad/.test(t())); P.fd.kias = 160; o.push(/Bien de velocidad/.test(t())); P.fd.kias = 100; o.push(/lento/.test(t())); P.gnd = true; o.push(/frenar/.test(t())); P.gnd = false; SET.clima = 'variable'; clearWorld(); TU = null; start('libre'); o.push(WX.mode); return o; })()`,
         );
-        igual(r, ['despejado', true, true, true, true, true, true, 'variable'], 'clima, rumbo y carteles');
+        igual(r, ['despejado', true, true, true, true, true, true, true, true, 'variable'], 'clima, rumbo y carteles');
       },
     ],
   ],
