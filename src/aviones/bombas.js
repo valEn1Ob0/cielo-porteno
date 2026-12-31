@@ -104,12 +104,36 @@ function ballStep(o, dt) {
   }
   o.pos.addScaledVector(o.vel, dt);
 }
+/* a quien alcanza una bomba al estallar */
+function golpeBomba(o, hit, roc) {
+  for (const b of GT)
+    if (!b.dead) {
+      const d = b.pos.distanceTo(hit);
+      if (d < (roc ? 13 : 34)) {
+        b.hp -= (roc ? 45 : 160) * (1 - d / (roc ? 16 : 44));
+        hitMark = 0.3;
+        if (b.hp <= 0) sunk(b);
+      }
+    }
+  const dp = P.pos.distanceTo(hit);
+  if (!P.dead && !P.gnd && dp < (roc ? 14 : 44))
+    hurt(roc ? 8 : 34 * (1.2 - dp / 44), o.met ? 'Te alcanzó un meteorito' : 'Te alcanzó tu propia bomba', hit);
+}
 function stepBombs(dt) {
   for (let i = BO.length - 1; i >= 0; i--) {
     const o = BO[i];
     o.t += dt;
     if (o.t < 0) {
       o.pos.addScaledVector(P.vel, dt);
+      continue;
+    }
+    if (o.sub !== undefined) {
+      if (!hundirArma(o, dt)) continue;
+      const s = o.k === 'roc' ? 0.5 : 1.5;
+      boomAgua(o.pos, s);
+      golpeBomba(o, o.pos.clone().setY(0), o.k === 'roc');
+      scene.remove(o.g);
+      BO.splice(i, 1);
       continue;
     }
     const a = o.pos.clone();
@@ -141,7 +165,8 @@ function stepBombs(dt) {
         if (!k) emit(0, _bp.x, _bp.y, _bp.z, rnd(3), rnd(3), rnd(3), 4, 2.6);
       }
     let hit = null,
-      wat = false;
+      wat = false,
+      casco = false;
     const n = Math.max(2, Math.ceil((o.vel.length() * dt) / 5));
     for (let k = 1; k <= n && !hit; k++) {
       _bp.lerpVectors(a, o.pos, k / n);
@@ -152,16 +177,21 @@ function stepBombs(dt) {
         for (const b of GT)
           if (!b.dead && b.pos.distanceTo(_bp) < b.r + 1) {
             hit = _bp.clone();
+            casco = true;
             break;
           }
+    }
+    if (hit && wat && !casco && !o.met && hit.y < 0.5) {
+      entrarAgua(o, hit);
+      continue;
     }
     if (hit) {
       const roc = o.k === 'roc',
         s = roc ? 0.55 : o.met ? 3.4 : MI && MI.m.carga ? 2 : 1.5; // las torres de la demolicion ya vienen debilitadas
       hit.y += 0.6;
-      boom(hit, s);
-      if (!roc) {
-        dust(hit.x, Math.max(hit.y, 0), hit.z, 9, wat ? 0 : 16);
+      const mojada = casco ? boom(hit, s) : explotar(hit, s);
+      if (!roc && !mojada && !wat) {
+        dust(hit.x, Math.max(hit.y, 0), hit.z, 9, 16);
         for (let k = 0; k < 4; k++) emit(7, hit.x, hit.y + 2, hit.z, 0, 0, 0, 0.3, 26);
       }
       if (o.met && !wat) {
@@ -170,19 +200,11 @@ function stepBombs(dt) {
         for (let k = 0; k < 9; k++) emit(0, hit.x + rnd(4), hit.y + k * 3, hit.z + rnd(4), rnd(3), 16 + k * 4, rnd(3), 5 + Math.random() * 3, 5); // prettier-ignore
         blaze(hit.clone(), 1.4, 30);
       }
-      if (wat) splash(hit, roc ? 0.8 : 2.4);
-      for (const b of GT)
-        if (!b.dead) {
-          const d = b.pos.distanceTo(hit);
-          if (d < (roc ? 13 : 34)) {
-            b.hp -= (roc ? 45 : 160) * (1 - d / (roc ? 16 : 44));
-            hitMark = 0.3;
-            if (b.hp <= 0) sunk(b);
-          }
-        }
-      const dp = P.pos.distanceTo(hit);
-      if (!P.dead && !P.gnd && dp < (roc ? 14 : 44))
-        hurt(roc ? 8 : 34 * (1.2 - dp / 44), o.met ? 'Te alcanzó un meteorito' : 'Te alcanzó tu propia bomba', hit);
+      if (casco) splash(hit, roc ? 0.5 : 1.4);
+      if (mojada && o.met)
+        for (let k = 0; k < 24; k++)
+          emit(6, hit.x + rnd(9), 1, hit.z + rnd(9), rnd(6), 8 + Math.random() * 16, rnd(6), 3 + Math.random() * 3, 4); // vapor: llega al rojo
+      golpeBomba(o, hit, roc);
     }
     if (hit || o.t > 40) {
       scene.remove(o.g);

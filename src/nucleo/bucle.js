@@ -64,6 +64,7 @@ function update(dt) {
       stepEnemies(dt);
       stepMissiles(dt);
       stepBombs(dt);
+      stepAguaArmas(dt);
       stepTanker(dt);
       stepGun(dt);
       stepDebris(dt);
@@ -151,6 +152,7 @@ function update(dt) {
   stepGun(dt);
   stepMissiles(dt);
   stepBombs(dt);
+  stepAguaArmas(dt);
   stepFlares(dt);
   stepEnemies(dt);
   stepDebris(dt);

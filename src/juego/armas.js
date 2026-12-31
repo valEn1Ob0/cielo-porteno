@@ -18,7 +18,7 @@ let balaT = 0;
 function balaBum(p) {
   if (TR.balas !== 'explosivas' || T < balaT) return;
   balaT = T + 0.09;
-  boom(p.clone(), 0.45);
+  explotar(p.clone(), 0.45);
 }
 function stepGun(dt) {
   P.gunCd = (P.gunCd || 0) - dt;
@@ -151,9 +151,8 @@ function stepGun(dt) {
       }
       const w = coastDist(b.p.x, b.p.z) < 0;
       if (b.p.y < (w ? 0 : landH(b.p.x, b.p.z))) {
-        kill = true;
-        if (w) emit(5, b.p.x, 0.5, b.p.z, 0, 14, 0, 0.8, 0.8);
-        else {
+        kill = !w || !balaAgua(b);
+        if (!w) {
           emit(8, b.p.x, b.p.y + 0.5, b.p.z, 0, 6, 0, 0.8, 0.8);
           emit(2, b.p.x, b.p.y + 0.5, b.p.z, (Math.random() - 0.5) * 20, 14, (Math.random() - 0.5) * 20, 0.6, 0.2);
         }
@@ -286,8 +285,7 @@ function stepMissiles(dt) {
       if (d < 5 + m.sp * dt * 0.6) {
         m.pos.copy(m.aim);
         kill = true;
-        boom(m.pos, 0.85);
-        if (coastDist(m.pos.x, m.pos.z) < 0) splash(m.pos);
+        explotar(m.pos, 0.85);
       } else if (an > 1.4) m.aim = null;
     }
     m.vel.copy(t1).multiplyScalar(m.sp);
@@ -347,8 +345,7 @@ function stepMissiles(dt) {
       })()
     ) {
       kill = true;
-      boom(m.pos, 0.8);
-      if (coastDist(m.pos.x, m.pos.z) < 0) splash(m.pos);
+      explotar(m.pos, 0.8);
     }
     if (kill) {
       scene.remove(m.g);
