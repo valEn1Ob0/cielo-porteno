@@ -44,7 +44,7 @@ function stepGun(dt) {
     if (TR.balas === 'autos' && (P.autoN = (P.autoN || 0) + 1) % 3 === 0) {
       t3.copy(f_).multiplyScalar(150).add(P.vel);
       if (P.autoN % 12 === 0) for (const f of [392, 494]) beep(f * (P.autoN % 24 ? 1 : 0.8), 0.22, 0.05); // bocina
-      vuelaAuto(t1.x, t1.y - 1, t1.z, Math.atan2(f_.z, f_.x), P.autoN % 24 === 0, [Math.random(), Math.random(), Math.random()], t3.clone()); // prettier-ignore
+      vuelaAuto(t1.x, t1.y - 1, t1.z, Math.atan2(f_.z, f_.x), P.autoN % 24 === 0 ? 8 : (Math.random() * 8) | 0, [Math.random(), Math.random(), Math.random()], t3.clone()); // prettier-ignore
       AUT.l[AUT.l.length - 1].w = (9 + Math.random() * 6) * (Math.random() < 0.5 ? -1 : 1); // sale dando vueltas
     }
     emit(7, t1.x, t1.y, t1.z, P.vel.x, P.vel.y, P.vel.z, 0.035, 0.9);

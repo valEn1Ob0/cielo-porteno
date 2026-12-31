@@ -119,7 +119,7 @@ function stepTrucos(dt) {
       [x, z] = auto ? lugarCerca(50, 260) : lugarCerca(520, 1250),
       y = auto ? P.pos.y + rnd(25, 80) : Math.max(P.pos.y + 120, 260);
     if (auto)
-      vuelaAuto(x, y, z, Math.random() * 6.28, Math.random() < 0.12, [Math.random(), Math.random() * 0.7, Math.random()], V3(P.vel.x * 0.55 + rnd(14), -8, P.vel.z * 0.55 + rnd(14))); // prettier-ignore
+      vuelaAuto(x, y, z, Math.random() * 6.28, (Math.random() * 9) | 0, [Math.random(), Math.random() * 0.7, Math.random()], V3(P.vel.x * 0.55 + rnd(14), -8, P.vel.z * 0.55 + rnd(14))); // prettier-ignore
     else soltarDelCielo(c.k, x, y, z);
     if (--c.n <= 0) TR.cae.splice(i, 1);
   }

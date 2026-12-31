@@ -145,6 +145,7 @@ async function boot() {
     buildCarrier();
     buildShips();
     buildLiner();
+    buildAves();
     buildStorm();
     warm.grp.userData.prueba = true;
     warm.grp.position.set(0, -500, 0);

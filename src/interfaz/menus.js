@@ -28,6 +28,7 @@ const clearWorld = () => {
   P.wmT = 0;
   GT.forEach((o) => scene.remove(o.g));
   GT.length = 0;
+  limpiarAves();
   ALLY.length = 0;
   clearGates();
   OBJ = null;

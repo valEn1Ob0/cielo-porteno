@@ -70,6 +70,7 @@ function update(dt) {
       stepRestos(dt);
       stepDestr(dt);
       stepWorld(dt);
+      stepAves(dt);
       if (T < REC.td + 10) recTick();
     }
     if (IN.ev.time) addHours(1);
@@ -157,6 +158,7 @@ function update(dt) {
   stepDestr(dt);
   stepGT(dt);
   stepWorld(dt);
+  stepAves(dt);
   stepMission(dt);
   if (TU) stepTut(dt);
   stepCamera(dt);
