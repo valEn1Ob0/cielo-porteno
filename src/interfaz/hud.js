@@ -153,9 +153,9 @@ function drawObj(g, cx, cy, u, F) {
     bar = MI.bar;
   } else if (TU && TU.i < TUT.length) {
     const q = TUT[TU.i];
-    l1 = TU.d > 0 ? '¡Bien!' : q.t(TU.s);
-    l2 = `Paso ${TU.i + 1} de ${TUT.length}. ${!TU.d && q.p ? q.p(TU.s) : ''}`;
-    if (q.b && !TU.d) bar = q.b(TU.s);
+    l1 = TU.f ? `${TU.f.por}. Repetimos este paso` : TU.d > 0 ? '¡Bien!' : q.t(TU.s);
+    l2 = `Paso ${TU.i + 1} de ${TUT.length}. ${!TU.d && !TU.f && q.p ? q.p(TU.s) : ''}`;
+    if (q.b && !TU.d && !TU.f) bar = q.b(TU.s);
   }
   if (l1) {
     F(TU ? 16 : 14, 1);
@@ -163,7 +163,7 @@ function drawObj(g, cx, cy, u, F) {
       W = Math.min(HW - 24, Math.max(g.measureText(l1).width, 160) + 34);
     g.fillStyle = 'rgba(6,20,30,.72)';
     g.fillRect(cx - W / 2, y - 16 * u, W, (bar == null ? 42 : 50) * u);
-    g.fillStyle = TU && TU.d > 0 ? HG_ : '#fff';
+    g.fillStyle = TU && TU.f ? HR : TU && TU.d > 0 ? HG_ : '#fff';
     g.textAlign = 'center';
     g.fillText(l1, cx, y, W - 16);
     g.fillStyle = HB;

@@ -18,10 +18,10 @@
 <section class="p" id="menu" hidden>
 <header><span style="float:right"><claude-share></claude-share></span><h1>Cielo Porteño</h1><p>Combate aéreo sobre Buenos Aires a escala 1:2, con sus calles reales.</p><p id="hora" style="font:700 20px 'B612 Mono',ui-monospace,monospace;color:var(--sun)"></p><p class="mapa">Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p></header>
 <div class="modos"><button class="go" id="b-mis">Misiones<small>Nueve encargos con medallas</small></button><button id="b-tut" data-m="tutorial">Tutorial<small>Volar, pelear y aterrizar en cinco minutos</small></button><button data-m="combate">Combate<small>Oleadas de bandidos sobre la ciudad</small></button><button data-m="libre">Vuelo libre<small>Paseo sin enemigos, con los lugares marcados</small></button></div>
-<div class="mas"><button id="b-hang">Hangar: avión y armamento</button><button data-m="despegue">Despegar de Aeroparque</button><button data-m="porta">Catapulta del portaaviones</button><button data-ct="menu">Controles</button><button data-aj="menu">Ajustes</button><button id="b-full">Pantalla completa</button><button id="b-cred">Créditos</button><p class="pad"></p></div>
+<div class="mas"><button id="b-hang">Hangar: avión y armamento</button><button data-m="despegue">Despegar de Aeroparque</button><button data-m="porta">Catapulta del portaaviones</button><button data-con>Consola de comandos</button><button data-ct="menu">Controles</button><button data-aj="menu">Ajustes</button><button id="b-full">Pantalla completa</button><button id="b-cred">Créditos</button><p class="pad"></p></div>
 </section>
 
-<section class="p" id="pausa" hidden><div class="box"><h2>Pausa</h2><button class="go" id="b-seguir">Seguir volando</button><button id="b-salt" hidden>Saltear este paso</button><button id="b-rep">Ver la repetición</button><button id="b-foto">Modo foto</button><button id="b-recon" hidden>Reconstruir la ciudad</button><button data-ct="pausa">Controles</button><button data-aj="pausa">Ajustes</button><button id="b-reini">Empezar de nuevo</button><button id="b-menu">Volver al menú</button><p class="pad"></p></div></section>
+<section class="p" id="pausa" hidden><div class="box"><h2>Pausa</h2><button class="go" id="b-seguir">Seguir volando</button><button id="b-salt" hidden>Saltear este paso</button><button id="b-rep">Ver la repetición</button><button id="b-foto">Modo foto</button><button id="b-recon" hidden>Reconstruir la ciudad</button><button id="b-cons" data-con>Consola de comandos</button><button data-ct="pausa">Controles</button><button data-aj="pausa">Ajustes</button><button id="b-reini">Empezar de nuevo</button><button id="b-menu">Volver al menú</button><p class="pad"></p></div></section>
 <section class="p" id="fin" hidden><div class="box"><span id="fin-m" class="medalla" hidden></span><h2 id="fin-t"></h2><p id="fin-p"></p><button class="go" id="b-sig" hidden>Siguiente misión</button><button id="b-otra">Volar otra vez</button><button id="b-repf">Ver la repetición</button><button id="b-menu2">Volver al menú</button></div></section>
 <section class="p" id="hangar" hidden><div><h2>Hangar</h2><h3>Avión</h3><div id="hg-a"></div><h3>Armamento</h3><div id="hg-l"></div><p id="hg-d"></p><button class="go" id="b-hlisto">Listo</button></div></section>
 <section class="p" id="misiones" hidden><div class="box" style="width:min(680px,100%)"><h2>Misiones</h2><div id="mis-l"></div><button id="b-mvol">Volver</button></div></section>
@@ -37,6 +37,10 @@
 <section class="p" id="error" hidden><div class="box"><h2>No pudimos despegar</h2><p id="err-t"></p><button id="b-einf">Ver el informe del problema</button></div></section>
 
 <section class="p" id="ajustes" hidden><div class="box"><h2>Ajustes</h2>
+<h3>Ayudas de vuelo</h3>
+<label>Que el avión no se caiga: no entra en pérdida, limita las G y se nivela solo<input type="checkbox" id="s-as"></label>
+<label>Que no choque: endereza y sube solo antes de tocar el suelo o un edificio<input type="checkbox" id="s-sal"></label>
+<h3>Juego e imagen</h3>
 <label>Calidad gráfica<select id="s-q"><option value="auto">Automática</option><option value="baja">Baja</option><option value="media">Media</option><option value="alta">Alta</option><option value="ultra">Ultra</option></select></label>
 <label>Mostrar cuadros por segundo<input type="checkbox" id="s-fps"></label>
 <label>Reloj<select id="s-hora"><option value="real">Hora real de Buenos Aires</option><option value="rapido">Acelerado, 1 hora por minuto</option><option value="amanecer">Empezar al amanecer</option><option value="mediodia">Empezar al mediodía</option><option value="atardecer">Empezar al atardecer</option><option value="noche">Empezar de noche</option></select></label>
@@ -46,8 +50,6 @@
 <label>Efectos y motor<input type="range" id="s-vs" min="0" max="1" step="0.05"></label>
 <label>Música<input type="range" id="s-vm" min="0" max="1" step="0.05"></label>
 <label>Voces y radio<input type="range" id="s-vv" min="0" max="1" step="0.05"></label>
-<label>Vuelo asistido (limita G y pérdida, nivela solo)<input type="checkbox" id="s-as"></label>
-<label>Ayuda para no chocar<input type="checkbox" id="s-sal"></label>
 <label>Combustible limitado<input type="checkbox" id="s-comb"></label>
 <label>Volar con un numeral<input type="checkbox" id="s-num"></label>
 <label>Invertir cabeceo<input type="checkbox" id="s-inv"></label>
@@ -63,6 +65,8 @@
 <button id="b-inf">Informe de problemas</button><p id="ver" class="chico"></p></div></section>
 
 <section class="p" id="informe" hidden><div class="box"><h2>Informe de problemas</h2><p>Esto es lo que ayuda a encontrar una falla. No se envía solo: copialo y pasáselo a quien te compartió el juego.</p><textarea id="inf-t" readonly rows="12" aria-label="Informe"></textarea><p id="inf-e" role="status"></p><button class="go" id="b-icop">Copiar</button><button id="b-imed">Medir rendimiento</button><button id="b-ivol">Volver</button></div></section>
+<section class="p" id="consola" hidden aria-label="Consola de comandos"><div id="con-p"><div id="con-t"><h2>Consola</h2><button id="con-x">Volver</button></div><div id="con-log" role="log"></div>
+<div id="con-l"><label for="con-in">›</label><input id="con-in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="200" placeholder="Escribí un comando"><button class="go" id="con-ok">Hacer</button></div><div id="con-sug"></div><div id="con-cat"></div><div id="con-bot"></div></div></section>
 <section class="p" id="roto" hidden><div class="box"><h2>Tuvimos que frenar</h2><p id="roto-t"></p><button class="go" id="b-rcarga">Recargar el juego</button><button id="b-rinf">Ver el informe del problema</button></div></section>
 <section class="p" id="gpu" hidden><div class="box"><h2>Un momento</h2><p id="gpu-t" role="status"></p><button class="go" id="b-gcarga" hidden>Recargar el juego</button></div></section>
 <section class="p" id="creditos" hidden><div class="box"><h2>Créditos</h2>

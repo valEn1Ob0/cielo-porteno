@@ -297,7 +297,12 @@ function stepEnemies(dt) {
         e.gcd = 3.1 - SET.dif * 0.6;
       }
       const tiro =
-        off > 0.95 && d > (big ? 450 : 900) && d < 2700 && e.mcd <= 0 && !MS.some((m) => !m.own && m.tgt === FO);
+        !TR.pacificos &&
+        off > 0.95 &&
+        d > (big ? 450 : 900) &&
+        d < 2700 &&
+        e.mcd <= 0 &&
+        !MS.some((m) => !m.own && m.tgt === FO);
       /* antes de tirarle al jugador lo ilumina un rato con el radar: hay tiempo de virar */
       if (tiro && FO === P && e.apu < 2.6 - SET.dif * 0.6) {
         e.apu += dt * 2;

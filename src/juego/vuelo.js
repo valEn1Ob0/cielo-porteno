@@ -74,12 +74,7 @@ function eject() {
   for (let i = 0; i < 26; i++)
     emit(1, P.pos.x, P.pos.y + 1, P.pos.z, P.vel.x * 0.7, P.vel.y + 10 + Math.random() * 20, P.vel.z * 0.7, 0.5, 1);
   G.chute.visible = true;
-  if (score > best) {
-    best = score;
-    try {
-      localStorage.setItem('cieloporteno_rec', best);
-    } catch (e) {}
-  }
+  guardarRecord();
   onDead(7500);
 }
 function stepEject(dt) {
@@ -129,8 +124,17 @@ function stepEject(dt) {
     }
   }
 }
+/* con trucos de la consola no hay record */
+function guardarRecord() {
+  if (score <= best || hayTrucos()) return;
+  best = score;
+  try {
+    localStorage.setItem('cieloporteno_rec', best);
+  } catch (e) {}
+}
 function die(why) {
   if (P.dead) return;
+  if (TR.dios || (TR.rebote && /suelo|edificio|río|tierra|portaaviones/.test(why))) return rebotar(why);
   P.dead = true;
   CINE.on = false;
   P.ej = null;
@@ -159,12 +163,7 @@ function die(why) {
     /* el avion entra: el agujero sigue para adentro */
     if (P.spd > 60 && !aire) hurtAt(t2.copy(P.vel).setLength(9).add(P.pos).clone(), 13, 170);
   }
-  if (score > best) {
-    best = score;
-    try {
-      localStorage.setItem('cieloporteno_rec', best);
-    } catch (e) {}
-  }
+  guardarRecord();
   /* deja ver como termina de caer todo */
   onDead(aire ? 8000 : 6000);
 }
@@ -245,7 +244,7 @@ function flight(dt) {
     stm: P.sto ? stoDrag()[0] : 0,
     std: P.sto ? stoDrag()[1] : 0,
   });
-  fdmStep(P, m, CT, d, dt, { inf: !SET.comb, agl: P.alt });
+  fdmStep(P, m, CT, d, dt, { inf: !SET.comb || TR.nafta, agl: P.alt });
   P.pow = (m.pow[0] + m.pow[1]) / 2;
   P.ab = (m.ab[0] + m.ab[1]) / 2;
   P.g = damp(P.g, P.gnd ? 1 : m.n, 12, dt);
@@ -422,7 +421,7 @@ function flight(dt) {
       );
   } else {
     const top = hitBuilding(P.pos.x, P.pos.y, P.pos.z, 2.2);
-    if (top) die('Impactaste contra un edificio');
+    if (top && !TR.fantasma) die('Impactaste contra un edificio');
   }
   let warn = '';
   if (!P.gnd && P.vel.y < -4) {

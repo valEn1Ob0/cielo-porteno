@@ -134,6 +134,7 @@ function update(dt) {
   if (!P.dead) {
     for (let i = 0; i < n && !P.dead; i++) flight(h);
   }
+  stepTrucos(dt);
   if (!P.dead) stepTanker(dt);
   if (!P.dead) {
     stepDamage(dt);
@@ -187,7 +188,9 @@ function tick(now) {
     IN.ev = {};
     return;
   }
-  protegido('juego', () => update(dt));
+  /* camara lenta o rapida de la consola */
+  const ritmo = state === 'fly' || state === 'dead' ? TR.tiempo : 1;
+  protegido('juego', () => update(Math.min(dt * ritmo, 0.14)));
   protegido('imagen', () => dibujar(dt, now));
   finCuadro();
   fpsN++;

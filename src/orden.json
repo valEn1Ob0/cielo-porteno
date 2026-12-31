@@ -60,6 +60,7 @@
   "destruccion/entorno",
   "destruccion/explosiones",
   "destruccion/aviones",
+  "juego/trucos",
   "interfaz/hud",
   "interfaz/menus",
   "nucleo/calidad",
@@ -73,5 +74,6 @@
   "repeticion/reproduccion",
   "repeticion/foto",
   "repeticion/botones",
-  "interfaz/informe"
+  "interfaz/informe",
+  "interfaz/consola"
 ]

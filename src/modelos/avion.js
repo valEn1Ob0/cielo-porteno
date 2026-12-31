@@ -187,12 +187,14 @@ const TINTES = {
   f16: [0xa9b4be, 0xbcc4c9],
 };
 function pielAvion(M, dm, tinte, o = {}) {
-  const m = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.2, side: THREE.DoubleSide });
+  /* el tercer dato puede ser cuanto aclarar; en los rivales es el color de sus detalles */
+  const claro = tinte[2] < 9 ? tinte[2] : 0,
+    m = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.2, side: THREE.DoubleSide });
   m.userData.u = {
     tJ: { value: jetTex },
     tA: { value: M.tx },
-    cT: { value: new THREE.Color(tinte[0]).multiplyScalar(tinte[2] || 1.4) },
-    cB: { value: new THREE.Color(tinte[1]).multiplyScalar(tinte[2] || 1.15) },
+    cT: { value: new THREE.Color(tinte[0]).multiplyScalar(claro || 1.4) },
+    cB: { value: new THREE.Color(tinte[1]).multiplyScalar(claro || 1.15) },
     uPiso: { value: new THREE.Vector2(...(M.n === 'cab16' ? [0.1, 0.85] : [0.3, 1.02])) },
     ...dm,
   };

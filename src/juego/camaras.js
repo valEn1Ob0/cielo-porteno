@@ -87,8 +87,10 @@ function stepCamera(dt) {
       t1.copy(P.tgt.pos).sub(P.pos);
       lookQ(q1, t1.clone(), u_.copy(AXU).applyQuaternion(camS.q).lerp(AXU, 0.5));
     }
-    const dist = 19 + P.ab * 2.4 + clamp(P.spd - 150, 0, 200) * 0.014;
-    t1.set(0, 4.3, dist).applyQuaternion(q1).add(P.pos);
+    const dist = 19 * Math.max(1, TR.tamano * 0.5) + P.ab * 2.4 + clamp(P.spd - 150, 0, 200) * 0.014;
+    t1.set(0, 4.3 * Math.max(1, TR.tamano * 0.5), dist)
+      .applyQuaternion(q1)
+      .add(P.pos);
     const cs = surface(t1.x, t1.z),
       mg = Math.max(pisoCam(t1.x, t1.z), cs && P.pos.y > cs.y ? cs.y + 1.4 : 0);
     if (t1.y < mg) t1.y = mg;
@@ -109,7 +111,7 @@ function stepCamera(dt) {
     q1.setFromEuler(new THREE.Euler((Math.random() - 0.5) * s, (Math.random() - 0.5) * s, (Math.random() - 0.5) * s));
     camera.quaternion.multiply(q1);
   }
-  camS.fov = damp(camS.fov, (cam === 1 ? 72 : 60) + clamp((P.spd - 120) * 0.055, 0, 14) + P.ab * 4, 3, dt);
+  camS.fov = damp(camS.fov, (cam === 1 ? 72 : 60) + TR.campo + clamp((P.spd - 120) * 0.055, 0, 14) + P.ab * 4, 3, dt);
   if (Math.abs(camera.fov - camS.fov) > 0.02) {
     camera.fov = camS.fov;
     camera.updateProjectionMatrix();

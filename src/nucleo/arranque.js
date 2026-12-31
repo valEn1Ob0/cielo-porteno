@@ -152,6 +152,7 @@ async function boot() {
       romperAvion(G.pjs[k], { p: V3(0, -500, 0), q: new THREE.Quaternion(), v: V3(0, -90, -90), w: V3(), n: AXU.clone(), fina: true }); // prettier-ignore
     loadBinds();
     bindAll();
+    iniciarConsola();
     apply();
     if (!SET.tut) {
       $('b-tut').className = 'go';

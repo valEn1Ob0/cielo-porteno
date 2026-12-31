@@ -403,7 +403,7 @@ function renderFrame(dt, nearMask) {
   o.tEx.value = G.ex0.texture;
   o.tDepth.value = D;
   o.uIPz.value.copy(k.uIPz.value);
-  o.uBl.value = OPT.bloom ? 0.12 : 0;
+  o.uBl.value = OPT.bloom ? 0.12 * TR.brillo : 0;
   o.uTm.value = frameN % 97;
   o.uAsp.value = RT.w / RT.h;
   {

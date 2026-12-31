@@ -1,6 +1,8 @@
 /* ===== Dinamica de vuelo en unidades reales (SI) =====
    Caza naval biturbina de geometria variable: masas, superficies y empujes publicados.
    1 unidad de juego = 1,389 m a escala del avion. */
+/* multiplicadores que se pueden tocar desde la consola: gravedad, empuje, sustentacion y resistencia */
+const FIS = { g: 1, emp: 1, sus: 1, res: 1 };
 const MPU = 1.389,
   G9 = 9.80665,
   DEG = Math.PI / 180;
@@ -189,13 +191,13 @@ function fdmStep(s, m, c, d, dt, o) {
     m.stl[1] -= dt;
   }
   m.fuel = Math.max(0, m.fuel - (o && o.inf ? 0 : m.ff * dt) - d.tank * 14 * dt);
-  const Tt = m.th[0] + m.th[1];
+  const Tt = (m.th[0] + m.th[1]) * FIS.emp;
   /* fuerzas */ const X = aero(al, M, m.sw, m.flap),
     ge = o && o.agl < 14 ? 1 + 0.14 * Math.exp((-o.agl * MPU) / (b * 0.25)) : 1,
     wl = 1 - 0.62 * d.wL,
     wr = 1 - 0.62 * d.wR,
     wav = (wl + wr) / 2;
-  const L = qS * X.CL * ge * wav;
+  const L = qS * X.CL * ge * wav * FIS.sus;
   let CD =
     X.CD * (C_.cd || 1) +
     (c.std || 0) +
@@ -204,7 +206,7 @@ function fdmStep(s, m, c, d, dt, o) {
     0.55 * be * be +
     0.03 * (d.wL + d.wR) +
     0.012 * (d.eL + d.eR + d.tail + d.can);
-  const D = qS * CD,
+  const D = qS * CD * FIS.res,
     Y = -qS * 0.95 * be;
   _ld.copy(_u).addScaledVector(_vh, -_u.dot(_vh));
   if (_ld.lengthSq() < 1e-6) _ld.copy(_u);
@@ -217,19 +219,23 @@ function fdmStep(s, m, c, d, dt, o) {
     .addScaledVector(_f, Tt / m.mass);
   m.n = _ac.dot(_u) / G9;
   m.nx = _ac.dot(_f) / G9;
-  _ac.y -= G9;
+  _ac.y -= G9 * FIS.g;
   s.vel.addScaledVector(_ac, dt / MPU);
   /* mando de cabeceo: la palanca pide G; la autoridad depende de la presion dinamica */
   const cg = Math.sqrt(Math.max(0, 1 - _vh.y * _vh.y)),
     cb = _u.y / Math.max(0.2, cg),
-    base = c.assist ? (cb > 0.42 ? cg / cb : clamp(_u.y, -1, 1)) : cg,
+    base = (c.assist ? (cb > 0.42 ? cg / cb : clamp(_u.y, -1, 1)) : cg) * FIS.g,
     gp = c.assist ? C_.ga || 7.3 : C_.gm || 9.6,
     gn = c.assist ? -2.4 : -3.4,
     lim = (c.assist ? C_.l0 || 21 : C_.l1 || 34) * DEG;
   const nc = c.p >= 0 ? base + Math.pow(c.p, 1.25) * (gp - base) : base + c.p * (base - gn);
-  let ac = clamp(alphaFor((nc * W) / Math.max(qS * wav, 1), X), -14 * DEG, lim * lerp(0.86, 1, Math.max(0, c.p)));
+  let ac = clamp(
+    alphaFor((nc * W) / Math.max(qS * wav * Math.max(FIS.sus, 0.05), 1), X),
+    -14 * DEG,
+    lim * lerp(0.86, 1, Math.max(0, c.p)),
+  );
   if (!c.assist && c.p > 0.92 && nc * W > qS * X.mx) ac = lim;
-  const qk = (L / m.mass - G9 * _ld.y) / Math.max(V, 25),
+  const qk = (L / m.mass - G9 * FIS.g * _ld.y) / Math.max(V, 25),
     qd = clamp(qk + 2.7 * (ac - al), -1.1, 1.35),
     nat = (-0.22 * al * qb * C_.S * C_.c) / C_.Iyy,
     Mq = ((qb * C_.S * C_.c * 0.4) / C_.Iyy) * ele;

@@ -54,8 +54,8 @@ const f_ = V3(),
   t3 = V3(),
   q1 = new THREE.Quaternion(),
   q2 = new THREE.Quaternion(),
-  GRAV = G9 / MPU,
   MUZ = 1030 / MPU;
+let GRAV = G9 / MPU; // la consola la puede cambiar
 const E = [],
   MS = [],
   BL = [],
@@ -255,11 +255,13 @@ function catapult(dt) {
   }
 }
 function boom(p, s = 1, v) {
+  s = Math.min(s * TR.bum, 10);
+  const m = Math.min(s, 3.5); // las enormes usan particulas mas grandes, no diez veces mas
   const vx = v ? v.x * 0.3 : 0,
     vy = v ? v.y * 0.3 : 0,
     vz = v ? v.z * 0.3 : 0,
     R = () => (Math.random() - 0.5) * 2;
-  for (let i = 0; i < 46 * s; i++)
+  for (let i = 0; i < 46 * m; i++)
     emit(
       1,
       p.x + R() * 3,
@@ -271,7 +273,7 @@ function boom(p, s = 1, v) {
       0.5 + Math.random() * 1.1,
       3 + Math.random() * 4 * s,
     );
-  for (let i = 0; i < 40 * s; i++)
+  for (let i = 0; i < 40 * m; i++)
     emit(
       0,
       p.x + R() * 4,
@@ -283,7 +285,7 @@ function boom(p, s = 1, v) {
       2.5 + Math.random() * 4,
       3 + Math.random() * 3 * s,
     );
-  for (let i = 0; i < 90 * s; i++)
+  for (let i = 0; i < 90 * m; i++)
     emit(
       2,
       p.x,

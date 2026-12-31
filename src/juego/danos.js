@@ -134,7 +134,7 @@ function tearOff(l) {
   trasArrancar(5);
 }
 function hurt(a, why, from) {
-  if (P.dead) return;
+  if (P.dead || TR.dios) return;
   const big = a > 20,
     dir = from ? from.clone().sub(P.pos).normalize().applyQuaternion(q2.copy(P.q).invert()) : null;
   const n = big ? 3 : 1;

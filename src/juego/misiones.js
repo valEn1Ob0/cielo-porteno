@@ -411,9 +411,10 @@ function win(v) {
   if (P.hp < 30 && md > 1) md--;
   const S_ = SET.med || (SET.med = {}),
     o = S_[m.id] || { m: 0, t: 9e9 };
-  S_[m.id] = { m: Math.max(o.m, md), t: Math.min(o.t, t) };
+  const vale = !hayTrucos();
+  if (vale) S_[m.id] = { m: Math.max(o.m, md), t: Math.min(o.t, t) };
   score += md * 500;
-  if (score > best) best = score;
+  if (vale && score > best) best = score;
   saveSet();
   say('¡Misión cumplida!', 3);
   voz('Misión cumplida', 1);
@@ -421,7 +422,7 @@ function win(v) {
   const nx = MISS[MI.i + 1] ? MI.i + 1 : null;
   endPanel(
     'Misión cumplida',
-    `${m.n} en ${mmss(t)}. Casco ${Math.round(P.hp)}%, ${score} puntos.${m.need ? '' : ` Oro: ${mmss(m.gold)}.`}`,
+    `${m.n} en ${mmss(t)}. Casco ${Math.round(P.hp)}%, ${score} puntos.${m.need ? '' : ` Oro: ${mmss(m.gold)}.`}${vale ? '' : ' Con trucos de la consola la medalla no se guarda.'}`,
     md,
     nx === null ? null : () => startMission(nx),
   );

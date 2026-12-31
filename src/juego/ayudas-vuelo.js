@@ -37,7 +37,7 @@ function hayQueSalir() {
   return false;
 }
 function stepSalva(dt) {
-  if (!SET.salva || P.gnd || P.cat || P.loc > 0 || P.fd.kias < 150 || IN.p < -0.6) {
+  if (!SET.salva || TR.fantasma || TR.rebote || P.gnd || P.cat || P.loc > 0 || P.fd.kias < 150 || IN.p < -0.85) {
     SALV.on = 0;
     P.salva = 0;
     return false;
