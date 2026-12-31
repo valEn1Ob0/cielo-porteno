@@ -163,7 +163,8 @@ function buildCarrier() {
       es.setMatrixAt(i, _m.compose(t1.set(a.x, D + 1.64, a.z), q1, t2.setScalar(0.72)));
     }
     es.castShadow = es.receiveShadow = true;
-    es.frustumCulled = false;
+    es.computeBoundingSphere();
+    G.estac = es;
     g.add(es);
   }
   for (let i = 0; i < 5; i++)

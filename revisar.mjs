@@ -61,6 +61,12 @@ for (const f of mp3) {
     falla(`recursos/sonidos/${f}: falta anotar su origen y su licencia`);
 }
 for (const k in origen) if (!mp3.includes(k + '.mp3')) falla(`origen.json nombra ${k}, que no existe`);
+const modelos = JSON.parse(fs.readFileSync(aqui('recursos/aviones/origen.json'), 'utf8'));
+for (const f of fs.readdirSync(aqui('recursos/aviones/')).filter((f) => f !== 'origen.json')) {
+  const o = modelos[f.replace(/\.\w+$/, '')];
+  if (o?.licencia !== 'GPL-2.0' || !o.proyecto || !o.version || !o.autores)
+    falla(`recursos/aviones/${f}: falta anotar su origen y su licencia`);
+}
 if (!fs.readFileSync(aqui('LICENSE'), 'utf8').includes('GNU GENERAL PUBLIC LICENSE')) falla('LICENSE no es la GPL');
 for (const f of fs.readdirSync(aqui('recursos/letras/')).filter((f) => f.endsWith('.woff2'))) {
   const fam = f.startsWith('saira') ? 'Saira-Extra-Condensed' : f.includes('mono') ? 'B612-Mono' : 'B612';
@@ -74,7 +80,7 @@ const visible =
   fuente().replace(/\/\*[\s\S]*?\*\//g, '') +
   fs.readFileSync(aqui('src/pagina.html'), 'utf8').replace(/<section[^>]*id="creditos"[\s\S]*?<\/section>/, ''); // los créditos sí nombran a los proyectos de origen
 const real = visible.match(
-  /\b(F-1[4568]|KC-1\d\d|MiG-\d+|Su-\d+|Tomcat|Lockheed|Grumman|Boeing|Airbus|Sidewinder|Floralis)\b/g,
+  /\b(F-1[4568]|KC-1\d\d|MiG-\d+|Mirage|Su-\d+|Tomcat|Lockheed|Grumman|Boeing|Airbus|Sidewinder|Floralis)\b/g,
 );
 if (real) falla('nombres reales a la vista: ' + [...new Set(real)].join(', '));
 console.log(`${errores} errores, ${r.messages.filter((m) => m.severity === 1).length} avisos`);

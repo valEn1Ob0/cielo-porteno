@@ -35,9 +35,9 @@ Firefox y el motor de Safari se prueban solos en GitHub, con `pruebas/navegadore
 | `src/sonido` | banco de sonidos, mezcla, voces y música |
 | `src/repeticion` | grabación, director de cámaras y modo foto |
 | `src/interfaz` | datos en pantalla, menús, hangar e informe |
-| `recursos` | mapa, grabaciones y letras |
+| `recursos` | mapa, aviones, grabaciones y letras |
 | `pruebas` | pruebas automáticas |
-| `herramientas` | programas que arman el mapa, los sonidos y las versiones |
+| `herramientas` | programas que arman el mapa, los aviones, los sonidos y las versiones |
 
 Los archivos de `src` se unen en el orden de `src/orden.json` y comparten los mismos nombres. Si agregás un archivo, sumalo a esa lista. `npm run revisar` avisa si dos cosas se llaman igual.
 

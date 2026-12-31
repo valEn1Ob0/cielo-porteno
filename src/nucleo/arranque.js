@@ -145,6 +145,7 @@ async function boot() {
     buildShips();
     buildLiner();
     buildStorm();
+    warm.grp.userData.prueba = true;
     warm.grp.position.set(0, -500, 0);
     scene.add(warm.grp);
     /* un choque de prueba, lejos: deja listos el programa de la placa y el codigo para que el primero no trabe */

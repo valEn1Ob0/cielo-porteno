@@ -220,6 +220,8 @@ function dibujar(dt, now) {
   }
   stepFX(state === 'pause' || state === 'rep' || state === 'foto' ? 0 : dt);
   stepCockpit(dt);
+  /* de lejos los aviones estacionados son un punto: no vale la pena dibujarlos */
+  G.estac.visible = Math.hypot(camera.position.x - CV.x, camera.position.z - CV.z) < 1100;
   stepHeat();
   stepOndas();
   stepEspuma();

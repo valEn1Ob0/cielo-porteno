@@ -62,7 +62,9 @@ Saira Extra Condensed. Copyright 2016 The Saira Project Authors
 https://openfontlicense.org
 
 Mapa: © colaboradores de OpenStreetMap, ODbL 1.0. https://www.openstreetmap.org/copyright
-Sonidos: el origen de cada uno está en recursos/sonidos/origen.json`;
+Sonidos: el origen de cada uno está en recursos/sonidos/origen.json
+Aviones y cabinas: modificados a partir de proyectos GNU GPL v2 para FlightGear.
+Autores, versión y cambios en recursos/aviones/origen.json y LICENCIAS.md`;
 export async function armar({ dev = false } = {}) {
   /* si CAMBIOS.md tiene arriba una version sin fecha, esto es una prueba de esa version y lo dice */
   const px = leer('CAMBIOS.md').match(/^## (\d+\.\d+\.\d+), sin fecha/m);
