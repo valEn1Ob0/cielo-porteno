@@ -2,7 +2,7 @@
 const TIPOS = ['auto', 'chico', 'sedan', 'familiar', 'monovolumen', 'furgon', 'camioneta', 'camion', 'colectivo'],
   TIPO_AL = [0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 6, 7];
 /* cerca de la camara, cada auto se dibuja con su modelo; el resto son siluetas simples de una sola pasada por manzana */
-const TRN = { m: [], r: 170, r0: 42, cap: 420, l: [] };
+const TRN = { m: [], r: 118, r0: 34, cap: 420, l: [] };
 const AUTO_POS = `vec2 dr=normalize(iA.zw-iA.xy);`,
   AUTO_OB = `vec2 od=c-vec2(${wx(1381.5).toFixed(2)},${wz(915).toFixed(2)});float ol=length(od);if(ol<27.)c+=od/max(ol,.5)*(27.-ol)*step(iB.x,30.);`;
 /* donde esta el auto i de una celda en este momento */
@@ -84,17 +84,29 @@ function initTransito() {
       me.frustumCulled = false;
       me.castShadow = me.receiveShadow = true;
       me.userData.prep = 1;
+      me.userData.sinReflejo = 1;
       scene.add(me);
       TRN.m.push({ me, at, cap, n: 0, t, lejos });
+      /* los de más allá no entran en la cascada de sombra que rodea al avión */
+      if (lejos) {
+        me.onBeforeShadow = (r, o, c, sc) => {
+          if (sc === G.sun2.shadow.camera) g.instanceCount = 0;
+        };
+        me.onAfterShadow = () => {
+          g.instanceCount = me.userData.n;
+        };
+      }
     }
   });
 }
 const _ta = {};
 function stepTransito() {
+  if (TRN.fijo) return;
   const x = camera.position.x,
     z = camera.position.z,
     alto = camera.position.y - Math.max(0, landH(x, z)),
-    r = alto > 330 ? 0 : TRN.r * Math.min(1, Q.det),
+    R = TRN.r * Math.min(1, Q.det),
+    r = Math.sqrt(Math.max(0, R * R - alto * alto)), // una esfera alrededor de la cámara: de alto alcanza con los simples
     r0 = TRN.r0 * Q.det;
   U.uAutoC.value.set(x, z, r);
   for (const q of TRN.m) q.n = 0;
@@ -121,7 +133,7 @@ function stepTransito() {
     }
   for (const q of TRN.m) {
     q.me.visible = q.n > 0;
-    q.me.geometry.instanceCount = q.n;
+    q.me.geometry.instanceCount = q.me.userData.n = q.n;
     if (q.n)
       for (const a of q.at) {
         a.clearUpdateRanges ? (a.clearUpdateRanges(), a.addUpdateRange(0, q.n * 4)) : (a.updateRange.count = q.n * 4);

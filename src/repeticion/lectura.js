@@ -139,7 +139,7 @@ function pose(t) {
     cortar(K, i, a[24 + i]);
     cortar(K, i + 2, a[26 + i]);
   }
-  if (G.chute && a[28]) formaChute(a[28] > 0 ? (b[28] > 0 ? L(28) : a[28]) : 60, a[28] > 0 ? -1 : -a[28]);
+  if (a[28]) formaChute(a[28] > 0 ? (b[28] > 0 ? L(28) : a[28]) : 60, a[28] > 0 ? -1 : -a[28]);
   if (y && y.v) {
     const v = y.pv;
     P.sweep = v[0];

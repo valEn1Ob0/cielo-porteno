@@ -149,6 +149,7 @@ async function boot() {
     buildLiner();
     buildAves();
     buildSorpresas();
+    G.chute = buildChute();
     buildStorm();
     warm.grp.userData.prueba = true;
     warm.grp.position.set(0, -500, 0);

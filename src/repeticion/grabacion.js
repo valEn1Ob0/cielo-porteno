@@ -200,7 +200,7 @@ function recTick() {
   for (const o of GT) smp(trk(o.g, 'gt'), 1);
   if (LN.g) smp(trk(LN.g, 'linea'), LN.g.visible);
   if (TK.k && TK.m[TK.k]) smp(trk(TK.m[TK.k], 'cis'), TK.m[TK.k].visible);
-  if (G.chute && P.ej) {
+  if (P.ej) {
     smp(trk(G.chute, 'par'), G.chute.visible);
     smp(trk(G.chute.asi, 'par'), G.chute.asi.visible);
   }
@@ -208,7 +208,7 @@ function recTick() {
   for (const b of CRP.l) smp(trk(b.me, 'tope', { mx: 1 }), 1);
   const F = P.fd,
     S = P.sto || {},
-    c = G.chute && P.ej ? P.ej.par || 0 : 0;
+    c = P.ej ? P.ej.par || 0 : 0;
   REC.px.push(
     Float32Array.of(
       T % 86400,

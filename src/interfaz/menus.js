@@ -36,7 +36,7 @@ const clearWorld = () => {
   OBJ = null;
   endPanel.id = (endPanel.id || 0) + 1;
   if (LN.t < 0) LN.t = 0;
-  if (G.chute) G.chute.visible = G.chute.asi.visible = false;
+  G.chute.visible = G.chute.asi.visible = false;
   if (P.ej && P.ej.vid) scene.remove(P.ej.vid.g);
   for (const k in G.pjs) if (G.pjs[k].vi) G.pjs[k].vi.visible = true;
   salirDeAPie();

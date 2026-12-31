@@ -5,7 +5,6 @@ function eject() {
   P.dead = true;
   P.deadT = 0;
   P.why = coastDist(P.pos.x, P.pos.z) < 0 ? 'Te eyectaste sobre el río' : 'Te eyectaste';
-  G.chute = G.chute || buildChute();
   const b = t2.set(0, 1.1, -6.2).multiplyScalar(0.72).applyQuaternion(P.q).add(P.pos); // prettier-ignore
   P.ej = {
     t: 0,
