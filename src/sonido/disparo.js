@@ -224,7 +224,8 @@ function ev(k, p, s = 1) {
       sfx('golpe' + ((Math.random() * 3) | 0), 0.65, { pan: (Math.random() - 0.5) * 0.9 });
       break;
     case 'golpazo':
-      sfx('golpazo', 1);
+      sfx('golpazo', 0.8);
+      sfx('golpe0', 0.5, { w: 0.05, r: 0.55 }); // la estructura que cruje
       break;
     case 'arranca':
       sfx('golpazo', 0.8, { r: 1.25 });
@@ -233,8 +234,11 @@ function ev(k, p, s = 1) {
       for (let i = 0; i < 4; i++) sfx('bengala', 0.6, { w: i * 0.07, pan: i % 2 ? 0.4 : -0.4 });
       break;
     case 'tren':
-      sfx('tren', 0.95);
-      sfx('golpe1', 0.4, { w: 1.7, r: 0.7 }); // traba
+      sfx('tren', 1.25);
+      break;
+    case 'traba':
+      sfx('golpe1', 0.7, { r: 0.8 });
+      sfx('golpe2', 0.35, { w: 0.09, r: 0.6 });
       break;
     case 'cat':
       sfx('catapulta', 0.62, { x: 1 });

@@ -127,7 +127,9 @@ function drawObj(g, cx, cy, u, F) {
       g.lineTo(s[0] - z, s[1]);
       g.closePath();
       g.stroke();
-      if (!ILS_.on) g.fillText(`${OBJ.n ? OBJ.n + '  ' : ''}${((d * MPU) / 1000).toFixed(1)} km`, s[0], s[1] - z - 10 * u); // prettier-ignore
+      /* si queda justo en la mira, el texto sube para no taparla */
+      const sube = Math.hypot(s[0] - HW / 2, s[1] - HH / 2) < 60 * u ? 34 * u : 10 * u;
+      if (!ILS_.on) g.fillText(`${OBJ.n ? OBJ.n + '  ' : ''}${((d * MPU) / 1000).toFixed(1)} km`, s[0], s[1] - z - sube); // prettier-ignore
     } else {
       t1.copy(OBJ.pos).sub(camera.position).applyQuaternion(q1.copy(camera.quaternion).invert());
       const a = Math.atan2(t1.y, t1.x),
@@ -153,9 +155,9 @@ function drawObj(g, cx, cy, u, F) {
     bar = MI.bar;
   } else if (TU && TU.i < TUT.length) {
     const q = TUT[TU.i];
-    l1 = TU.d > 0 ? '¡Bien!' : q.t(TU.s);
-    l2 = `Paso ${TU.i + 1} de ${TUT.length}. ${!TU.d && q.p ? q.p(TU.s) : ''}`;
-    if (q.b && !TU.d) bar = q.b(TU.s);
+    l1 = TU.f ? `${TU.f.por}. Repetimos este paso` : TU.d > 0 ? '¡Bien!' : q.t(TU.s);
+    l2 = `Paso ${TU.i + 1} de ${TUT.length}. ${!TU.d && !TU.f && q.p ? q.p(TU.s) : ''}`;
+    if (q.b && !TU.d && !TU.f) bar = q.b(TU.s);
   }
   if (l1) {
     F(TU ? 16 : 14, 1);
@@ -163,7 +165,7 @@ function drawObj(g, cx, cy, u, F) {
       W = Math.min(HW - 24, Math.max(g.measureText(l1).width, 160) + 34);
     g.fillStyle = 'rgba(6,20,30,.72)';
     g.fillRect(cx - W / 2, y - 16 * u, W, (bar == null ? 42 : 50) * u);
-    g.fillStyle = TU && TU.d > 0 ? HG_ : '#fff';
+    g.fillStyle = TU && TU.f ? HR : TU && TU.d > 0 ? HG_ : '#fff';
     g.textAlign = 'center';
     g.fillText(l1, cx, y, W - 16);
     g.fillStyle = HB;
@@ -648,6 +650,7 @@ function drawHud(dt) {
       L = Object.keys(LM)
         .map((k) => [k, Math.hypot(wx(LM[k][0]) - P.pos.x, wz(LM[k][1]) - P.pos.z)])
         .sort((a, b) => a[1] - b[1]);
+    if (msgs.length) put.push([cx, HH - 30 * u, 210 * u, 44 * u]); // los mensajes del pie
     const fijos = put.push([cx, cy + 118 * u, 128 * u, 96 * u]); // el avion propio y sus avisos
     for (const [k] of L) {
       if (put.length >= fijos + nomb) break;
@@ -749,13 +752,14 @@ function drawHud(dt) {
     }
     for (const k in COMP)
       if (D[k] >= 0.25 && !(PLN().one && k === 'eR')) L.push(`${compN(k).toUpperCase()} ${Math.round(D[k] * 100)}%`);
+    const y0 = L.length ? siluetaDanos(g, D, u) : 0;
     F(12);
     g.textAlign = 'right';
     L.slice(0, 7).forEach((t, i) => {
       const red = t.startsWith('FUEGO') || parseInt(t.slice(-4)) >= 70;
       if (t.startsWith('FUEGO') && T % 0.5 > 0.32) return;
       g.fillStyle = red ? HR : '#ffb347';
-      g.fillText(t, HW - 20, 78 + i * 17 * u);
+      g.fillText(t, HW - 20, y0 + i * 17 * u);
     });
   }
   if (SET.fps) {
@@ -771,6 +775,32 @@ function drawHud(dt) {
   drawAmenaza(g, cx, cy, u, F);
   drawAviso(g, cx, cy, u, F, ck);
   drawMsgs(g, cx, u, F, sm);
+}
+/* el avion visto de arriba, con cada parte pintada segun su daño. Devuelve donde sigue la lista */
+function siluetaDanos(g, D, u) {
+  const k = 27 * u,
+    x = HW - 24 - k * 1.05,
+    y = 74 + k,
+    un = PLN().one,
+    col = (v) => (v >= 0.7 ? HR : v >= 0.25 ? '#ffb347' : 'rgba(125,255,174,.38)'),
+    pieza = (v, p) => {
+      g.fillStyle = col(v || 0);
+      g.beginPath();
+      p.forEach(([a, b], i) => (i ? g.lineTo(x + a * k, y + b * k) : g.moveTo(x + a * k, y + b * k)));
+      g.closePath();
+      g.fill();
+    };
+  for (const [s, w, e] of [
+    [-1, D.wL, D.eL],
+    [1, D.wR, un ? D.eL : D.eR],
+  ]) {
+    pieza(w, [[s * 0.17, -0.2], [s * 1.02, 0.28], [s * 1.02, 0.42], [s * 0.17, 0.34]]); // prettier-ignore
+    pieza(D.tail, [[s * 0.24, 0.62], [s * 0.56, 0.86], [s * 0.56, 0.98], [s * 0.24, 0.9]]); // prettier-ignore
+    pieza(e, [[s * 0.02, 0.42], [s * 0.2, 0.42], [s * 0.2, 0.96], [s * 0.02, 0.96]]); // prettier-ignore
+  }
+  pieza(Math.max(D.can || 0, D.hyd || 0, D.tank || 0), [[0, -1], [0.1, -0.7], [0.14, 0.38], [-0.14, 0.38], [-0.1, -0.7]]); // prettier-ignore
+  pieza(D.fin, [[-0.03, 0.5], [0.03, 0.5], [0.03, 1.04], [-0.03, 1.04]]); // prettier-ignore
+  return y + k + 20 * u;
 }
 /* franjas de cine mientras se ve un derrumbe */
 let FUN = 0;
@@ -877,11 +907,14 @@ function drawAviso(g, cx, cy, u, F, ck) {
     w = Math.min(HW - 20, g.measureText(s).width + 34 * u);
   g.fillStyle = 'rgba(24,8,6,.7)';
   g.fillRect(cx - w / 2, y - 17 * u, w, 34 * u);
-  if (tit && T % 0.4 > 0.27) return;
+  /* titila el borde y baja apenas el texto: el cartel nunca queda vacio */
+  const baja = tit && T % 0.4 > 0.27;
+  g.globalAlpha = baja ? 0.55 : 1;
   g.fillStyle = g.strokeStyle = c;
   g.lineWidth = 2;
-  g.strokeRect(cx - w / 2, y - 17 * u, w, 34 * u);
+  if (!baja) g.strokeRect(cx - w / 2, y - 17 * u, w, 34 * u);
   g.fillText(s, cx, y + 1, w - 8);
+  g.globalAlpha = 1;
 }
 /* mensajes y radio: como subtitulos, al pie. Con controles tactiles van arriba, que abajo estan los botones */
 function drawMsgs(g, cx, u, F, sm) {

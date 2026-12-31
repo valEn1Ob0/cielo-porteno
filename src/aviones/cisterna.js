@@ -14,8 +14,8 @@ const TK = {
   },
   TKP = { cx: 0, cz: 0, H: 2400, R: 2700, y: 820, a: 0.72 };
 const TKD = {
-  hose: { n: 'Pelícano', v: 90, kt: 230, dr: [14.6, -3.4, 25], pr: [1.02, 0.62, -7.7], r: 75 },
-  boom: { n: 'Cigüeña', v: 114, kt: 300, dr: [0, -8.2, 31], pr: [0, 0.78, -0.6], r: 90 },
+  hose: { n: 'Pelícano', v: 90, kt: 230, dr: [14.6, -3.4, 25], pr: [1.09, 1.08, -7.2], r: 75 },
+  boom: { n: 'Cigüeña', v: 114, kt: 300, dr: [0, -8.2, 31], pr: [0, 0.8, 0.2], r: 90 },
 };
 const tkKind = () => (PLN().one ? 'boom' : 'hose');
 function buildTanker(k) {
@@ -308,22 +308,6 @@ function stepTanker(dt) {
   }
   const dc = P.pos.distanceTo(TK.pos);
   TK.d = dc;
-  if (k === 'hose') {
-    const pj = G.pjs.f14;
-    if (!pj.prb) {
-      const o = new THREE.Group(),
-        m = new THREE.MeshStandardMaterial({ color: 0xc9ced0, roughness: 0.4, metalness: 0.3 }),
-        a = new THREE.CylinderGeometry(0.045, 0.06, 1.7, 10);
-      a.rotateX(Math.PI / 2);
-      o.add(mesh(a, m, 1.02, 0.6, -6.8));
-      const c = new THREE.CylinderGeometry(0.06, 0.06, 0.5, 8);
-      c.rotateZ(1);
-      o.add(mesh(c, m, 0.82, 0.5, -5.98));
-      pj.body.add(o);
-      pj.prb = o;
-    }
-    pj.prb.visible = dc < 700;
-  }
   if (dc > 1500) {
     TK.con = false;
     TK.hi = 0;

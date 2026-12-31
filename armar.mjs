@@ -62,7 +62,9 @@ Saira Extra Condensed. Copyright 2016 The Saira Project Authors
 https://openfontlicense.org
 
 Mapa: © colaboradores de OpenStreetMap, ODbL 1.0. https://www.openstreetmap.org/copyright
-Sonidos: el origen de cada uno está en recursos/sonidos/origen.json`;
+Sonidos: el origen de cada uno está en recursos/sonidos/origen.json
+Aviones y cabinas: modificados a partir de proyectos GNU GPL v2 para FlightGear.
+Autores, versión y cambios en recursos/aviones/origen.json y LICENCIAS.md`;
 export async function armar({ dev = false } = {}) {
   /* si CAMBIOS.md tiene arriba una version sin fecha, esto es una prueba de esa version y lo dice */
   const px = leer('CAMBIOS.md').match(/^## (\d+\.\d+\.\d+), sin fecha/m);
@@ -81,6 +83,15 @@ export async function armar({ dev = false } = {}) {
     son = {};
   for (const f of fs.readdirSync(dir).sort())
     if (f.endsWith('.mp3')) son[f.slice(0, -4)] = fs.readFileSync(path.join(dir, f)).toString('base64');
+  /* aviones: geometria comprimida y texturas */
+  const da = path.join(RAIZ, 'recursos', 'aviones'),
+    avi = {};
+  for (const f of fs.readdirSync(da).sort())
+    if (f.endsWith('.bin')) {
+      const n = f.slice(0, -4),
+        b = (e) => fs.readFileSync(path.join(da, n + e)).toString('base64');
+      avi[n] = { g: b('.bin'), t: b('.webp') };
+    }
   const pon = (h, marca, texto) => {
     if (h.split(marca).length !== 2) throw new Error('falta la marca ' + marca);
     return h.replace(marca, () => texto);
@@ -88,6 +99,7 @@ export async function armar({ dev = false } = {}) {
   let h = leer('src', 'pagina.html');
   h = pon(h, '/*CSS*/', css.trim());
   h = pon(h, '/*MAPA*/', leer('recursos', 'mapa.json').trim());
+  h = pon(h, '/*AVI*/', JSON.stringify(avi));
   h = pon(h, '/*SON*/', JSON.stringify(son));
   h = pon(h, '/*LETRAS*/', letras());
   h = pon(h, '/*MOTOR*/', tres.trim());

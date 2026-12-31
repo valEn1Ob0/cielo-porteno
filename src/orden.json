@@ -19,7 +19,8 @@
   "mundo/reloj-clima",
   "graficos/espejo",
   "graficos/cuadro",
-  "modelos/f14-rivales",
+  "modelos/piezas",
+  "modelos/avion",
   "modelos/hitos",
   "modelos/pista-autopistas",
   "modelos/transito",
@@ -33,7 +34,6 @@
   "juego/numeral",
   "juego/camaras",
   "aviones/catalogo",
-  "modelos/f16",
   "aviones/cargas",
   "aviones/bombas",
   "aviones/cisterna",
@@ -59,6 +59,8 @@
   "destruccion/hitos",
   "destruccion/entorno",
   "destruccion/explosiones",
+  "destruccion/aviones",
+  "juego/trucos",
   "interfaz/hud",
   "interfaz/menus",
   "nucleo/calidad",
@@ -72,5 +74,6 @@
   "repeticion/reproduccion",
   "repeticion/foto",
   "repeticion/botones",
-  "interfaz/informe"
+  "interfaz/informe",
+  "interfaz/consola"
 ]

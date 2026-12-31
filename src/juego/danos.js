@@ -17,10 +17,7 @@ function clearDamage(k) {
   k.dm.uHN.value = 0;
   k.dm.uEmb.value = 0;
   k.hn = 0;
-  for (const m of [...(k.wsk || []), ...(k.fsk || [])]) m.userData.u.uCut.value.set(99, 99);
-  (k.rdl || []).forEach((o) => (o.visible = true));
-  (k.fdec || []).forEach((o) => (o.visible = true));
-  (k.rgv || []).forEach((o) => (o.visible = true));
+  k.dm.uCor.value.set(99, 99, 99, 99);
 }
 function addHole(k, l, r) {
   const d = k.dm,
@@ -97,33 +94,47 @@ function damageComp(k, a) {
   if (k === 'avi' && cross(0.6)) {
     say('Radar y visor dañados', 3);
   }
-  const pj = G.pj;
   if ((k === 'wL' || k === 'wR') && cross(0.7)) {
     const i = k === 'wL' ? 0 : 1;
-    pj.wsk[i].userData.u.uCut.value.x = (pj.cut || 4.1) - Math.random() * 0.8;
-    pj.rdl[i].visible = false;
-    tearOff(V3((i ? 1 : -1) * 6, 0.4, 2.4), 3);
+    arrancarAla(i);
     say(`¡Se arrancó la punta del ${n}!`, 4);
     voz('Daño estructural', 3);
   }
   if (k === 'fin' && cross(0.75)) {
-    const i = (Math.random() * 2) | 0;
-    pj.fsk[i].userData.u.uCut.value.y = 1.1 + Math.random() * 0.5;
-    pj.fdec[i].visible = false;
-    pj.rgv[i].visible = false;
-    tearOff(V3(i ? 1.8 : -1.8, 2.6, 6), 2);
+    arrancarDeriva(one ? 0 : (Math.random() * 2) | 0);
   }
   if (k === 'gear' && cross(0.8)) say('Tren dañado: no va a trabar', 3);
 }
-function tearOff(l, n) {
-  l.multiplyScalar(0.72).applyQuaternion(P.q).add(P.pos);
-  throwDebris(l, P.vel, n);
+/* se arranca de verdad: el pedazo de ala o de deriva sale volando y el avion queda sin el */
+function trasArrancar(n) {
+  throwDebris(P.pos, P.vel, n);
   ev('arranca');
   camS.sh = Math.max(camS.sh, 1.1);
   rumble(1, 0.8, 420);
 }
+function arrancarAla(i) {
+  const K = G.pj;
+  if (corteDe(K, i) < 50) return;
+  const c = K.corte[0] - Math.random() * 0.9;
+  arrancar(K, P.pos, P.q, P.vel, _c5.copy(P.w).applyQuaternion(P.q).clone(), (z, x) => z === i + 1 && x > c);
+  cortar(K, i, c);
+  trasArrancar(4);
+}
+function arrancarDeriva(i) {
+  const K = G.pj;
+  if (corteDe(K, 2 + i) < 50) return;
+  const c = K.corte[1] + Math.random() * 0.5;
+  arrancar(K, P.pos, P.q, P.vel, _c5.copy(P.w).applyQuaternion(P.q).clone(), (z, x, y) => z === i + 3 && y > c);
+  cortar(K, 2 + i, c);
+  trasArrancar(3);
+}
+/* un misil cerca levanta chapa: el panel sale volando y queda el agujero */
+function tearOff(l) {
+  arrancarPanel(G.pj, l, 0.75 + Math.random() * 0.5, P.pos, P.q, P.vel, V3(rnd(3), rnd(3), rnd(3)));
+  trasArrancar(5);
+}
 function hurt(a, why, from) {
-  if (P.dead) return;
+  if (P.dead || TR.dios) return;
   const big = a > 20,
     dir = from ? from.clone().sub(P.pos).normalize().applyQuaternion(q2.copy(P.q).invert()) : null;
   const n = big ? 3 : 1;
@@ -151,7 +162,8 @@ function hurt(a, why, from) {
       for (let k = 0; k < 8; k++) emit(1, t1.x, t1.y, t1.z, P.vel.x * 0.8, P.vel.y * 0.8, P.vel.z * 0.8, 0.4, 1.6);
   }
   P.hp -= a * (big ? 0.8 : 0.75);
-  if (big) tearOff(randomSkin(dir).clone(), 2);
+  if (big && P.hp > 0) for (let i = 0; i < 3; i++) beep(i % 2 ? 660 : 880, 0.13, 0.055, 0.6 + i * 0.17);
+  if (big) tearOff(G.pj.dm.uH.value[(G.pj.hn - 1) % 14]);
   P.hurt = big ? 1 : 0.55;
   camS.sh = Math.max(camS.sh, big ? 1.5 : 0.5);
   rumble(big ? 1 : 0.6, 0.9, big ? 420 : 160);

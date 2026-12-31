@@ -1,0 +1,38 @@
+{
+  "f14": {
+    "proyecto": "https://github.com/FGMEMBERS/f-14b",
+    "version": "685f1efa4a8bd35eb1e85ec7d2255ef03e85cfb4",
+    "autores": "Anders Gidenstam, Alexis Bory, Enrique Laso, Richard Harrison",
+    "licencia": "GPL-2.0"
+  },
+  "cab14": {
+    "proyecto": "https://github.com/FGMEMBERS/f-14b",
+    "version": "685f1efa4a8bd35eb1e85ec7d2255ef03e85cfb4",
+    "autores": "Anders Gidenstam, Alexis Bory, Enrique Laso, Richard Harrison",
+    "licencia": "GPL-2.0"
+  },
+  "f16": {
+    "proyecto": "https://github.com/NikolaiVChr/f16",
+    "version": "efde1c4108a963220cce5f6f76b1bfb7f15c02ac",
+    "autores": "Erik Hofman, Martin \"Pegasus\" Schmitt, Pensacola, Nikolai V. Chr., J Maverick 16, Richard Harrison, Josh Davidson y colaboradores",
+    "licencia": "GPL-2.0"
+  },
+  "cab16": {
+    "proyecto": "https://github.com/NikolaiVChr/f16",
+    "version": "efde1c4108a963220cce5f6f76b1bfb7f15c02ac",
+    "autores": "Erik Hofman, Martin \"Pegasus\" Schmitt, Prohm \"Rama\" Snitwong, Nikolai V. Chr., J Maverick 16 y colaboradores",
+    "licencia": "GPL-2.0"
+  },
+  "mig": {
+    "proyecto": "https://github.com/FGMEMBERS/MiG-29",
+    "version": "646e9f9d6b958773e69cbde74602642c91fcfcaf",
+    "autores": "Gary R. Neely \"Buckaroo\", Detlef Faber",
+    "licencia": "GPL-2.0"
+  },
+  "mirage": {
+    "proyecto": "https://github.com/FGMEMBERS/Mirage-2000",
+    "version": "abecc6ebce2b15dcd96b611884ab68b612a566b4",
+    "autores": "Emmanuel Baranger, Buckaroo, 5H1N0B1, F-Sig, hardball, Joshua Davidson",
+    "licencia": "GPL-2.0"
+  }
+}

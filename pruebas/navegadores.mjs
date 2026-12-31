@@ -30,7 +30,7 @@ try {
     localStorage.setItem('cieloporteno', JSON.stringify({ q: 'baja', tut: true }));
   });
   const t0 = Date.now();
-  await p.goto(`http://127.0.0.1:${servidor.address().port}/`);
+  await p.goto(`http://127.0.0.1:${servidor.address().port}/`, { timeout: 120000 });
   await p.waitForFunction("['menu', 'error', 'roto'].some((k) => !document.getElementById(k).hidden)", null, {
     timeout: 240000,
   });

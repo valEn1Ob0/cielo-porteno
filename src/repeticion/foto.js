@@ -17,7 +17,7 @@ function ponerEstilo() {
   const f = FILT[SET.estilo] || FILT.natural,
     u = matOut.uniforms;
   u.uFo.value.set(f[0], f[1], f[2], f[3]);
-  u.uFv.value.set(f[4] * 0.7, f[5] * 0.5, 1, f === FILT.natural ? 0 : 1);
+  u.uFv.value.set(f[4] * 0.7, f[5] * 0.5, TR.luz, f === FILT.natural && TR.luz === 1 ? 0 : 1);
 }
 const fv = (id) => ($(id).type === 'range' ? +$(id).value : $(id).value);
 function fotoOn(from) {

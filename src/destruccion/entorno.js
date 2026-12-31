@@ -178,7 +178,7 @@ function stepArboles() {
 }
 
 /* --- autos que vuelan, dan tumbos y quedan volcados --- */
-const AUT = { l: [], max: 70, me: null, seg: [], act: 0 };
+const AUT = { l: [], max: 160, me: null, seg: [], act: 0 };
 function initAutos() {
   const g = G.autoGeo.clone(),
     p = g.attributes.aP,
