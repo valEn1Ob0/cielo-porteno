@@ -59,6 +59,7 @@
   "destruccion/edificios",
   "destruccion/bloques",
   "destruccion/cuerpos",
+  "destruccion/estructuras",
   "destruccion/hitos",
   "destruccion/entorno",
   "destruccion/explosiones",

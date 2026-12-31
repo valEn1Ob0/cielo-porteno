@@ -463,20 +463,26 @@ function initCascotes() {
   CAS.me.frustumCulled = false;
   CAS.me.castShadow = CAS.me.receiveShadow = true;
   scene.add(CAS.me);
+  initEstructuras();
 }
 function cascote(p, v, s, col) {
   if (CAS.l.length >= CAS.max) CAS.l.shift();
-  const k = rnd(0.75, 1.15),
-    c = {
-      p: p.clone(),
-      v: v.clone(),
-      s: V3(s * rnd(0.8, 1.3), s * rnd(0.6, 1), s * rnd(0.8, 1.2)),
-      e: V3(rnd(), rnd(), rnd()).normalize(),
-      a: Math.random() * 6,
-      w: rnd(7),
-      c: [col[0] * k, col[1] * k, col[2] * k],
-      n: 0,
-    };
+  const tp = tipoRota(s),
+    /* las piezas ya traen su color: la fachada apenas las tiñe */
+    k = tp ? rnd(0.85, 1.2) : rnd(0.75, 1.15),
+    g = (col[0] + col[1] + col[2]) / 3;
+  if (tp) col = col.map((q) => 0.82 + (q - g) * 0.35 + (g - 0.45) * 0.3);
+  const c = {
+    p: p.clone(),
+    v: v.clone(),
+    k: tp,
+    s: medidaRota(tp, s),
+    e: V3(rnd(), rnd(), rnd()).normalize(),
+    a: Math.random() * 6,
+    w: rnd(7),
+    c: [col[0] * k, col[1] * k, col[2] * k],
+    n: 0,
+  };
   CAS.l.push(c);
   tramoCas(c);
 }
@@ -484,21 +490,19 @@ function cascote(p, v, s, col) {
 function tramoCas(c) {
   if (c.g) c.g.t1 = T;
   if (!recLive() || CAS.seg.length > 9000) return (c.g = null);
-  c.g = { t0: T, t1: Infinity, p: c.p.clone(), v: c.v.clone(), s: c.s, e: c.e, a: c.a, w: c.w, c: c.c };
+  c.g = { t0: T, t1: Infinity, p: c.p.clone(), v: c.v.clone(), s: c.s, e: c.e, a: c.a, w: c.w, c: c.c, k: c.k };
   CAS.seg.push(c.g);
 }
 const GC = () => GRAV * 1.6;
 function stepCascotes(dt) {
-  let n = 0;
-  const M = CAS.me,
-    g = GC();
+  const g = GC();
   for (let i = CAS.l.length - 1; i >= 0; i--) {
     const c = CAS.l[i];
     c.p.addScaledVector(c.v, dt);
     c.p.y -= g * dt * dt * 0.5;
     c.v.y -= g * dt;
     c.a += c.w * dt;
-    const f = pisoDe(c.p.x, c.p.z) + c.s.y * 0.35;
+    const f = pisoDe(c.p.x, c.p.z) + (c.k ? altoRota(c) + 0.05 : c.s.y * 0.35);
     if (c.p.y < f) {
       if (f < -5) {
         if (c.p.y > 0.5) continue;
@@ -511,15 +515,9 @@ function stepCascotes(dt) {
       c.n++;
       if (Math.abs(c.v.y) < 2.4 || c.n > 4) {
         /* se queda: pasa a los escombros fijos y levanta un poco el monton */
-        const R = DES.rub,
-          k = DES.rn++ % RUBN,
-          m = mk_(c.p.x, c.p.z);
-        dzM.compose(c.p, dzQ.setFromAxisAngle(c.e, c.a), c.s);
-        R.setMatrixAt(k, dzM);
-        R.setColorAt(k, dzC.setRGB(...c.c));
-        R.count = Math.min(DES.rn, RUBN);
-        R.instanceMatrix.needsUpdate = R.instanceColor.needsUpdate = true;
-        MONT.set(m, Math.min(6, (MONT.get(m) || 0) + (c.s.x * c.s.y * c.s.z) / 5));
+        const m = mk_(c.p.x, c.p.z);
+        fijarRota(c, acostar(c, dzQ.setFromAxisAngle(c.e, c.a)));
+        MONT.set(m, Math.min(6, (MONT.get(m) || 0) + (c.k ? 0.09 : (c.s.x * c.s.y * c.s.z) / 5)));
         if (c.g) c.g.t1 = T;
         CAS.l.splice(i, 1);
         continue;
@@ -532,34 +530,41 @@ function stepCascotes(dt) {
       if (c.s.x > 1 && Math.random() < 0.25) emit(8, c.p.x, c.p.y, c.p.z, rnd(3), 3, rnd(3), 1.6, 1);
     }
   }
-  for (const c of CAS.l) {
+  dibujarCascotes(CAS.l);
+}
+function dibujarCascotes(L) {
+  const n = CAS.mes.map(() => 0);
+  for (const c of L) {
+    const k = c.k || 0,
+      M = CAS.mes[k];
+    if (n[k] >= M.instanceMatrix.count) continue;
     dzM.compose(c.p, dzQ.setFromAxisAngle(c.e, c.a), c.s);
-    M.setMatrixAt(n, dzM);
-    M.setColorAt(n++, dzC.setRGB(...c.c));
+    M.setMatrixAt(n[k], dzM);
+    M.setColorAt(n[k]++, dzC.setRGB(...c.c));
   }
-  if (!n && !M.count) return;
-  M.count = n;
-  M.instanceMatrix.needsUpdate = M.instanceColor.needsUpdate = true;
+  CAS.mes.forEach((M, k) => {
+    if (!n[k] && !M.count) return;
+    M.count = n[k];
+    M.visible = n[k] > 0;
+    M.instanceMatrix.needsUpdate = M.instanceColor.needsUpdate = true;
+  });
 }
 /* cascotes en el instante t de la repeticion */
 function poseCascotes(t) {
-  const M = CAS.me,
-    g = GC();
-  let n = 0;
+  const g = GC(),
+    L = [];
   for (const s of CAS.seg) {
-    if (s.t0 > t || s.t1 < t || n >= CAS.max) continue;
+    if (s.t0 > t || s.t1 < t || L.length >= CAS.max) continue;
     const u = t - s.t0;
-    _rp.set(s.p.x + s.v.x * u, s.p.y + s.v.y * u - g * u * u * 0.5, s.p.z + s.v.z * u);
-    dzM.compose(_rp, dzQ.setFromAxisAngle(s.e, s.a + s.w * u), s.s);
-    M.setMatrixAt(n, dzM);
-    M.setColorAt(n++, dzC.setRGB(...s.c));
+    L.push({ p: V3(s.p.x + s.v.x * u, s.p.y + s.v.y * u - g * u * u * 0.5, s.p.z + s.v.z * u), e: s.e, a: s.a + s.w * u, s: s.s, c: s.c, k: s.k }); // prettier-ignore
   }
-  M.count = n;
-  M.instanceMatrix.needsUpdate = M.instanceColor.needsUpdate = true;
+  dibujarCascotes(L);
+  fijasEn(t);
 }
 function limpiarCuerpos() {
   for (const b of CRP.l) quitarCuerpo(b);
   CRP.l.length = CAS.l.length = CAS.seg.length = 0;
   CAS.me.count = 0;
+  limpiarEstructuras();
   MONT.clear();
 }
