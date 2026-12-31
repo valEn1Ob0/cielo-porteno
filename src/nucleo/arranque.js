@@ -147,6 +147,9 @@ async function boot() {
     buildStorm();
     warm.grp.position.set(0, -500, 0);
     scene.add(warm.grp);
+    /* un choque de prueba, lejos: deja listos el programa de la placa y el codigo para que el primero no trabe */
+    for (const k of ['f14', 'f16', 'f14'])
+      romperAvion(G.pjs[k], { p: V3(0, -500, 0), q: new THREE.Quaternion(), v: V3(0, -90, -90), w: V3(), n: AXU.clone(), fina: true }); // prettier-ignore
     loadBinds();
     bindAll();
     apply();
@@ -172,6 +175,7 @@ async function boot() {
     });
     RITMO.efectos = performance.now() - t0 - RITMO.ciudad;
     scene.remove(warm.grp);
+    limpiarRestos();
     if (SET.q === 'auto' && !window.__test) {
       await paso('Midiendo tu placa de video', 99);
       try {
@@ -203,6 +207,7 @@ async function boot() {
         { capture: true },
       );
     show('menu');
+    prepararChapas();
     RITMO.carga = performance.now();
     if (sinPlaca() && !window.__snap)
       avisar(

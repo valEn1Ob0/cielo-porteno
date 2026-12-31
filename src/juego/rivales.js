@@ -105,6 +105,7 @@ function spawnE(kind, pos, dir, o = {}) {
     m = buildBandit(kind),
     f = dir.clone().normalize();
   scene.add(m.grp);
+  m.grp.visible = true;
   const e = {
     k: kind,
     K,
@@ -179,15 +180,31 @@ function downed(e, mate) {
     if (!pr && WM && !WM.dead && Math.random() < 0.5)
       radio('Dos', ['Buen tiro, Uno', 'Lo vi caer', 'Confirmado, cayó'][(Math.random() * 3) | 0]);
   }
-  boom(e.pos, 1.1, e.vel);
+  boom(e.pos, e.golpe ? 1.2 : 0.8, e.vel);
   throwDebris(e.pos, e.vel, 9);
+  caeRoto(e, e.m, e.golpe ? Math.round(rnd(6, 9)) : Math.round(rnd(2, 4)));
   voz('Blanco destruido', 1);
   ev('baja');
   if (P.tgt === e) {
     P.tgt = null;
     P.lock = 0;
   }
-  e.spin = (Math.random() - 0.5) * 7;
+}
+/* un avion derribado se parte en el aire; lo mas grande sigue cayendo en llamas y explota contra el piso */
+function caeRoto(e, m, n) {
+  m.grp.updateMatrixWorld(true);
+  e.roto = romperAvion(m, { p: e.pos.clone(), q: e.q.clone(), v: e.vel.clone(), w: V3(rnd(2), rnd(1), rnd(3)), golpe: e.golpe || e.pos.clone().add(V3(rnd(3), rnd(1), rnd(3))), aire: true, partes: n, fza: e.golpe ? 30 : 12 }); // prettier-ignore
+  e.roto.caia = true;
+  m.grp.visible = false;
+}
+/* true cuando ya no hace falta seguirlo */
+function sigueRoto(e, max) {
+  while (e.roto.sigue) e.roto = e.roto.sigue;
+  if (!e.roto.fin) {
+    e.pos.copy(e.roto.p);
+    e.vel.copy(e.roto.v);
+  }
+  return e.roto.fin || e.roto.golpes > 0 || !!e.roto.moj || e.wt > max;
 }
 function stepEnemies(dt) {
   let atk = 0;
@@ -197,22 +214,7 @@ function stepEnemies(dt) {
     e.hitT = (e.hitT || 0) - dt;
     if (e.dead) {
       e.wt += dt;
-      e.vel.y -= GRAV * dt;
-      e.vel.multiplyScalar(1 - 0.08 * dt);
-      e.pos.addScaledVector(e.vel, dt);
-      q1.setFromAxisAngle(AXF, e.spin * dt);
-      e.q.multiply(q1);
-      e.m.grp.position.copy(e.pos);
-      e.m.grp.quaternion.copy(e.q);
-      for (let k = 0; k < 2; k++) {
-        emit(1, e.pos.x, e.pos.y, e.pos.z, e.vel.x * 0.3, e.vel.y * 0.3, e.vel.z * 0.3, 0.5, 1.6);
-        emit(0, e.pos.x, e.pos.y, e.pos.z, e.vel.x * 0.12, e.vel.y * 0.12, e.vel.z * 0.12, 4, 1.7);
-      }
-      const g = groundH(e.pos.x, e.pos.z);
-      if (e.pos.y < g || (e.pos.y < 160 && hitBuilding(e.pos.x, e.pos.y, e.pos.z, 1)) || e.wt > 14) {
-        boom(e.pos, 1.5);
-        throwDebris(e.pos, V3(0, 30, 0), 6);
-        if (coastDist(e.pos.x, e.pos.z) < 0) splash(e.pos, 2);
+      if (sigueRoto(e, 14)) {
         scene.remove(e.m.grp);
         E.splice(i, 1);
       }

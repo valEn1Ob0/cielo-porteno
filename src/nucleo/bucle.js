@@ -67,9 +67,10 @@ function update(dt) {
       stepTanker(dt);
       stepGun(dt);
       stepDebris(dt);
+      stepRestos(dt);
       stepDestr(dt);
       stepWorld(dt);
-      if (T < REC.td + (P.ej || P.ag ? 9 : 6)) recTick();
+      if (T < REC.td + 10) recTick();
     }
     if (IN.ev.time) addHours(1);
     IN.ev = {};
@@ -151,13 +152,14 @@ function update(dt) {
   stepFlares(dt);
   stepEnemies(dt);
   stepDebris(dt);
+  stepRestos(dt);
   stepDestr(dt);
   stepGT(dt);
   stepWorld(dt);
   stepMission(dt);
   if (TU) stepTut(dt);
   stepCamera(dt);
-  if (!P.dead || !REC.td || T < REC.td + (P.ej || P.ag ? 9 : 6)) recTick();
+  if (!P.dead || !REC.td || T < REC.td + 10) recTick();
   hitMark -= dt;
   P.hurt = Math.max(0, P.hurt - dt * 1.4);
   G.sunOcc = false;

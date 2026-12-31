@@ -120,7 +120,11 @@ function chocarAgua() {
     ev('golpazo'); // el fuselaje que se rompe
     a.v.multiplyScalar(0.2);
     a.v.y = -7;
-    partir(v > 95 ? 2 : 1);
+    /* entra de punta: se hace pedazos, y cada uno flota o se hunde por su cuenta */
+    a.ver = false;
+    G.pj.grp.visible = false;
+    P.roto = romperAvion(G.pj, { p: P.pos.clone(), q: P.q.clone(), v: P.vel.clone(), w: P.w.clone().applyQuaternion(P.q), golpe: P.pos.clone(), n: AXU.clone() }); // prettier-ignore
+    for (const b of RST.l) if (b.t === 0) (b.v.multiplyScalar(0.55), (b.fuego *= 0.2));
     /* el combustible de los tanques rotos prende un instante */
     if (v > 110)
       for (let i = 0; i < 14; i++)
@@ -131,13 +135,11 @@ function chocarAgua() {
 const R1 = () => (Math.random() - 0.5) * 2;
 /* arranca puntas de ala y suelta restos que flotan */
 function partir(n) {
-  const k = G.pj;
   for (let i = 0; i < 2; i++) {
     if (n < 2 && i) break;
-    const l = n < 2 ? (Math.random() * 2) | 0 : i;
-    if (corteDe(k, l) > 50) cortar(k, l, k.corte[0] - Math.random() * 1.2);
+    arrancarAla(n < 2 ? (Math.random() * 2) | 0 : i);
   }
-  throwDebris(t2.copy(P.pos).setY(P.pos.y + 1), t3.copy(P.vel).multiplyScalar(0.45).setY(12), 7 + n * 5);
+  throwDebris(t2.copy(P.pos).setY(P.pos.y + 1), t3.copy(P.vel).multiplyScalar(0.45).setY(12), 5 + n * 3);
 }
 function stepAgua(dt) {
   const a = P.ag;

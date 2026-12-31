@@ -197,17 +197,18 @@ function pielAvion(M, dm, tinte, o = {}) {
     ...dm,
   };
   if (o.cab) m.defines = { ...m.defines, CABINA: 1 };
+  if (o.resto) m.defines = { ...m.defines, RESTO: 1 };
   return patch(
     m,
-    'avion' + (o.cab ? 1 : 0),
-    'attribute vec2 aUv;attribute vec4 aCol,aZ;uniform vec4 uH[14];uniform int uHN;varying vec3 vBP,vOP,vON;varying vec2 vU;varying vec3 vCo;varying vec2 vZ;',
+    'avion' + (o.cab ? 1 : o.resto ? 2 : 0),
+    'attribute vec2 aUv;attribute vec4 aCol,aZ;uniform vec4 uH[14];uniform int uHN;varying vec3 vBP,vOP,vON;varying vec2 vU;varying vec3 vCo;varying vec2 vZ;varying float vBo;',
     {
-      begin_vertex: 'vec3 transformed=position;vOP=position;vU=aUv;vCo=aCol.rgb;vZ=aZ.xy;',
+      begin_vertex: 'vec3 transformed=position;vOP=position;vU=aUv;vCo=aCol.rgb;vZ=aZ.xy;vBo=aZ.z/255.;',
       /* los golpes grandes hunden la chapa */
       skinning_vertex: `#include <skinning_vertex>
 vBP=transformed;vON=objectNormal;for(int i=0;i<14;i++){if(i>=uHN)break;vec4 h=uH[i];if(h.w<.4)continue;float d=distance(transformed,h.xyz)/(h.w*2.2);transformed-=objectNormal*smoothstep(1.,.1,d)*h.w*.3;}`,
     },
-    `uniform vec3 uSun,uSunCol,uAmb;uniform vec4 uH[14];uniform int uHN;uniform float uEmb;uniform vec4 uCor;uniform mat3 normalMatrix;uniform sampler2D tJ,tA;uniform vec3 cT,cB;uniform vec2 uPiso;uniform float uNight;varying vec3 vBP,vOP,vON;varying vec2 vU;varying vec3 vCo;varying vec2 vZ;float gEm;vec4 gJ;
+    `uniform vec3 uSun,uSunCol,uAmb;uniform vec4 uH[14];uniform int uHN;uniform float uEmb;uniform vec4 uCor;uniform mat3 normalMatrix;uniform sampler2D tJ,tA;uniform vec3 cT,cB;uniform vec2 uPiso;uniform float uNight;varying vec3 vBP,vOP,vON;varying vec2 vU;varying vec3 vCo;varying vec2 vZ;varying float vBo;float gEm;vec4 gJ;
 float cla(float k){return step(abs(vZ.x-k),.5);}
 vec3 relieve(vec3 p,vec3 n,float k){vec2 dx=dFdx(vU),dy=dFdy(vU);const vec3 L=vec3(.33);float h=dot(texture2D(tA,vU).rgb,L);vec2 dh=vec2(dot(texture2D(tA,vU+dx).rgb,L)-h,dot(texture2D(tA,vU+dy).rgb,L)-h)*k;vec3 sx=dFdx(p),sy=dFdy(p),r1=cross(sy,n),r2=cross(n,sx);float det=dot(sx,r1)*(gl_FrontFacing?1.:-1.);vec3 g=sign(det)*(dh.x*r1+dh.y*r2);return normalize(abs(det)*n-g);}`,
     {
@@ -217,6 +218,9 @@ diffuseColor.rgb=tx;if(pin>.5)diffuseColor.rgb*=mix(cB,cT,smoothstep(-.3,.25,vON
 float nz=texture2D(tJ,vBP.xz*.21+vBP.y*.13).b,nf=texture2D(tJ,vBP.xz*.9+vBP.yy*.7).b;float cc=co-(nf-.45)*1.3;if(cc>0.)discard;float bk=smoothstep(-1.1,-.05,cc);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.02),bk*.9);gEm+=smoothstep(-.18,-.02,cc)*uEmb;
 for(int i=0;i<14;i++){if(i>=uHN)break;vec4 h=uH[i];float d=distance(vBP,h.xyz)/abs(h.w)+(nz-.45)*1.5;float so=smoothstep(2.6,.5,d);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.016,.015),so*.92);float rim=smoothstep(.62,.5,d)*smoothstep(.36,.46,d);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.53,.5),rim*step(abs(h.w),.5));if(h.w>.5&&d<.3&&vZ.x<.5)discard;if(d<.4){diffuseColor.rgb=vec3(.003);}gEm+=smoothstep(.75,.45,d)*smoothstep(.3,.45,d)*uEmb*step(.5,h.w);}}
 if(!gl_FrontFacing&&pin>.5)diffuseColor.rgb*=.12;
+#ifdef RESTO
+{float r1=texture2D(tJ,vBP.xz*.13+vBP.y*.21).b,r2=texture2D(tJ,vBP.zy*.55+vBP.x*.3).b;float q=clamp(vBo*1.25+(r1-.42)*2.4,0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb*.86,vec3(.016,.014,.013),q*.93);gEm+=smoothstep(.86,1.02,vBo+(r2-.5)*.7)*uEmb*.45;}
+#endif
 #ifdef CABINA
 diffuseColor.rgb*=mix(.22,1.,smoothstep(uPiso.x,uPiso.y,vBP.y));
 #endif`,
@@ -250,7 +254,20 @@ function montarAvion(n, o = {}) {
     b = new THREE.Group(),
     dm = newDM(),
     a = armazon(M),
-    K = { n, grp: j, body: b, dm, a, pl: [], noz: [], lt: [], cor: dm.uCor.value, hn: 0, ...o.k };
+    K = {
+      n,
+      grp: j,
+      body: b,
+      dm,
+      a,
+      pl: [],
+      noz: [],
+      lt: [],
+      tinte: o.tinte || TINTES[n],
+      cor: dm.uCor.value,
+      hn: 0,
+      ...o.k,
+    };
   j.add(b);
   const mk = (g, m, sombra) => {
     const s = new THREE.SkinnedMesh(g, m);
@@ -262,7 +279,7 @@ function montarAvion(n, o = {}) {
     b.add(s);
     return s;
   };
-  K.mat = pielAvion(M, dm, o.tinte || TINTES[n]);
+  K.mat = pielAvion(M, dm, K.tinte);
   K.cu = mk(M.mallas.cuerpo, K.mat, true);
   K.le = mk(M.mallas.lejos, K.mat, true);
   K.le.visible = false;

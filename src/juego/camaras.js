@@ -28,6 +28,7 @@ function stepCamera(dt) {
   }
   if (P.dead) {
     P.deadT += dt;
+    if (P.roto) return camaraRestos(dt);
     if (P.ag) return camaraAgua(dt);
     const a = P.deadT * 0.25 + 1;
     t1.set(Math.cos(a) * 95, 42 + P.deadT * 3, Math.sin(a) * 95).add(P.pos);

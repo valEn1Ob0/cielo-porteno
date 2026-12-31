@@ -3,7 +3,7 @@ function at(r, t, p, q, po) {
   const k = r.k,
     n = r.n,
     L = k.length / n;
-  if (!L || t < k[0] - 0.06 || t > k[(L - 1) * n] + 0.06) return false;
+  if (!L || t < k[0] - 0.06 || (t > k[(L - 1) * n] + 0.06 && !r.quieto)) return false;
   let i = clamp(r.i, 0, L - 1);
   if (k[i * n] > t) {
     let a = 0,

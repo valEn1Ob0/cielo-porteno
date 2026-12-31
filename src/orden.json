@@ -59,6 +59,7 @@
   "destruccion/hitos",
   "destruccion/entorno",
   "destruccion/explosiones",
+  "destruccion/aviones",
   "interfaz/hud",
   "interfaz/menus",
   "nucleo/calidad",

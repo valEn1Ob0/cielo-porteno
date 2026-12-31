@@ -222,6 +222,7 @@ function stepMissiles(dt) {
         if (!m.fl) {
           if (m.own) {
             m.tgt.hp -= 110;
+            m.tgt.golpe = m.pos.clone();
             if (m.own === 1) hitMark = 0.3;
             if (m.tgt.hp <= 0) (m.tgt.k === 'lancha' ? sunk : downed)(m.tgt, m.own === 2);
           } else if (m.tgt === P) {
@@ -232,6 +233,7 @@ function stepMissiles(dt) {
           } else if (m.tgt.hit) m.tgt.hit(16);
           else if (WM && m.tgt === WM) {
             WM.hp -= 70;
+            WM.golpe = m.pos.clone();
             if (WM.hp <= 0) wingDown();
           }
         }

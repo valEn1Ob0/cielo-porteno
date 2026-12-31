@@ -53,8 +53,7 @@ function recClear() {
   REC.td = 0;
   REC.tq = null;
 }
-const recLive = () =>
-  REC.on && !REP.on && (state === 'fly' || state === 'dead') && (!REC.td || T < REC.td + (P.ej || P.ag ? 9 : 6));
+const recLive = () => REC.on && !REP.on && (state === 'fly' || state === 'dead') && (!REC.td || T < REC.td + 10);
 function recEmit(a, i) {
   if (!recLive()) return;
   const q = REC.tq || (REC.tq = []);
@@ -180,9 +179,14 @@ function recTick() {
     pow: P.fd.pow,
     h: P.pos.y * MPU,
   });
-  for (const e of E) smp(trk(e.m.grp, 'e', { m: e.m, po: 1, en: 1 }), 1, { e: e.fd.ab[0] });
+  for (const e of E) smp(trk(e.m.grp, 'e', { m: e.m, po: 1, en: 1 }), e.dead ? 0 : 1, { e: e.fd.ab[0] });
+  for (const b of RST.l) {
+    const r = trk(b.me, 'tope', { mx: 1 });
+    if (b.fijo && r.k.length) r.quieto = true;
+    else smp(r, 1);
+  }
   if (WM)
-    smp(trk(WM.m.grp, 'w', { m: WM.m, po: 1 }), 1, {
+    smp(trk(WM.m.grp, 'w', { m: WM.m, po: 1 }), WM.dead ? 0 : 1, {
       sw: WM.sw,
       n: WM.n,
       de: (WM.n - 1) * -0.05,
@@ -265,6 +269,8 @@ function recTick() {
       let n = 0;
       const k = r.k;
       while (n < k.length && k[n] < lim) n += r.n;
+      /* lo que quedo quieto en el piso conserva su ultima posicion */
+      if (r.quieto) n = Math.min(n, k.length - r.n);
       if (n) k.splice(0, n);
       if (!k.length) REC.tr.delete(o);
     }

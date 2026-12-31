@@ -117,11 +117,15 @@ function stepEject(dt) {
     if (Math.random() < 0.7) emit(0, e.jp.x, e.jp.y, e.jp.z, e.jv.x * 0.2, e.jv.y * 0.2, e.jv.z * 0.2, 3, 1.1);
     const y = groundH(e.jp.x, e.jp.z);
     if (e.jp.y < y || (e.jp.y < 190 && hitBuilding(e.jp.x, e.jp.y, e.jp.z, 1))) {
+      const wat = coastDist(e.jp.x, e.jp.z) < 0,
+        pared = e.jp.y > y + 3;
       e.gone = true;
       g.visible = false;
-      boom(e.jp, 1.8);
+      boom(e.jp, wat ? 0.9 : 1.8);
+      if (wat) splash(e.jp, 3);
+      f_.copy(e.jv).normalize();
+      romperAvion(G.pj, { p: e.jp.clone(), q: e.jq.clone(), v: e.jv.clone(), w: e.jw.clone(), golpe: e.jp.clone().addScaledVector(f_, 4), n: pared ? V3(-f_.x, 0.1, -f_.z).normalize() : AXU.clone() }); // prettier-ignore
       throwDebris(e.jp, V3(0, 30, 0), 12);
-      if (coastDist(e.jp.x, e.jp.z) < 0) splash(e.jp, 2);
     }
   }
 }
@@ -134,23 +138,35 @@ function die(why) {
   P.why = why;
   P.deadT = 0;
   P.ag = null;
-  const agua = enAgua(P.pos) && P.pos.y < 20 && !P.deck && !surface(P.pos.x, P.pos.z);
+  const agua = enAgua(P.pos) && P.pos.y < 20 && !P.deck && !surface(P.pos.x, P.pos.z),
+    pared = /edificio|isla/.test(why),
+    aire = !agua && !pared && !P.gnd && P.alt > 9;
+  G.pj.grp.visible = agua;
+  P.roto = null;
   if (agua) chocarAgua();
   else {
-    boom(P.pos, 1.8, P.vel);
-    throwDebris(P.pos, P.vel, 14);
+    const vel = P.vel.clone(),
+      f = t1.copy(vel).normalize(),
+      golpe = P.pos.clone().addScaledVector(f, aire ? rnd(2) : 5),
+      /* contra que choco: el piso, o la pared que tenia adelante */
+      n = pared ? V3(-f.x, 0.12, -f.z).normalize() : AXU.clone();
+    boom(aire ? P.pos : golpe, aire ? 1.2 : 1.8, vel);
+    if (!aire && !pared && golpe.y < P.gy) golpe.y = P.gy;
+    P.roto = romperAvion(G.pj, { p: P.pos.clone(), q: P.q.clone(), v: vel, w: P.w.clone().applyQuaternion(P.q), golpe, n: aire ? null : n, aire, partes: aire ? 6 : 0, fza: 22 }); // prettier-ignore
+    if (aire) P.roto.caia = true;
+    throwDebris(P.pos, P.vel, aire ? 14 : 22);
+    ev('arranca', P.pos.clone(), 1);
     /* el avion entra: el agujero sigue para adentro */
-    if (P.spd > 60) hurtAt(t2.copy(P.vel).setLength(9).add(P.pos).clone(), 13, 170);
+    if (P.spd > 60 && !aire) hurtAt(t2.copy(P.vel).setLength(9).add(P.pos).clone(), 13, 170);
   }
-  G.pj.grp.visible = agua;
   if (score > best) {
     best = score;
     try {
       localStorage.setItem('cieloporteno_rec', best);
     } catch (e) {}
   }
-  /* si le dio a un edificio, deja ver como termina de caerse */
-  onDead(agua ? 5600 : /edificio/.test(why) ? 3800 : 2200);
+  /* deja ver como termina de caer todo */
+  onDead(aire ? 8000 : 6000);
 }
 
 const CT = {};

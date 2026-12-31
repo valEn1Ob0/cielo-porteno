@@ -451,18 +451,27 @@ function buildVapor() {
 const DB = [];
 let dbm;
 function buildDebris() {
-  const g = new THREE.BoxGeometry(1.5, 0.14, 0.9);
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    p.setX(i, p.getX(i) * (1 + Math.sin(p.getZ(i) * 9) * 0.3));
-    p.setY(i, p.getY(i) + Math.sin(p.getX(i) * 4) * 0.22);
+  /* chapa rasgada: abanico irregular y doblado */
+  const v = [],
+    R = rng(9),
+    n = 9;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * 6.283,
+      r = 0.3 + R() * 0.55;
+    v.push([Math.cos(a) * r * 0.9, 0.2 * Math.sin(a * 2 + 1) * r + (R() - 0.5) * 0.12, Math.sin(a) * r * 0.55]);
   }
+  const g = new THREE.BufferGeometry(),
+    q = [];
+  for (let i = 0; i < n; i++) q.push(0.03, 0.05, 0, ...v[i], ...v[(i + 1) % n]);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(q, 3));
   g.computeVertexNormals();
   dbm = new THREE.InstancedMesh(
     g,
-    new THREE.MeshStandardMaterial({ color: 0x2a2c2f, roughness: 0.5, metalness: 0.6 }),
+    new THREE.MeshStandardMaterial({ color: 0x59626b, roughness: 0.55, metalness: 0.45, side: THREE.DoubleSide }),
     64,
   );
+  const c = new THREE.Color();
+  for (let i = 0; i < 64; i++) dbm.setColorAt(i, c.setScalar(0.25 + R() * 1.1));
   dbm.count = 0;
   dbm.castShadow = true;
   dbm.frustumCulled = false;
@@ -479,7 +488,7 @@ function throwDebris(pos, vel, n) {
       a: V3(Math.random(), Math.random(), Math.random()).normalize(),
       r: 0,
       w: 6 + Math.random() * 14,
-      s: 0.5 + Math.random() * 1.5,
+      s: 0.35 + Math.random() ** 2 * 1.1,
       t: 7,
       f: Math.random() < 0.6,
     });

@@ -112,7 +112,7 @@ function resetPlayer() {
   P.ext = 2;
   P.gl = 1;
   P.loc = 0;
-  P.ej = P.ag = null;
+  P.ej = P.ag = P.roto = null;
   P.fireT = 0;
   P.bingo = 0;
   P.nh = 0;

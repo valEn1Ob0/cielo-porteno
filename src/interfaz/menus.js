@@ -24,6 +24,7 @@ const clearWorld = () => {
   if (LN.t < 0) LN.t = 0;
   if (G.chute) G.chute.visible = false;
   P.ej = P.ag = null;
+  limpiarRestos();
   CINE.on = false;
   CINE.pend = null;
   LENTE.t = 0;
