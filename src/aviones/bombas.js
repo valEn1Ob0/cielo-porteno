@@ -144,12 +144,18 @@ function stepBombs(dt) {
     }
     if (hit) {
       const roc = o.k === 'roc',
-        s = roc ? 0.55 : o.met ? 2.4 : MI && MI.m.carga ? 2 : 1.5; // las torres de la demolicion ya vienen debilitadas
+        s = roc ? 0.55 : o.met ? 3.4 : MI && MI.m.carga ? 2 : 1.5; // las torres de la demolicion ya vienen debilitadas
       hit.y += 0.6;
       boom(hit, s);
       if (!roc) {
         dust(hit.x, Math.max(hit.y, 0), hit.z, 9, wat ? 0 : 16);
         for (let k = 0; k < 4; k++) emit(7, hit.x, hit.y + 2, hit.z, 0, 0, 0, 0.3, 26);
+      }
+      if (o.met && !wat) {
+        /* columna de tierra y humo que queda marcando donde pego */
+        dust(hit.x, hit.y, hit.z, 20, 26);
+        for (let k = 0; k < 9; k++) emit(0, hit.x + rnd(4), hit.y + k * 3, hit.z + rnd(4), rnd(3), 16 + k * 4, rnd(3), 5 + Math.random() * 3, 5); // prettier-ignore
+        blaze(hit.clone(), 1.4, 30);
       }
       if (wat) splash(hit, roc ? 0.8 : 2.4);
       for (const b of GT)

@@ -789,9 +789,25 @@ function initAudio(ext) {
     lim.ratio.value = 14;
     lim.attack.value = 0.002;
     lim.release.value = 0.16;
-    lim.connect(c.destination);
+    /* ultimo resguardo: por encima de 0,8 redondea en vez de cortar, asi una explosion fuerte no raspa */
+    const red = c.createWaveShaper(),
+      cv = new Float32Array(2049);
+    for (let i = 0; i < 2049; i++) {
+      const x = (i / 1024 - 1) * 2,
+        a = Math.abs(x);
+      cv[i] = Math.sign(x) * (a < 0.8 ? a : 0.8 + 0.19 * Math.tanh((a - 0.8) / 0.19));
+    }
+    red.curve = cv;
+    const mitad = gn(0.5, red); // la curva cubre hasta el doble de lo normal
+    lim.connect(mitad);
+    red.connect(c.destination);
     AU.lim = lim;
-    AU.m = gn(SET.vol, lim);
+    /* lo que no se oye pero empuja al limitador se corta antes: asi una explosion no aplasta al resto */
+    const pa = c.createBiquadFilter();
+    pa.type = 'highpass';
+    pa.frequency.value = 38;
+    pa.connect(lim);
+    AU.m = gn(SET.vol, pa);
     AU.sfx = gn(1, AU.m);
     AU.pz = gn(1, AU.sfx);
     AU.cab = c.createBiquadFilter();

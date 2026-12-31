@@ -184,6 +184,12 @@ function stepWind(dt) {
   const pr = clamp(0.45 + P.pos.y / 1400, 0.45, 1.7);
   P.fd.wind.set(Math.sin(WX.wd) * WX.wv * pr, 0, -Math.cos(WX.wd) * WX.wv * pr).add(gust);
 }
+/* rodando por afuera del asfalto de Aeroparque: a los costados o pasada la punta */
+function sobrePasto() {
+  const [t, l] = pistaLocal(),
+    acceso = Math.abs(Math.abs(t - RWY.len / 2) - RWY.len * 0.42) < 9; // calles que unen la pista con la de rodaje
+  return t > RWY.len + 6 || t < -16 || l > 26 || l < -46 || (l < -26 && l > -30 && !acceso);
+}
 function rearm(full) {
   fillStores();
   Object.assign(P, { hp: 100, ammo: 675, flares: 24, ext: 2, bingo: 0, skid: false });
@@ -203,7 +209,11 @@ function flight(dt) {
     /* compuertas, patas y traba: tarda lo suyo, y mas si falla el hidraulico */
     const q = P.gearOn ? (d.gear > 0.8 ? 0.45 : 1) : 0,
       r = dt / (d.hyd > 0.8 ? 11 : 3.8);
-    P.gear += clamp(q - P.gear, -r, r);
+    /* el hidraulico arranca y frena suave en cada punta, y al final traba con un golpe */
+    const g0 = P.gear,
+      sua = Math.min(1, 0.4 + 7 * Math.min(g0, 1 - g0));
+    P.gear += clamp(q - P.gear, -r * sua, r * sua);
+    if (P.gear !== g0 && P.gear === q) ev('traba');
   }
   stepWind(dt);
   let r = out ? 0 : IN.r,
@@ -263,7 +273,13 @@ function flight(dt) {
     /* rodaje: ruedas, frenos, timon de nariz */
     const wow = clamp(1 - m.n * u_.y, 0, 1),
       brk = P.thr < 0.12 ? 0.34 : IN.brk ? 0.42 : 0,
-      mu = P.skid ? 0.5 : 0.02 + brk + (sd0 ? 0 : 0.1);
+      pasto = !P.deck && sobrePasto(),
+      mu = P.skid ? 0.5 : 0.02 + brk + (pasto ? 0.32 : sd0 ? 0 : 0.1);
+    if (pasto && gs > 8) {
+      /* fuera del asfalto: tierra, sacudones y mucho freno */
+      camS.sh = Math.max(camS.sh, Math.min(1.1, gs / 45));
+      for (const l of [-1.4, 1.4]) emit(8, P.pos.x + r_.x * l, P.gy + 0.4, P.pos.z + r_.z * l, P.vel.x * 0.25 + rnd(3), 3 + Math.random() * 6, P.vel.z * 0.25 + rnd(3), 1.5, 1.2); // prettier-ignore
+    }
     if (P.vel.y < 0) P.vel.y = 0;
     const dec = mu * GRAV * wow * dt,
       hv = Math.hypot(P.vel.x, P.vel.z);

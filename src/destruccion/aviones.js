@@ -562,6 +562,26 @@ function hacerLugar(n) {
   for (let i = 0; RST.l.length + n - i > RST.max && i < l.length; i++) quitarResto(l[i]);
   RST.l = RST.l.filter((b) => !b.fin);
 }
+/* chapa contra el asfalto: chispas mientras patina; se lleva los autos por delante */
+function raspar(b, vr, dt) {
+  const y = b.p.y - b.R * 0.45,
+    n = clamp(vr * 0.12, 1, 6) * dt * 60 * (b.m > 1 ? 1 : 0.35);
+  for (let i = Math.random(); i < n; i++) emit(2, b.p.x + rnd(b.R * 0.5), y, b.p.z + rnd(b.R * 0.5), b.v.x * rnd(0.3, 0.8) + rnd(6), 1.5 + Math.random() * 8, b.v.z * rnd(0.3, 0.8) + rnd(6), 0.3 + Math.random() * 0.6, 0.1); // prettier-ignore
+  if (b.m > 1.5) barrerAutos(b.p, b.R + 2, b.v);
+}
+function barrerAutos(p, r, v) {
+  for (const c of G.carL || []) {
+    if (Math.hypot(c.cx - p.x, c.cz - p.z) > c.R + r) continue;
+    const a = c.a.array,
+      q = c.b.array;
+    for (let i = 0; i < a.length; i += 4) {
+      if (q[i] < -50 || Math.abs(q[i] - p.y) > 5) continue;
+      const k = (((q[i + 1] + T * q[i + 2]) % 1) + 1) % 1;
+      if (Math.hypot(a[i] + (a[i + 2] - a[i]) * k - p.x, a[i + 1] + (a[i + 3] - a[i + 1]) * k - p.z) < r + 2)
+        quitarAuto(c, i / 4, V3(v.x * 0.4 + rnd(3), 3 + Math.random() * 4, v.z * 0.4 + rnd(3)));
+    }
+  }
+}
 const _rn = V3(),
   _ra2 = V3();
 function moverResto(b, dt) {
@@ -644,6 +664,8 @@ function moverResto(b, dt) {
   }
   /* apoyado: el roce del suelo lo termina de frenar */
   if (b.toca) {
+    const vr = Math.hypot(b.v.x, b.v.z);
+    if (vr > 9 && !agua) raspar(b, vr, dt);
     const k = b.v.length() < 6 ? 2.4 : 0.5;
     b.v.multiplyScalar(Math.exp(-k * dt));
     b.w.multiplyScalar(Math.exp(-(k + 0.6) * dt));

@@ -98,9 +98,14 @@ function stepTrucos(dt) {
     TR.sismo -= dt;
     camS.sh = Math.max(camS.sh, 0.7);
     if (Math.random() < dt * 9) {
-      const [x, z] = lugarCerca(80, 700);
-      hurtAt(V3(x, groundH(x, z) + rnd(3, 16), z), rnd(9, 16), rnd(150, 320));
-      if (Math.random() < 0.4) ev('derrumbe', V3(x, 5, z), 0.8);
+      /* sobre todo donde se esta mirando, con la polvareda de lo que cede */
+      const [x, z] = lugarCerca(120, 620),
+        y = Math.max(0, groundH(x, z));
+      hurtAt(V3(x, y + rnd(3, 16), z), rnd(9, 16), rnd(150, 320));
+      if (coastDist(x, z) > 0) dust(x, y + 1, z, 13, 9);
+      const q = Math.random();
+      if (q < 0.1) ev('derrumbe', V3(x, 5, z), 0.55);
+      else if (q < 0.45) ev(q < 0.3 ? 'roto' : 'choque', V3(x, 5, z), 1.3);
     }
     rumble(0.6, 0.5, 90);
   }
@@ -111,7 +116,7 @@ function stepTrucos(dt) {
     if (c.t > 0) continue;
     c.t = c.cada * (0.5 + Math.random());
     const auto = c.k === 'autos',
-      [x, z] = auto ? lugarCerca(50, 260) : lugarCerca(120, 620),
+      [x, z] = auto ? lugarCerca(50, 260) : lugarCerca(520, 1250),
       y = auto ? P.pos.y + rnd(25, 80) : Math.max(P.pos.y + 120, 260);
     if (auto)
       vuelaAuto(x, y, z, Math.random() * 6.28, Math.random() < 0.12, [Math.random(), Math.random() * 0.7, Math.random()], V3(P.vel.x * 0.55 + rnd(14), -8, P.vel.z * 0.55 + rnd(14))); // prettier-ignore
@@ -138,7 +143,7 @@ function soltarDelCielo(k, x, y, z) {
     k: 'bomb',
     g,
     pos: g.position,
-    vel: met ? V3(rnd(70), -110, rnd(70)) : V3(rnd(6), -30, rnd(6)),
+    vel: met ? V3(70 + rnd(45), -105, 30 + rnd(45)) : V3(rnd(6), -30, rnd(6)),
     t: 0,
     aim: null,
     f: null,

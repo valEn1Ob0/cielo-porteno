@@ -199,6 +199,26 @@ function stepAudio() {
       g.gain.value = ck ? 0.5 : 0.62;
       s.connect(g);
       g.connect(AU.own);
+      /* cuerpo del cañon: un golpe grave a su cadencia, que la grabacion no trae */
+      const o = c.createOscillator(),
+        gr = c.createGain(),
+        am = c.createOscillator(),
+        ag = c.createGain();
+      o.type = 'triangle';
+      o.frequency.value = 62;
+      am.frequency.value = 20;
+      ag.gain.value = ck ? 0.2 : 0.26;
+      gr.gain.value = ck ? 0.24 : 0.3;
+      am.connect(ag);
+      ag.connect(gr.gain);
+      o.connect(gr);
+      gr.connect(g);
+      o.start();
+      am.start();
+      s.onended = () => {
+        o.stop();
+        am.stop();
+      };
       s.start();
       AU.gun = { s, g };
     } else if (!f && AU.gun) {

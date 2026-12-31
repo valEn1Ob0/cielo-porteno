@@ -70,6 +70,25 @@ export default {
       },
     ],
     [
+      'el aire caliente sale de las toberas aunque la cámara se haya movido recién',
+      async (p) => {
+        const r = await p.evaluate(
+          `(() => { ${calma} start('libre'); palanca(); clearWing(); poner(wx(1500), 300, wz(1000), -1, 0, 0); avanzar(0.2); const v = () => matOut.uniforms.uHeat.value.toArray(), o = []; for (const [x, y, z] of [[-13, -1, 5], [0, 4, 19], [-13, -1, -5]]) { camera.position.set(x, y, z).applyQuaternion(P.q).add(P.pos); camera.up.set(0, 1, 0); camera.lookAt(P.pos); camera.updateProjectionMatrix(); stepHeat(); const a = v(); camera.updateMatrixWorld(); stepHeat(); o.push(Math.max(...v().map((q, i) => Math.abs(q - a[i]))) < 1e-6); } start('libre'); return o; })()`,
+        );
+        igual(r, [true, true, true], 'posición con la cámara recién movida');
+      },
+    ],
+    [
+      'fuera del asfalto el avión frena mucho más, y en la pista no',
+      async (p) => {
+        const r = await p.evaluate(
+          `(() => { ${calma} ${pista} SET.salva = false; const caso = (t, l) => { start('libre'); palanca(); clearWing(); enpista(t, l, 55); P.thr = 0.3; avanzar(1.5); return [sobrePasto(), Math.hypot(P.vel.x, P.vel.z)]; }; const a = caso(80, 0), b = caso(80, 32), c = caso(80, -38); start('libre'); return [a[0], b[0], c[0], a[1] - b[1]]; })()`,
+        );
+        igual(r.slice(0, 3), [false, true, false], 'pista, pasto y calle de rodaje');
+        entre(r[3], 1.5, 12, 'velocidad de más que pierde en el pasto');
+      },
+    ],
+    [
       'cada paso del tutorial solo deja usar lo que ya enseñó',
       async (p) => {
         const r = await p.evaluate(

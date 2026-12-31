@@ -162,6 +162,7 @@ function hurt(a, why, from) {
       for (let k = 0; k < 8; k++) emit(1, t1.x, t1.y, t1.z, P.vel.x * 0.8, P.vel.y * 0.8, P.vel.z * 0.8, 0.4, 1.6);
   }
   P.hp -= a * (big ? 0.8 : 0.75);
+  if (big && P.hp > 0) for (let i = 0; i < 3; i++) beep(i % 2 ? 660 : 880, 0.13, 0.055, 0.6 + i * 0.17);
   if (big) tearOff(G.pj.dm.uH.value[(G.pj.hn - 1) % 14]);
   P.hurt = big ? 1 : 0.55;
   camS.sh = Math.max(camS.sh, big ? 1.5 : 0.5);

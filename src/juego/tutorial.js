@@ -263,7 +263,13 @@ function stepTut(dt) {
   if (!TU || TU.i >= TUT.length) return;
   if (TU.f) {
     TU.f.t -= dt;
-    if (TU.f.t <= 0) start('tutorial', TU.i);
+    /* se funde a negro y vuelve a empezar */
+    if (TU.f.t < 0.6) FUN = Math.max(FUN, 1.05 - TU.f.t / 0.6);
+    if (P.gnd) P.thr = 0;
+    if (TU.f.t <= 0) {
+      start('tutorial', TU.i);
+      FUN = 1.4;
+    }
     return;
   }
   if (P.dead) return fallarPaso(P.why, 4.5);
@@ -276,10 +282,10 @@ function stepTut(dt) {
   }
   q.step?.(TU.s);
   const mal = q.mal?.();
-  if (mal) return fallarPaso(mal, 3.2);
+  if (mal) return fallarPaso(mal, 2.6);
   if (q.ok(TU.s, dt)) {
     TU.d = 1.5;
-    beep(1046, 0.1, 0.08);
-    beep(1568, 0.16, 0.08, 0.1);
+    beep(784, 0.1, 0.05, 0, 'sine');
+    beep(1046, 0.16, 0.05, 0.1, 'sine');
   }
 }

@@ -7,6 +7,10 @@
 - Los misiles arrancan paneles y puntas de ala que salen volando, y el agujero queda.
 - El tren de aterrizaje se pliega con sus bisagras y compuertas, en el orden de cada avión.
 - Consola de comandos: más de cincuenta, de gráficos, física, avión, lugares, entorno, destrucción, armas, rivales y diversión. Se abre con la tecla a la izquierda del 1, con la barra o desde Pausa, y también se maneja con botones. Con trucos activos no se guardan récords ni medallas.
+- Cuando te dañan aparece la silueta del avión con cada parte pintada según su estado, y suena una alarma en la cabina.
+- El cañón tiene más cuerpo, el tren traba con un golpe y las explosiones fuertes ya no raspan.
+- Fuera del asfalto el avión levanta tierra, se sacude y frena mucho más.
+- El aire caliente de los motores ya no deforma el avión visto de costado, y las explosiones cercanas no tapan la pantalla.
 - Las dos ayudas de vuelo vienen activas y están primeras en Ajustes.
 - Tutorial: cada paso habilita sus controles y los siguientes quedan bloqueados. El tercero enseña a acelerar y a frenar. Si el aterrizaje sale mal, por irse de la pista o tocar afuera, se explica por qué y se repite solo.
 - Misión nueva, Demolición: tres torres abandonadas para tirar abajo con bombas guiadas.
