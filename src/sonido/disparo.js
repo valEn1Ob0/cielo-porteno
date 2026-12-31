@@ -209,7 +209,8 @@ function ev(k, p, s = 1) {
       snd3('boom' + ((Math.random() * 3) | 0), p, 1.25 * Math.sqrt(s), 260 * s);
       break;
     case 'agua':
-      snd3('agua', p, 0.8 * Math.min(1.7, s), 90 * Math.max(1, s), { r: clamp(1.1 / Math.sqrt(s), 0.65, 1) });
+      snd3('agua', p, 1.5 * Math.min(1.7, s), 150 * Math.max(1, s), { r: clamp(1.1 / Math.sqrt(s), 0.65, 1) });
+      if (s > 1.2) snd3('agua', p, 0.9, 170, { r: 0.5, w: 0.18 }); // la columna que vuelve a caer
       break;
     case 'misil':
       if (s === 1) sfx('misil', 0.75);
@@ -223,16 +224,21 @@ function ev(k, p, s = 1) {
       sfx('golpe' + ((Math.random() * 3) | 0), 0.65, { pan: (Math.random() - 0.5) * 0.9 });
       break;
     case 'golpazo':
-      sfx('golpazo', 1);
+      sfx('golpazo', 0.8);
+      sfx('golpe0', 0.5, { w: 0.05, r: 0.55 }); // la estructura que cruje
       break;
     case 'arranca':
       sfx('golpazo', 0.8, { r: 1.25 });
       break;
     case 'bengala':
-      for (let i = 0; i < 4; i++) sfx('bengala', 0.3, { w: i * 0.07, pan: i % 2 ? 0.4 : -0.4 });
+      for (let i = 0; i < 4; i++) sfx('bengala', 0.6, { w: i * 0.07, pan: i % 2 ? 0.4 : -0.4 });
       break;
     case 'tren':
-      sfx('tren', 0.42);
+      sfx('tren', 1.25);
+      break;
+    case 'traba':
+      sfx('golpe1', 0.7, { r: 0.8 });
+      sfx('golpe2', 0.35, { w: 0.09, r: 0.6 });
       break;
     case 'cat':
       sfx('catapulta', 0.62, { x: 1 });

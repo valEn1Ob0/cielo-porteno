@@ -47,6 +47,14 @@ function makeRunway() {
       polygonOffsetUnits: -40,
     }),
     rot = -Math.atan2(RWY.dz, RWY.dx);
+  patch(
+    m,
+    'pista',
+    'varying vec3 vWp;',
+    { begin_vertex: 'vec3 transformed=position;vWp=(modelMatrix*vec4(position,1.)).xyz;' },
+    GL_BAKE,
+    { map_fragment: 'crat(vWp.xz);\n#include <map_fragment>' },
+  );
   const p = new THREE.PlaneGeometry(RWY.len, 46);
   p.rotateX(-Math.PI / 2);
   const r = new THREE.Mesh(p, m);
@@ -87,10 +95,14 @@ function makeHighways() {
     I = [],
     pil = [];
   const W = 9;
+  G.hw = { h: [], pil: new Map() };
+  let sv = 0;
   for (const h of CITY.hwy) {
     let L = 0;
     const n = h.length,
       dk = h.map((p, i) => landH(p[0], p[1]) + 6.5 * Math.min(1, i / 7, (n - 1 - i) / 7) + 0.4);
+    G.hw.h.push({ s: sv, p: h, y: dk });
+    sv += (n - 1) * 48;
     for (let i = 0; i < n; i++) {
       const a = h[Math.max(0, i - 1)],
         b = h[Math.min(n - 1, i + 1)],
@@ -153,6 +165,7 @@ function makeHighways() {
     },
   );
   const me = new THREE.Mesh(h, m);
+  G.hw.at = h.attributes.position;
   me.castShadow = me.receiveShadow = true;
   trocear(me, 2048);
   const im = new THREE.InstancedMesh(
@@ -165,7 +178,9 @@ function makeHighways() {
     M.makeScale(1, p[3], 1);
     M.setPosition(p[0], p[1] + p[3] / 2 - 0.5, p[2]);
     im.setMatrixAt(i, M);
+    G.hw.pil.set(p[0] + ',' + p[2], [i, p[1], p[3]]);
   });
+  G.hw.im = im;
   im.castShadow = im.receiveShadow = true;
   im.frustumCulled = false;
   scene.add(im);
@@ -473,7 +488,7 @@ function makeCrossings() {
     GL_BAKE + 'varying vec2 vU;',
     {
       map_fragment:
-        'float w=fwidth(vU.x);if(w>.9||distance(cameraPosition,vWp)>900.)discard;float s=abs(fract(vU.x/.8)-.5)*.8;if(s>.2+w*.5)discard;diffuseColor.rgb=vec3(.68,.68,.64)*mix(1.,.7,uWet);',
+        'crat(vWp.xz);float w=fwidth(vU.x);if(w>.9||distance(cameraPosition,vWp)>900.)discard;float s=abs(fract(vU.x/.8)-.5)*.8;if(s>.2+w*.5)discard;diffuseColor.rgb=vec3(.68,.68,.64)*mix(1.,.7,uWet);',
       lights_fragment_end: GL_LIT,
       aomap_fragment: 'totalEmissiveRadiance+=vec3(1.,.55,.2)*uNight*.12;',
     },
@@ -549,7 +564,7 @@ function makeMarks(M) {
     { begin_vertex: 'vec3 transformed=position;vWp=position;vU=aU;' },
     GL_BAKE + 'uniform highp sampler2DArray uGa;varying vec3 vU;',
     {
-      map_fragment: `float x=vU.x,w=fwidth(x)+.01,ln;float ds=step(.5,fract(vU.y/6.));float ax=abs(x),mb=0.,sp=0.;if(vU.z>.5){float q=abs(fract(x/2.9+.5)-.5)*2.9;ln=(1.-smoothstep(.07,.07+w,q))*ds*step(8.8,ax)*step(ax,24.9);ln=max(ln,1.-smoothstep(.1,.1+w,abs(ax-8.9)));ln=max(ln,(1.-smoothstep(.09,.09+w,min(abs(ax-.22),abs(ax-5.5)))));mb=step(ax,5.6);sp=step(5.7,ax)*step(ax,8.5);}else ln=(1.-smoothstep(.06,.06+w,abs(x)))*ds;ln*=smoothstep(1.6,.4,w)*.75;if(vU.z<.5&&ln<.2)discard;vec3 rd=texture(uGa,vec3(vWp.xz/14.,0.)).rgb*mix(1.6,1.2,step(.5,vU.z));rd=mix(rd,rd*vec3(1.5,1.12,.95),mb);rd=mix(rd,texture(uGa,vec3(vWp.xz/9.,2.)).rgb*.8,sp);diffuseColor.rgb=mix(rd,vec3(.72,.72,.68),ln*(1.-sp));`,
+      map_fragment: `crat(vWp.xz);float x=vU.x,w=fwidth(x)+.01,ln;float ds=step(.5,fract(vU.y/6.));float ax=abs(x),mb=0.,sp=0.;if(vU.z>.5){float q=abs(fract(x/2.9+.5)-.5)*2.9;ln=(1.-smoothstep(.07,.07+w,q))*ds*step(8.8,ax)*step(ax,24.9);ln=max(ln,1.-smoothstep(.1,.1+w,abs(ax-8.9)));ln=max(ln,(1.-smoothstep(.09,.09+w,min(abs(ax-.22),abs(ax-5.5)))));mb=step(ax,5.6);sp=step(5.7,ax)*step(ax,8.5);}else ln=(1.-smoothstep(.06,.06+w,abs(x)))*ds;ln*=smoothstep(1.6,.4,w)*.75;if(vU.z<.5&&ln<.2)discard;vec3 rd=texture(uGa,vec3(vWp.xz/14.,0.)).rgb*mix(1.6,1.2,step(.5,vU.z));rd=mix(rd,rd*vec3(1.5,1.12,.95),mb);rd=mix(rd,texture(uGa,vec3(vWp.xz/9.,2.)).rgb*.8,sp);diffuseColor.rgb=mix(rd,vec3(.72,.72,.68),ln*(1.-sp));`,
       lights_fragment_end: GL_LIT,
       aomap_fragment: 'totalEmissiveRadiance+=vec3(1.,.74,.44)*uNight*.07;',
     },

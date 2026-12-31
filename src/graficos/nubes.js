@@ -22,9 +22,9 @@ t1=min(min(t1,D),17000.);if(t1<=t0){gl_FragColor=vec4(0.,0.,0.,1.);return;}
 float n=float(uSt),L=t1-t0;float ds=max(L/n,14.);float jit=fract(ign(gl_FragCoord.xy)+uFr*.61803);float t=t0;float mu=dot(rd,uSun);float ph=mix(hg(mu,.72),hg(mu,-.18),.42)+.6*hg(mu,.93)*.25;float T=1.;vec3 C=vec3(0.);float dw=0.,dd=0.;
 vec3 top=skyAt(normalize(vec3(uSun.x*.2,1.,uSun.z*.2)))*1.5+uAmb*.35,bot=uAmb*mix(.72,.3,uStorm);
 /* paso creciente con la distancia */
-for(int i=0;i<96;i++){if(i>=uSt||T<.012)break;float f0=float(i)/n,f1=float(i+1)/n;float ta=t0+L*mix(f0,f0*f0,.55),tb=t0+L*mix(f1,f1*f1,.55);float s=tb-ta;t=ta+s*jit;vec3 p=uCam+rd*t;float d=cden(p,s<260.);
+for(int i=0;i<96;i++){if(i>=uSt||T<.012)break;float f0=float(i)/n,f1=float(i+1)/n;float ta=t0+L*mix(f0,f0*f0,.55),tb=t0+L*mix(f1,f1*f1,.55);float s=tb-ta;t=ta+s*jit;vec3 p=uCam+rd*t;float d=cden(p,s<260.)*mix(.12,1.,smoothstep(25.,320.,t)),br=mix(.42,1.,smoothstep(60.,1100.,t));
 if(d>.002){float od=0.,ls=38.;vec3 q=p;for(int j=0;j<5;j++){q+=uSun*ls;od+=cden(q,j<2)*ls;ls*=1.75;}
-float h=(p.y-Y0)/(Y1-Y0);float e=.030;float bl=exp(-od*e)+.42*exp(-od*e*.24)+.12*exp(-od*e*.07);float pw=1.-.55*exp(-d*18.);vec3 S=vec3(.75,.85,1.)*uFlash*9.*exp(-distance(p,uFlP)/520.)+uSunCol*bl*ph*pw*2.3+mix(bot,top,clamp(h*1.3,0.,1.))*(.55+.45*h);float x=d*e*1.25;float Ts=exp(-x*s);C+=T*S*(1.-Ts);dw+=T*(1.-Ts)*t;dd+=T*(1.-Ts);T*=Ts;}}
+float h=(p.y-Y0)/(Y1-Y0);float e=.030;float bl=exp(-od*e)+.42*exp(-od*e*.24)+.12*exp(-od*e*.07);float pw=1.-.55*exp(-d*18.);vec3 S=vec3(.75,.85,1.)*uFlash*9.*exp(-distance(p,uFlP)/520.)+uSunCol*bl*ph*pw*2.3*br+mix(bot,top,clamp(h*1.3,0.,1.))*(.55+.45*h);float x=d*e*1.25;float Ts=exp(-x*s);C+=T*S*(1.-Ts);dw+=T*(1.-Ts)*t;dd+=T*(1.-Ts);T*=Ts;}}
 if(dd>.001){float td=dw/dd;vec3 A=airT(uCam,rd,td);C=C*A+skyFog(rd)*(1.-A)*(1.-T);}
 gl_FragColor=vec4(C,T);}`,
   {

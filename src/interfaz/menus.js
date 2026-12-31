@@ -1,5 +1,16 @@
 /* --- Menus --- */
-const PANELES = ['menu', 'pausa', 'fin', 'ajustes', 'misiones', 'controles', 'hangar', 'informe', 'creditos'];
+const PANELES = [
+  'menu',
+  'pausa',
+  'fin',
+  'ajustes',
+  'misiones',
+  'controles',
+  'hangar',
+  'informe',
+  'creditos',
+  'consola',
+];
 const show = (id) => {
   document.querySelectorAll('body > section').forEach((s) => (s.hidden = s.id !== id));
   if (id === 'pausa') $('b-rep').hidden = !recOK();
@@ -24,6 +35,11 @@ const clearWorld = () => {
   if (LN.t < 0) LN.t = 0;
   if (G.chute) G.chute.visible = false;
   P.ej = P.ag = null;
+  limpiarRestos();
+  CINE.on = false;
+  CINE.pend = null;
+  LENTE.t = 0;
+  CINE.cd = 0;
   ONDAS.l.length = 0;
   MS.forEach((m) => scene.remove(m.g));
   MS.length = 0;
@@ -43,9 +59,9 @@ const skyBack = () => {
     stepSky(0, true);
   }
 };
-function start(m) {
+function start(m, paso) {
   initAudio();
-  const ti = m === 'tutorial' && TU && P.dead && TU.i < TUT.length ? TU.i : 0;
+  const ti = paso ?? (m === 'tutorial' && TU && P.dead && TU.i < TUT.length ? TU.i : 0);
   if (m !== 'mision') MI = null;
   else {
     MI.end = false;
@@ -55,6 +71,9 @@ function start(m) {
   TU = null;
   if (!(m === 'libre' && mode === 'libre')) rebuildCity();
   mode = m;
+  if (m === 'tutorial') trucosNormales();
+  TR.usado = false;
+  TR.sismo = TR.cae.length = 0;
   clearWorld();
   skyBack();
   score = 0;
@@ -73,6 +92,19 @@ function start(m) {
     setupMission();
   }
   if (m === 'tutorial') {
+    /* se aprende con cielo limpio y de dia; despues vuelve el clima de siempre */
+    G.skyDirty = true;
+    setWeather('despejado', true);
+    if (U.uNight.value > 0.25) setClock('mediodia');
+    stepSky(0, true);
+    if (!ti) {
+      /* empieza sobre el rio, mirando a la ciudad */
+      P.pos.set(wx(2450), 430, wz(560));
+      const f = V3(wx(1384), 0, wz(960)).sub(P.pos).setY(0).normalize();
+      lookQ(P.q, f.clone(), AXU);
+      P.vel.copy(f).multiplyScalar(150);
+      camS.init = false;
+    }
     TU = { i: ti, s: {}, d: 0 };
     TUT[ti].init?.(TU.s);
   }
@@ -82,6 +114,7 @@ function setPause(v) {
   if (state === 'fly' && v && !P.dead) {
     state = 'pause';
     $('b-salt').hidden = !TU;
+    $('b-cons').hidden = !!TU;
     $('b-recon').hidden = !DES.orig.size && !DES.n;
     show('pausa');
     $('b-seguir').focus();
@@ -109,7 +142,7 @@ function toMenu() {
 function onDead(ms = 2200) {
   const id = (onDead.id = (onDead.id || 0) + 1);
   setTimeout(() => {
-    if (!P.dead || id !== onDead.id) return;
+    if (!P.dead || id !== onDead.id || TU) return; // el tutorial repite el paso solo
     repOff(true);
     fotoOff(true);
     $('fin-t').textContent = P.why;
@@ -193,7 +226,8 @@ document.querySelectorAll('[data-aj]').forEach(
     (b.onclick = () => {
       backTo = b.dataset.aj;
       show('ajustes');
-      $('s-q').focus();
+      $('s-as').focus();
+      $('ajustes').scrollTop = 0;
     }),
 );
 $('b-full').onclick = async () => {
@@ -243,6 +277,8 @@ function bindAll() {
   bind('s-vv', 'volV', 1);
   bind('s-inv', 'inv');
   bind('s-as', 'assist');
+  bind('s-sal', 'salva');
+  bind('s-cin', 'cine');
   bind('s-mb', 'mb');
   bind('s-est', 'estilo');
   bind('s-voz', 'voz');
@@ -284,6 +320,10 @@ function menuPad() {
   if (vis === 'controles') {
     const k = $('palo').firstElementChild;
     k.style.transform = `translate(${(IN.ax || IN.kr || 0) * 36}px,${(IN.ay || IN.kp || 0) * 36}px)`;
+  }
+  if (vis === 'consola' && (IN.ev.back || IN.ev.pause)) {
+    IN.ev = {};
+    return cerrarConsola();
   }
   if (IN.ev.back) {
     if (vis === 'misiones') return $('b-mvol').click();
@@ -381,7 +421,14 @@ hc.addEventListener('pointerdown', (e) => {
     hc.setPointerCapture(e.pointerId);
   }
 });
+/* el puntero se ve solo mientras se mueve: quieto en el medio parecia otra mira */
+let ratonT = 0;
 hc.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) {
+    document.body.classList.add('raton');
+    clearTimeout(ratonT);
+    ratonT = setTimeout(() => state === 'fly' && document.body.classList.remove('raton'), 1200);
+  }
   if (mouse.d) {
     mouse.x = clamp(mouse.x + e.movementX * 0.005, -3, 3);
     mouse.y = clamp(mouse.y - e.movementY * 0.004, -1.3, 1.3);

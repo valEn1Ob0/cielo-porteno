@@ -1,6 +1,6 @@
 # De dónde sale cada cosa
 
-Estado al 28 de diciembre de 2026.
+Estado al 30 de diciembre de 2026.
 
 ## El juego
 
@@ -18,7 +18,8 @@ Cielo Porteño, copyright (C) 2026 valEn1Ob0, se publica con licencia **GNU GPL 
 | Costa y conurbano | Hechos para el juego | Propio | Nada |
 | Motor 3D | three.js 0.160.1 | MIT | Conservar el aviso |
 | Letras (`recursos/letras`) | B612, B612 Mono, Saira Extra Condensed | SIL Open Font 1.1 | Conservar el aviso, que está junto a cada una |
-| Modelos, texturas, efectos y música | Generados por el código | Propio | Nada |
+| Aviones y cabinas (`recursos/aviones`) | Proyectos F-14, F-16, MiG-29 y Mirage 2000 para FlightGear, modificados | GNU GPL v2 | Crédito, avisar que se modificaron y que lo que los incluya sea GPL v2, como este juego |
+| Ciudad, hitos, barcos, misiles, texturas, efectos y música | Generados por el código | Propio | Nada |
 | Carteles de la ciudad | Marcas inventadas | Propio | Nada |
 | 11 sonidos de la ciudad y el clima | OpenGameArt, Freesound y Kenney | CC0 | Nada |
 | 40 sonidos de motores, cabina, armas, golpes, explosiones y truenos | Proyectos F-16 y F-14 para FlightGear, solos o mezclados | GNU GPL v2 | Crédito y que lo que los incluya sea GPL v2, como este juego |
@@ -29,6 +30,22 @@ Cielo Porteño, copyright (C) 2026 valEn1Ob0, se publica con licencia **GNU GPL 
 Los avisos de three.js y de las letras también van al principio del archivo del juego.
 
 Las grabaciones GPL salen de [F-16](https://github.com/NikolaiVChr/f16) y [F-14](https://github.com/FGMEMBERS/f-14b). Los autores están en los créditos del juego y `herramientas/sonidos/pack.py` muestra cómo se mezclaron. `herramientas/sonidos/libres.py` arma otra versión completa con grabaciones CC0, por si algún día hace falta.
+
+## Cambios de la 0.12.0
+
+Los aviones y sus cabinas dejaron de ser formas armadas por el código y pasaron a ser modelos hechos por personas:
+
+| En el juego | Proyecto de origen | Autores |
+| --- | --- | --- |
+| Carancho, por fuera y por dentro | [F-14](https://github.com/FGMEMBERS/f-14b) | Anders Gidenstam, Alexis Bory, Enrique Laso, Richard Harrison |
+| Chimango, por fuera y por dentro | [F-16](https://github.com/NikolaiVChr/f16) | Erik Hofman, Martin «Pegasus» Schmitt, Prohm «Rama» Snitwong, Nikolai V. Chr., J Maverick 16 y colaboradores |
+| Caza ágil, as y blanco de práctica | [MiG-29](https://github.com/FGMEMBERS/MiG-29) | Gary R. Neely «Buckaroo», Detlef Faber |
+| Interceptor | [Mirage 2000](https://github.com/FGMEMBERS/Mirage-2000) | Emmanuel Baranger, Buckaroo, 5H1N0B1, F-Sig, hardball, Joshua Davidson |
+
+- `recursos/aviones/origen.json` dice de qué versión exacta sale cada archivo.
+- `herramientas/aviones/convertir.py` hace la conversión completa: saca lo que no se ve, une las piezas, conserva las bisagras y comprime.
+- Se cambiaron el 30 de diciembre de 2026: pintura e insignias propias, sin marcas de fabricantes ni de fuerzas armadas reales, menos polígonos y texturas más chicas.
+- El repositorio del F-14 no trae el texto de la licencia adentro. Es una copia del que distribuye FlightGear en su colección oficial, que solo acepta aviones con GNU GPL v2.
 
 ## Cambios de la 0.11.0
 

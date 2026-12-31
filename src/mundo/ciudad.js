@@ -841,6 +841,8 @@ function hitBuilding(x, y, z, r) {
   HIT.i = -1;
   HIT.k = null;
   if (y > 190) return 0;
+  const bq = enBloque(x, y, z, r);
+  if (bq) return bq;
   const a = hcell(x),
     b = hcell(z),
     P = CITY.P,

@@ -120,7 +120,15 @@ async function boot() {
     makeCupolas();
     makeCrossings();
     initDestr();
-    await paso('Cargando combustible', 90);
+    initBloques();
+    initCascotes();
+    initCrateres();
+    initArboles();
+    initAutos();
+    initAutopistas();
+    await paso('Sacando los aviones del hangar', 88);
+    for (const n of ['f14', 'f16', 'cab14', 'cab16', 'mig', 'mirage']) await cargarAvion(n);
+    await paso('Cargando combustible', 91);
     buildMapImg();
     G.pj = buildPlayerJet();
     scene.add(G.pj.grp);
@@ -137,10 +145,15 @@ async function boot() {
     buildShips();
     buildLiner();
     buildStorm();
+    warm.grp.userData.prueba = true;
     warm.grp.position.set(0, -500, 0);
     scene.add(warm.grp);
+    /* un choque de prueba, lejos: deja listos el programa de la placa y el codigo para que el primero no trabe */
+    for (const k of ['f14', 'f16', 'f14'])
+      romperAvion(G.pjs[k], { p: V3(0, -500, 0), q: new THREE.Quaternion(), v: V3(0, -90, -90), w: V3(), n: AXU.clone(), fina: true }); // prettier-ignore
     loadBinds();
     bindAll();
+    iniciarConsola();
     apply();
     if (!SET.tut) {
       $('b-tut').className = 'go';
@@ -164,6 +177,7 @@ async function boot() {
     });
     RITMO.efectos = performance.now() - t0 - RITMO.ciudad;
     scene.remove(warm.grp);
+    limpiarRestos();
     if (SET.q === 'auto' && !window.__test) {
       await paso('Midiendo tu placa de video', 99);
       try {
@@ -195,6 +209,7 @@ async function boot() {
         { capture: true },
       );
     show('menu');
+    prepararChapas();
     RITMO.carga = performance.now();
     if (sinPlaca() && !window.__snap)
       avisar(

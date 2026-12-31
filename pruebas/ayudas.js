@@ -1,4 +1,6 @@
 /* Funciones que se inyectan en la pagina para volar sin mirar la pantalla */
+/* las pruebas se estrellan a proposito y miran su propia camara: estas ayudas se prueban aparte */
+SET.salva = SET.cine = false;
 window.sembrar = (n) => {
   let a = n >>> 0;
   Math.random = () => {
@@ -40,6 +42,9 @@ window.huella = () => {
   if (G.topsP) for (const v of G.topsP.array) s += v;
   for (const d of G.adsL || []) for (const [a, i, n] of d.r) for (let k = i; k < i + n; k++) s += a.getY(k);
   s += (CITY.cup || []).filter((c) => c.off).length;
+  for (let i = 1; i < G.hwAt.array.length; i += 3) s += G.hwAt.array[i];
+  for (const w of HWB.pi) s += w.im.instanceMatrix.array[w.i * 16 + 5];
+  for (const e of POZO.ent.values()) if (e.d) for (let i = 0; i < e.d.n * 3; i++) s += e.d.aP[i] * e.d.aS[i];
   return s;
 };
 /* dibuja n cuadros y mide la imagen: brillo medio, contraste y franjas vacias */

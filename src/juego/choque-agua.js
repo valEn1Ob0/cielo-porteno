@@ -13,6 +13,9 @@ function olaY(x, z) {
   }
   return y * U.uMar.value;
 }
+/* piso para las camaras: el suelo, o la ola que tenga debajo mas un margen */
+const pisoCam = (x, z, m = 1.4) =>
+  coastDist(x, z) < 6 ? Math.max(groundH(x, z), olaY(x, z) + 0.9 * U.uMar.value) + m : groundH(x, z) + m;
 const enAgua = (p) => coastDist(p.x, p.z) < 0;
 
 /* acomoda un casco sobre el agua: mira la superficie en nueve puntos y toma la altura y la inclinacion medias.
@@ -71,8 +74,8 @@ function splash(p, s = 1, d = null, ancho = 1) {
       v = (9 + Math.random() * 9) * Math.sqrt(s);
     emit(5, p.x + Math.cos(a) * 2 * ancho, y, p.z + Math.sin(a) * 2 * ancho, Math.cos(a) * v + dx * 0.5, 9 + Math.random() * 13 * Math.sqrt(s), Math.sin(a) * v + dz * 0.5, 1 + Math.random() * 1.2, 0.5 + Math.random() * 0.9); // prettier-ignore
   }
-  for (let i = 0; i < 5 * s; i++)
-    emit(6, p.x + R() * 5 * ancho, 1 + Math.random() * 5 * s, p.z + R() * 5 * ancho, dx * 0.3 + R() * 5, 3 + Math.random() * 9, dz * 0.3 + R() * 5, 1.6 + Math.random() * 1.8, 1.6 + Math.random() * 1.8 * Math.sqrt(s)); // prettier-ignore
+  for (let i = 0; i < 2.2 * s; i++)
+    emit(6, p.x + R() * 5 * ancho, 1 + Math.random() * 5 * s, p.z + R() * 5 * ancho, dx * 0.3 + R() * 5, 3 + Math.random() * 9, dz * 0.3 + R() * 5, 1.2 + Math.random() * 1.3, 1.1 + Math.random() * 1.1 * Math.sqrt(s)); // prettier-ignore
   onda(p.x, p.z, s);
 }
 /* gotas en el lente cuando el golpe es cerca de la camara */
@@ -113,10 +116,15 @@ function chocarAgua() {
   } else {
     splash(P.pos, 3.6 * f, t1.copy(P.vel).multiplyScalar(0.16), 1.9);
     ev('agua', P.pos, 2.6);
-    ev('boom', P.pos, 0.55);
+    ev('boom', P.pos, 0.3);
+    ev('golpazo'); // el fuselaje que se rompe
     a.v.multiplyScalar(0.2);
     a.v.y = -7;
-    partir(v > 95 ? 2 : 1);
+    /* entra de punta: se hace pedazos, y cada uno flota o se hunde por su cuenta */
+    a.ver = false;
+    G.pj.grp.visible = false;
+    P.roto = romperAvion(G.pj, { p: P.pos.clone(), q: P.q.clone(), v: P.vel.clone(), w: P.w.clone().applyQuaternion(P.q), golpe: P.pos.clone(), n: AXU.clone() }); // prettier-ignore
+    for (const b of RST.l) if (b.t === 0) (b.v.multiplyScalar(0.55), (b.fuego *= 0.2));
     /* el combustible de los tanques rotos prende un instante */
     if (v > 110)
       for (let i = 0; i < 14; i++)
@@ -127,16 +135,11 @@ function chocarAgua() {
 const R1 = () => (Math.random() - 0.5) * 2;
 /* arranca puntas de ala y suelta restos que flotan */
 function partir(n) {
-  const k = G.pj;
   for (let i = 0; i < 2; i++) {
     if (n < 2 && i) break;
-    const l = n < 2 ? (Math.random() * 2) | 0 : i;
-    if (k.wsk[l].userData.u.uCut.value.x > 50) {
-      k.wsk[l].userData.u.uCut.value.x = (k.cut || 4.1) - Math.random() * 1.2;
-      k.rdl[l].visible = false;
-    }
+    arrancarAla(n < 2 ? (Math.random() * 2) | 0 : i);
   }
-  throwDebris(t2.copy(P.pos).setY(P.pos.y + 1), t3.copy(P.vel).multiplyScalar(0.45).setY(12), 7 + n * 5);
+  throwDebris(t2.copy(P.pos).setY(P.pos.y + 1), t3.copy(P.vel).multiplyScalar(0.45).setY(12), 5 + n * 3);
 }
 function stepAgua(dt) {
   const a = P.ag;

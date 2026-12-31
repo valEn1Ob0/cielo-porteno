@@ -121,6 +121,8 @@ function stepHeat() {
     o.uHeatK.value = 0;
     return;
   }
+  /* la camara ya se movio pero todavia no se dibujo: sin esto el aire caliente sale corrido, encima del avion */
+  camera.updateMatrixWorld();
   const a = t1.set(0, 0, 6).applyQuaternion(P.q).add(P.pos).project(camera),
     ax = a.x,
     ay = a.y,

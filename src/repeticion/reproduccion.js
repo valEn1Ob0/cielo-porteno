@@ -18,13 +18,7 @@ function saveLive() {
     hn: G.pj.dm.uHN.value,
     bm: bm.count,
     db: dbm.count,
-    cu2: [0, 1].map((i) => [
-      cutOf(G.pj, i),
-      cutOf(G.pj, i, 1),
-      G.pj.rdl[i].visible,
-      G.pj.fdec[i].visible,
-      G.pj.rgv[i].visible,
-    ]),
+    cu2: G.pj.dm.uCor.value.clone(),
     o: [],
     vap: G.vap && G.vap.visible,
     gd: G.pj.grp.visible,
@@ -67,13 +61,7 @@ function backLive(s) {
   DES.sc.count = s.sc;
   const K = G.pj;
   K.dm.uHN.value = s.hn;
-  s.cu2.forEach(([a, b, c, d, e], i) => {
-    K.wsk[i].userData.u.uCut.value.x = a;
-    K.fsk[i].userData.u.uCut.value.y = b;
-    K.rdl[i].visible = c;
-    K.fdec[i].visible = d;
-    K.rgv[i].visible = e;
-  });
+  K.dm.uCor.value.copy(s.cu2);
   bm.count = s.bm;
   dbm.count = s.db;
   FX.mute = true;

@@ -121,6 +121,12 @@ function stepBombs(dt) {
         );
       emit(4, o.pos.x, o.pos.y, o.pos.z, o.vel.x * 0.8, o.vel.y * 0.8, o.vel.z * 0.8, 0.06, 0.7);
     }
+    if (o.met)
+      for (let k = 0; k < 3; k++) {
+        _bp.lerpVectors(a, o.pos, k / 3);
+        emit(1, _bp.x, _bp.y, _bp.z, rnd(6), rnd(6), rnd(6), 0.7, 3.4);
+        if (!k) emit(0, _bp.x, _bp.y, _bp.z, rnd(3), rnd(3), rnd(3), 4, 2.6);
+      }
     let hit = null,
       wat = false;
     const n = Math.max(2, Math.ceil((o.vel.length() * dt) / 5));
@@ -138,12 +144,18 @@ function stepBombs(dt) {
     }
     if (hit) {
       const roc = o.k === 'roc',
-        s = roc ? 0.55 : 1.5;
+        s = roc ? 0.55 : o.met ? 3.4 : MI && MI.m.carga ? 2 : 1.5; // las torres de la demolicion ya vienen debilitadas
       hit.y += 0.6;
       boom(hit, s);
       if (!roc) {
         dust(hit.x, Math.max(hit.y, 0), hit.z, 9, wat ? 0 : 16);
         for (let k = 0; k < 4; k++) emit(7, hit.x, hit.y + 2, hit.z, 0, 0, 0, 0.3, 26);
+      }
+      if (o.met && !wat) {
+        /* columna de tierra y humo que queda marcando donde pego */
+        dust(hit.x, hit.y, hit.z, 20, 26);
+        for (let k = 0; k < 9; k++) emit(0, hit.x + rnd(4), hit.y + k * 3, hit.z + rnd(4), rnd(3), 16 + k * 4, rnd(3), 5 + Math.random() * 3, 5); // prettier-ignore
+        blaze(hit.clone(), 1.4, 30);
       }
       if (wat) splash(hit, roc ? 0.8 : 2.4);
       for (const b of GT)
@@ -157,7 +169,7 @@ function stepBombs(dt) {
         }
       const dp = P.pos.distanceTo(hit);
       if (!P.dead && !P.gnd && dp < (roc ? 14 : 44))
-        hurt(roc ? 8 : 34 * (1.2 - dp / 44), 'Te alcanzó tu propia bomba', hit);
+        hurt(roc ? 8 : 34 * (1.2 - dp / 44), o.met ? 'Te alcanzó un meteorito' : 'Te alcanzó tu propia bomba', hit);
     }
     if (hit || o.t > 40) {
       scene.remove(o.g);
@@ -205,7 +217,7 @@ function drawWpn(g, cx, cy, u, F, line) {
     if (!a) {
       g.fillStyle = am;
       g.textAlign = 'center';
-      g.fillText('APUNTÁ LA NARIZ AL BLANCO', cx, cy + 150 * u);
+      g.fillText('APUNTÁ LA NARIZ AL BLANCO', cx, cy + 252 * u);
       return;
     }
     const s = proj(t3.copy(a));

@@ -74,12 +74,7 @@ function eject() {
   for (let i = 0; i < 26; i++)
     emit(1, P.pos.x, P.pos.y + 1, P.pos.z, P.vel.x * 0.7, P.vel.y + 10 + Math.random() * 20, P.vel.z * 0.7, 0.5, 1);
   G.chute.visible = true;
-  if (score > best) {
-    best = score;
-    try {
-      localStorage.setItem('cieloporteno_rec', best);
-    } catch (e) {}
-  }
+  guardarRecord();
   onDead(7500);
 }
 function stepEject(dt) {
@@ -117,36 +112,60 @@ function stepEject(dt) {
     if (Math.random() < 0.7) emit(0, e.jp.x, e.jp.y, e.jp.z, e.jv.x * 0.2, e.jv.y * 0.2, e.jv.z * 0.2, 3, 1.1);
     const y = groundH(e.jp.x, e.jp.z);
     if (e.jp.y < y || (e.jp.y < 190 && hitBuilding(e.jp.x, e.jp.y, e.jp.z, 1))) {
+      const wat = coastDist(e.jp.x, e.jp.z) < 0,
+        pared = e.jp.y > y + 3;
       e.gone = true;
       g.visible = false;
-      boom(e.jp, 1.8);
+      boom(e.jp, wat ? 0.9 : 1.8);
+      if (wat) splash(e.jp, 3);
+      f_.copy(e.jv).normalize();
+      romperAvion(G.pj, { p: e.jp.clone(), q: e.jq.clone(), v: e.jv.clone(), w: e.jw.clone(), golpe: e.jp.clone().addScaledVector(f_, 4), n: pared ? V3(-f_.x, 0.1, -f_.z).normalize() : AXU.clone() }); // prettier-ignore
       throwDebris(e.jp, V3(0, 30, 0), 12);
-      if (coastDist(e.jp.x, e.jp.z) < 0) splash(e.jp, 2);
     }
   }
 }
+/* con trucos de la consola no hay record */
+function guardarRecord() {
+  if (score <= best || hayTrucos()) return;
+  best = score;
+  try {
+    localStorage.setItem('cieloporteno_rec', best);
+  } catch (e) {}
+}
 function die(why) {
   if (P.dead) return;
+  if (TR.dios || (TR.rebote && /suelo|edificio|río|tierra|portaaviones/.test(why))) return rebotar(why);
   P.dead = true;
+  CINE.on = false;
   P.ej = null;
   P.hp = 0;
   P.why = why;
   P.deadT = 0;
   P.ag = null;
-  const agua = enAgua(P.pos) && P.pos.y < 20 && !P.deck && !surface(P.pos.x, P.pos.z);
+  const agua = enAgua(P.pos) && P.pos.y < 20 && !P.deck && !surface(P.pos.x, P.pos.z),
+    pared = /edificio|isla/.test(why),
+    aire = !agua && !pared && !P.gnd && P.alt > 9;
+  G.pj.grp.visible = agua;
+  P.roto = null;
   if (agua) chocarAgua();
   else {
-    boom(P.pos, 1.8, P.vel);
-    throwDebris(P.pos, P.vel, 14);
+    const vel = P.vel.clone(),
+      f = t1.copy(vel).normalize(),
+      golpe = P.pos.clone().addScaledVector(f, aire ? rnd(2) : 5),
+      /* contra que choco: el piso, o la pared que tenia adelante */
+      n = pared ? V3(-f.x, 0.12, -f.z).normalize() : AXU.clone();
+    boom(aire ? P.pos : golpe, aire ? 1.2 : 1.8, vel);
+    if (!aire && !pared && golpe.y < P.gy) golpe.y = P.gy;
+    P.roto = romperAvion(G.pj, { p: P.pos.clone(), q: P.q.clone(), v: vel, w: P.w.clone().applyQuaternion(P.q), golpe, n: aire ? null : n, aire, partes: aire ? 6 : 0, fza: 22 }); // prettier-ignore
+    if (aire) P.roto.caia = true;
+    throwDebris(P.pos, P.vel, aire ? 14 : 22);
+    ev('arranca', P.pos.clone(), 1);
+    /* el avion entra: el agujero sigue para adentro */
+    if (P.spd > 60 && !aire) hurtAt(t2.copy(P.vel).setLength(9).add(P.pos).clone(), 13, 170);
   }
-  G.pj.grp.visible = agua;
-  if (score > best) {
-    best = score;
-    try {
-      localStorage.setItem('cieloporteno_rec', best);
-    } catch (e) {}
-  }
-  onDead(agua ? 5600 : 2200);
+  guardarRecord();
+  /* deja ver como termina de caer todo */
+  onDead(aire ? 8000 : 6000);
 }
 
 const CT = {};
@@ -165,6 +184,12 @@ function stepWind(dt) {
   const pr = clamp(0.45 + P.pos.y / 1400, 0.45, 1.7);
   P.fd.wind.set(Math.sin(WX.wd) * WX.wv * pr, 0, -Math.cos(WX.wd) * WX.wv * pr).add(gust);
 }
+/* rodando por afuera del asfalto de Aeroparque: a los costados o pasada la punta */
+function sobrePasto() {
+  const [t, l] = pistaLocal(),
+    acceso = Math.abs(Math.abs(t - RWY.len / 2) - RWY.len * 0.42) < 9; // calles que unen la pista con la de rodaje
+  return t > RWY.len + 6 || t < -16 || l > 26 || l < -46 || (l < -26 && l > -30 && !acceso);
+}
 function rearm(full) {
   fillStores();
   Object.assign(P, { hp: 100, ammo: 675, flares: 24, ext: 2, bingo: 0, skid: false });
@@ -180,7 +205,16 @@ function flight(dt) {
   P.thr = clamp(P.thr + (out ? 0 : IN.th) * dt * 0.62, 0, 1.1);
   if (IN.th < 0 && P.thr > 1) P.thr = Math.max(1, P.thr - dt);
   P.brake = damp(P.brake || 0, IN.brk && !P.gnd ? 1 : 0, 4, dt);
-  P.gear = damp(P.gear, P.gearOn ? (d.gear > 0.8 ? 0.45 : 1) : 0, d.hyd > 0.8 ? 0.5 : 2.2, dt);
+  {
+    /* compuertas, patas y traba: tarda lo suyo, y mas si falla el hidraulico */
+    const q = P.gearOn ? (d.gear > 0.8 ? 0.45 : 1) : 0,
+      r = dt / (d.hyd > 0.8 ? 11 : 3.8);
+    /* el hidraulico arranca y frena suave en cada punta, y al final traba con un golpe */
+    const g0 = P.gear,
+      sua = Math.min(1, 0.4 + 7 * Math.min(g0, 1 - g0));
+    P.gear += clamp(q - P.gear, -r * sua, r * sua);
+    if (P.gear !== g0 && P.gear === q) ev('traba');
+  }
   stepWind(dt);
   let r = out ? 0 : IN.r,
     p = out ? 0.0 : IN.p;
@@ -196,20 +230,31 @@ function flight(dt) {
     r = clamp(-P.bank * 0.55, -0.32, 0.32);
   if (ast() && Math.abs(IN.p) < 0.05 && !P.gnd && Math.abs(P.bank) < 0.5)
     p = clamp((-P.vel.y / Math.max(P.spd, 30)) * 0.5, -0.1, 0.1) * (P.gear > 0.5 ? 0.25 : 1);
+  /* recien salido de la catapulta: sostiene la trompa arriba unos segundos si nadie la mueve */
+  if (ast() && T - (P.catT ?? -99) < 5 && Math.abs(IN.p) < 0.25) p = clamp((0.17 - P.pitch) * 2.4, -0.1, 0.55);
+  if (CINE.on) {
+    r = clamp(-P.bank * 0.9, -0.7, 0.7);
+    p = clamp((0.2 - P.pitch) * 1.4, -0.15, 0.6);
+  }
+  if (stepSalva(dt)) {
+    r = clamp(-P.bank * 1.9 + P.w.z * 0.25, -1, 1);
+    p = Math.abs(P.bank) < 1.2 ? 1 : 0.1;
+  }
   Object.assign(CT, {
     p,
     r,
     y: out ? 0 : IN.y,
     thr: P.thr,
     gear: P.gear,
-    brake: P.brake,
+    /* con ayuda y el tren abajo frena mas: da tiempo a ordenar la aproximacion */
+    brake: P.brake * (ast() && P.gear > 0.5 && m.kias > 135 ? 2.1 : 1),
     assist: ast(),
     msl: P.msl,
     ammo: P.ammo,
     stm: P.sto ? stoDrag()[0] : 0,
     std: P.sto ? stoDrag()[1] : 0,
   });
-  fdmStep(P, m, CT, d, dt, { inf: !SET.comb, agl: P.alt });
+  fdmStep(P, m, CT, d, dt, { inf: !SET.comb || TR.nafta, agl: P.alt });
   P.pow = (m.pow[0] + m.pow[1]) / 2;
   P.ab = (m.ab[0] + m.ab[1]) / 2;
   P.g = damp(P.g, P.gnd ? 1 : m.n, 12, dt);
@@ -228,7 +273,13 @@ function flight(dt) {
     /* rodaje: ruedas, frenos, timon de nariz */
     const wow = clamp(1 - m.n * u_.y, 0, 1),
       brk = P.thr < 0.12 ? 0.34 : IN.brk ? 0.42 : 0,
-      mu = P.skid ? 0.5 : 0.02 + brk + (sd0 ? 0 : 0.1);
+      pasto = !P.deck && sobrePasto(),
+      mu = P.skid ? 0.5 : 0.02 + brk + (pasto ? 0.32 : sd0 ? 0 : 0.1);
+    if (pasto && gs > 8) {
+      /* fuera del asfalto: tierra, sacudones y mucho freno */
+      camS.sh = Math.max(camS.sh, Math.min(1.1, gs / 45));
+      for (const l of [-1.4, 1.4]) emit(8, P.pos.x + r_.x * l, P.gy + 0.4, P.pos.z + r_.z * l, P.vel.x * 0.25 + rnd(3), 3 + Math.random() * 6, P.vel.z * 0.25 + rnd(3), 1.5, 1.2); // prettier-ignore
+    }
     if (P.vel.y < 0) P.vel.y = 0;
     const dec = mu * GRAV * wow * dt,
       hv = Math.hypot(P.vel.x, P.vel.z);
@@ -306,7 +357,7 @@ function flight(dt) {
       P.gnd = false;
       if (!P.tookOff) {
         P.tookOff = true;
-        say('¡En el aire! Subí el tren con L / flecha abajo');
+        say(`¡En el aire! Subí el tren con ${hint('gear')}`);
       }
     } else P.pos.y = Math.max(P.pos.y, P.gy + gh);
     if (P.vel.y <= 0) P.pos.y = P.gy + gh;
@@ -386,11 +437,13 @@ function flight(dt) {
       );
   } else {
     const top = hitBuilding(P.pos.x, P.pos.y, P.pos.z, 2.2);
-    if (top) die('Impactaste contra un edificio');
+    if (top && !TR.fantasma) die('Impactaste contra un edificio');
   }
   let warn = '';
   if (!P.gnd && P.vel.y < -4) {
-    for (const k of [1, 2, 3.2]) {
+    /* en la senda, con el tren abajo y bajando despacio, acercarse al suelo es lo correcto */
+    const senda = P.gear > 0.5 && ILS_.on && P.vel.y > -10;
+    for (const k of senda ? [0.5] : [1, 2, 3.2]) {
       const x = P.pos.x + P.vel.x * k,
         z = P.pos.z + P.vel.z * k,
         y = P.pos.y + P.vel.y * k;
@@ -405,6 +458,7 @@ function flight(dt) {
   if (warn) voz(warn === 'PÉRDIDA' ? 'Pérdida' : '¡Levante! ¡Levante!', 2.4);
   if (m.M > 1.005 && !P.mach) {
     P.mach = true;
+    estampido();
     ev('sonico');
     camS.sh = Math.max(camS.sh, 0.7);
     rumble(0.7, 0.3, 260);
@@ -412,50 +466,8 @@ function flight(dt) {
   } else if (m.M < 0.97) P.mach = false;
   if (warn && T % 0.5 < dt) beep(warn === 'PÉRDIDA' ? 330 : 520, 0.16, 0.07, 0, 'square');
 }
-/* emision de efectos del avion */
-const EXH = [V3(-1.16, 0, 6.2), V3(1.16, 0, 6.2), V3(0, 0, 5.2)];
-function poseJet(k, o) {
-  /* superficies moviles, flexion y toberas a partir del estado */ const sw = k.nosw ? 0 : o.sw || 0,
-    fx = clamp((o.n - 1) * 0.115, -0.25, 0.9) * (1 - sw * 0.55);
-  k.w.forEach((w, i) => {
-    w.rotation.y = (i ? -1 : 1) * sw * 0.84;
-    k.wsk[i].userData.u.uFx.value = fx;
-  });
-  k.flp.forEach((f) => {
-    f.rotation.x = (o.flap || 0) * 0.62;
-    f.position.z = (k.fz || 1.45) + (o.flap || 0) * 0.12;
-  });
-  k.slt.forEach((f) => {
-    f.position.set(0, -(o.flap || 0) * 0.1, -(o.flap || 0) * 0.2);
-  });
-  k.stab.forEach((s, i) => {
-    s.rotation.x = clamp(-(o.de || 0) * 0.36 + (i ? -1 : 1) * (o.da || 0) * -0.13, -0.5, 0.4);
-  });
-  k.rud.forEach((r) => {
-    r.rotation.y = (o.dr || 0) * 0.32;
-  });
-  k.brk.rotation.x = -(o.brk || 0) * 1.0;
-  k.gear.visible = o.gear > 0.05;
-  k.gear.position.y = (1 - o.gear) * 1.5;
-  k.nzm.forEach((z, i) => {
-    const a = o.ab[i],
-      q = lerp(lerp(1.08, 0.84, clamp(o.pow[i] * 1.2 - 0.1, 0, 1)), 1.1, a);
-    z.scale.set(q, q, 1);
-  });
-  k.noz.forEach((n, i) => {
-    const g = o.pow[i],
-      a = o.ab[i];
-    n.material.color.setRGB(0.05 + g * 1.7 + a * 14, 0.01 + g * 0.36 + a * 6, 0.005 + g * 0.06 + a * 2.2);
-  });
-  k.pl.forEach((p, i) => {
-    const a = o.ab[i],
-      g = o.pow[i];
-    p.visible = a > 0.03 || g > 0.85;
-    p.material.uniforms.p.value = a * 1.15 + clamp((g - 0.85) * 0.3, 0, 0.05);
-    p.scale.z = (2.2 + a * 5.4) * (1 + clamp(o.h / 9000, 0, 0.5)) + Math.random() * 0.25;
-  });
-  k.dm.uJI.value.copy(k.body.matrixWorld).invert();
-}
+/* salidas de motor */
+const EXH = [V3(-1.07, -0.19, 6), V3(1.07, -0.19, 6), V3(0, 0.07, 4.5)];
 let vapT = 0;
 const PO = { ab: [0, 0], pow: [0, 0] };
 function jetFx(dt) {
@@ -479,8 +491,19 @@ function jetFx(dt) {
   });
   PO.pow = menu ? [0.95, 0.95] : m.pow;
   PO.ab = menu ? [P.ab, P.ab] : m.ab;
+  /* tren: carga sobre las ruedas, giro, rueda de nariz, gancho y sonda */
+  k.tierra = damp(k.tierra || 0, P.gnd && !menu ? 1 : 0, 9, dt);
+  k.giro = (k.giro || 0) + (P.gnd && !menu ? P.spd * dt * (k.one ? 10 : 36) : 0);
+  k.nws = damp(k.nws || 0, P.gnd ? -(IN.r + IN.y) * 0.5 : 0, 5, dt);
+  k.barra = damp(k.barra || 0, P.cat ? 1 : 0, 4, dt);
+  k.gancho = damp(
+    k.gancho || 0,
+    !menu && P.gearOn && (P.arr || Math.hypot(P.pos.x - CV.x, P.pos.z - CV.z) < 1600) && !P.cat ? 1 : 0,
+    2,
+    dt,
+  );
+  k.sonda = damp(k.sonda || 0, TK.k === 'hose' && TK.d < 700 && !menu ? 1 : 0, 1.4, dt);
   poseJet(k, PO);
-  k.msl.forEach((q, i) => (q.visible = i < P.msl));
   if (P.sto) showStores(k, P.av, P.sto);
   const hum = clamp(0.35 + WX.cov * 0.7 + WX.st * 0.4, 0.4, 1.3);
   if (G.vap) {
@@ -500,15 +523,10 @@ function jetFx(dt) {
     if (!P.gnd)
       for (const s of [-1, 1]) {
         const cutW = (s < 0 ? d.wL : d.wR) >= 0.7,
-          on1 = PLN().one,
-          sp = on1 ? (cutW ? 2 : 3.8) : cutW ? 3.8 : 6.6,
-          ta = on1 ? 0.62 : 0.15 + P.sweep * 0.84;
+          on1 = PLN().one;
         if (P.g > 4.6 - hum || cutW) {
-          at(
-            s * ((on1 ? 0.95 : 2.75) + sp * (on1 ? 1 : Math.cos(ta))) * 0.72,
-            0.3 + clamp((P.g - 1) * 0.06, 0, 0.4),
-            (2 + (sp - 0.6) * Math.sin(ta)) * 0.72,
-          );
+          puntaAla(k, s, t2, cutW ? 0.62 : 1);
+          at(t2.x, t2.y, t2.z);
           emit(3, t1.x, t1.y, t1.z, 0, 0, 0, 0.7 + Math.max(0, P.g - 4) * 0.3, cutW ? 0.3 : 0.11);
         }
         if (P.g > 6.9 - hum && P.pos.y < 3200 && Math.random() < clamp((P.g - 5.4) * 0.4, 0, 0.75)) {

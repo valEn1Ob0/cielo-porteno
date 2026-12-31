@@ -54,15 +54,17 @@ const f_ = V3(),
   t3 = V3(),
   q1 = new THREE.Quaternion(),
   q2 = new THREE.Quaternion(),
-  GRAV = G9 / MPU,
   MUZ = 1030 / MPU;
+let GRAV = G9 / MPU; // la consola la puede cambiar
 const E = [],
   MS = [],
   BL = [],
   FL = [];
 let msgs = [];
-const say = (s, d = 3) => {
-  msgs.push({ s, t: d });
+/* k: los mensajes de la misma clase se reemplazan, no se apilan */
+const say = (s, d = 3, k = s) => {
+  msgs = msgs.filter((m) => m.k !== k);
+  msgs.push({ s, t: d, k });
   if (msgs.length > 3) msgs.shift();
 };
 function lookQ(q, fwd, up) {
@@ -92,6 +94,8 @@ function resetPlayer() {
     hurt: 0,
     sweep: 0,
     gray: 0,
+    salva: 0,
+    catT: -99,
     cat: 0,
     arr: 0,
     deck: false,
@@ -108,7 +112,7 @@ function resetPlayer() {
   P.ext = 2;
   P.gl = 1;
   P.loc = 0;
-  P.ej = P.ag = null;
+  P.ej = P.ag = P.roto = null;
   P.fireT = 0;
   P.bingo = 0;
   P.nh = 0;
@@ -130,7 +134,7 @@ function resetPlayer() {
   clearDamage(G.pj);
   if (SK() === 'porta') {
     toCatapult();
-    say('Potencia a fondo (R2 / Shift) para la catapulta', 6);
+    say(`Potencia a fondo con ${hint('thp')} para la catapulta`, 6);
   } else if (SK() === 'despegue') {
     P.pos.set(RWY.ax + RWY.dx * 22, RWY.y + GH, RWY.az + RWY.dz * 22);
     lookQ(P.q, t1.set(RWY.dx, 0, RWY.dz).clone(), AXU);
@@ -152,8 +156,9 @@ function resetPlayer() {
     }
   }
 }
-const GH = 1.75,
-  FT = MPU * 3.28084; // pies por unidad
+/* altura del centro del avion parado sobre sus ruedas: la pone cada avion */
+let GH = 1.62;
+const FT = MPU * 3.28084; // pies por unidad
 function toCatapult() {
   const u = 6,
     v = 7;
@@ -244,16 +249,19 @@ function catapult(dt) {
     P.vel.y = 1.5;
     q1.setFromAxisAngle(AXR, 0.16);
     P.q.multiply(q1);
-    say('¡Fuera de la cubierta! Subí el tren con L / flecha abajo');
+    P.catT = T;
+    say(`¡Fuera de la cubierta! Subí el tren con ${hint('gear')}`);
     P.tookOff = true;
   }
 }
 function boom(p, s = 1, v) {
+  s = Math.min(s * TR.bum, 10);
+  const m = Math.min(s, 3.5); // las enormes usan particulas mas grandes, no diez veces mas
   const vx = v ? v.x * 0.3 : 0,
     vy = v ? v.y * 0.3 : 0,
     vz = v ? v.z * 0.3 : 0,
     R = () => (Math.random() - 0.5) * 2;
-  for (let i = 0; i < 46 * s; i++)
+  for (let i = 0; i < 46 * m; i++)
     emit(
       1,
       p.x + R() * 3,
@@ -265,7 +273,7 @@ function boom(p, s = 1, v) {
       0.5 + Math.random() * 1.1,
       3 + Math.random() * 4 * s,
     );
-  for (let i = 0; i < 40 * s; i++)
+  for (let i = 0; i < 40 * m; i++)
     emit(
       0,
       p.x + R() * 4,
@@ -277,7 +285,7 @@ function boom(p, s = 1, v) {
       2.5 + Math.random() * 4,
       3 + Math.random() * 3 * s,
     );
-  for (let i = 0; i < 90 * s; i++)
+  for (let i = 0; i < 90 * m; i++)
     emit(
       2,
       p.x,

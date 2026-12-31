@@ -15,6 +15,7 @@ function encargarProgramas() {
     G.rain.visible = true;
     R3.setRenderTarget(ESM.rt);
     R3.compile(ESM.sc, fsCam);
+    R3.compile(CRA.sc, fsCam);
     renderFrame(1 / 60, 34);
     /* los que dependen de la calidad, la hora o el modo foto: la calidad automatica puede pedirlos en pleno vuelo */
     for (const [m, rt] of [
@@ -37,6 +38,45 @@ function sobreElCentro() {
   camera.up.copy(AXU);
   camera.lookAt(wx(1381), 40, wz(915));
   aimShadow(camera.position.x, 90, camera.position.z, 0, -1);
+}
+/* trae al cuadro de prueba los aviones, las cisternas y un pedazo roto: sus programas de sombra y de vidrio
+   solo se arman cuando se los dibuja. Devuelve como dejarlos donde estaban */
+function posarAviones() {
+  for (const k in TKD)
+    if (!TK.m[k]) {
+      TK.m[k] = buildTanker(k);
+      TK.m[k].visible = false;
+    }
+  /* la sombra de las autopistas, que se ven de los dos lados */
+  const doble = scene.children.find(
+      (o) => o.isMesh && !o.isInstancedMesh && o.castShadow && o.material.side === THREE.DoubleSide,
+    ),
+    placa = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), doble.material);
+  placa.castShadow = true;
+  const L = [
+      ...Object.values(G.pjs).map((k) => k.grp),
+      placa, // despues de una malla con huesos: three.js solo pide otro programa cuando cambia eso
+      ...scene.children.filter((o) => o.userData.prueba),
+      ...Object.values(TK.m),
+      ...RST.l.slice(0, 1).map((b) => b.me),
+    ],
+    antes = L.map((o) => [o, o.parent, o.position.clone(), o.visible, o.frustumCulled]);
+  L.forEach((o, i) => {
+    scene.add(o);
+    o.position
+      .set((i - L.length / 2) * 4, -3, -16)
+      .applyQuaternion(camera.quaternion)
+      .add(camera.position);
+    o.visible = true;
+    o.updateMatrixWorld(true);
+  });
+  return () => {
+    for (const [o, padre, p, v] of antes) {
+      padre ? padre.add(o) : scene.remove(o);
+      o.position.copy(p);
+      o.visible = v;
+    }
+  };
 }
 async function prepararGPU(avance) {
   if (FX.on) {
@@ -63,9 +103,12 @@ async function prepararGPU(avance) {
     q0 = Q;
   sobreElCentro();
   G.rain.visible = true;
+  const volver = posarAviones();
+  G.sun.shadow.needsUpdate = true;
   Q = { ...Q, tsh: 400, card: 220 }; // en baja los arboles no dan sombra, pero la calidad puede subir despues
   renderFrame(1 / 60, 34);
   Q = q0;
+  volver();
   G.rain.visible = lluvia;
   camera.position.copy(p);
   camera.quaternion.copy(q);

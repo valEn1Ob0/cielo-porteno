@@ -1,49 +1,31 @@
-/* ===== Cabina, portaaviones, tormenta, barcos y avion de linea ===== */
-const PX = 11; // la cabina se dibuja ampliada desde el ojo: misma imagen, sin problemas de precision
+/* ===== Cabina por dentro ===== */
+/* La cabina es un modelo detallado que va adentro del avion, con sus agujas, palancas y pantallas en movimiento.
+   Desde el asiento, avion y cabina se dibujan ampliados desde el ojo: misma imagen, sin problemas de precision. */
+const PX = 11;
+/* interior: se cuelga del avion y comparte sus coordenadas */
+function montarCabina(n) {
+  const M = AVI.m[n],
+    a = armazon(M),
+    g = new THREE.Group(),
+    dm = newDM(),
+    mk = (geo, m) => {
+      const o = new THREE.SkinnedMesh(geo, m);
+      o.bind(a.sk, new THREE.Matrix4());
+      o.bindMode = 'detached';
+      o.boundingSphere = geo.boundingSphere;
+      o.frustumCulled = o.receiveShadow = false;
+      g.add(o);
+      return o;
+    };
+  mk(M.mallas.cuerpo, pielAvion(M, dm, [0xffffff, 0xffffff, 1], { cab: 1 }));
+  mk(M.mallas.pantalla, G.ck.mm);
+  return { g, a, e: {} };
+}
 function buildCockpit() {
-  const k = new THREE.Group(),
-    dk = new THREE.MeshStandardMaterial({ color: 0x15181b, roughness: 0.78 }),
-    gy = new THREE.MeshStandardMaterial({ color: 0x33393e, roughness: 0.62, metalness: 0.2 }),
-    fr = new THREE.MeshStandardMaterial({ color: 0x1d2125, roughness: 0.42, metalness: 0.55 }),
-    le = new THREE.MeshStandardMaterial({ color: 0x0d0e10, roughness: 0.96 });
-  const B = (w, h, d, x, y, z, m, rx = 0, ry = 0, rz = 0) => {
-    const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
-    o.position.set(x, y, z);
-    o.rotation.set(rx, ry, rz);
-    k.add(o);
-    return o;
-  };
-  /* tablero y visera */ const gs = [];
-  for (let i = 0; i <= 16; i++) {
-    const a = (i / 16) * Math.PI,
-      x = -Math.cos(a) * 0.47,
-      y = -0.235 + Math.sin(a) * 0.085;
-    gs.push([
-      [x, y, -0.99],
-      [x, y - 0.012, -0.62],
-      [x * 0.99, y - 0.05, -0.605],
-    ]);
-  }
-  {
-    const v = [],
-      ix = [];
-    gs.forEach((r) => r.forEach((p) => v.push(...p)));
-    for (let i = 0; i < 16; i++)
-      for (let j = 0; j < 2; j++) {
-        const a = i * 3 + j;
-        ix.push(a, a + 1, a + 3, a + 1, a + 4, a + 3);
-      }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
-    g.setIndex(ix);
-    g.computeVertexNormals();
-    const m = le.clone();
-    m.side = THREE.DoubleSide;
-    k.add(new THREE.Mesh(g, m));
-  }
-  B(0.93, 0.4, 0.03, 0, -0.4, -0.7, dk, -0.16);
-  /* tres pantallas multifuncion con marco y teclas */ const cv = document.createElement('canvas');
-  cv.width = 1536;
+  const k = new THREE.Group();
+  /* cuatro pantallas en una sola textura: mapa tactico, horizonte, motores y armas, y datos */
+  const cv = document.createElement('canvas');
+  cv.width = 2048;
   cv.height = 512;
   k.cv = cv;
   k.g = cv.getContext('2d');
@@ -51,169 +33,18 @@ function buildCockpit() {
   k.tx.colorSpace = THREE.SRGBColorSpace;
   k.tx.minFilter = THREE.LinearFilter;
   k.tx.generateMipmaps = false;
-  k.mm = new THREE.MeshBasicMaterial({ map: k.tx });
-  [
-    [-0.285, -0.345, 0.215],
-    [0, -0.4, 0.235],
-    [0.285, -0.345, 0.215],
-  ].forEach(([x, y, s], i) => {
-    const g = new THREE.Group();
-    g.position.set(x, y, -0.676 - (y + 0.4) * 0.16);
-    g.rotation.x = -0.16;
-    g.add(new THREE.Mesh(new THREE.BoxGeometry(s + 0.035, s + 0.035, 0.02), gy));
-    const q = new THREE.PlaneGeometry(s, s),
-      u = q.attributes.uv;
-    for (let j = 0; j < 4; j++) u.setX(j, (i + u.getX(j)) / 3);
-    const sc = new THREE.Mesh(q, k.mm);
-    sc.position.z = 0.0112;
-    g.add(sc);
-    for (let j = 0; j < 5; j++)
-      for (const [a, b] of [
-        [(j - 2) * s * 0.19, s / 2 + 0.009],
-        [(j - 2) * s * 0.19, -s / 2 - 0.009],
-        [s / 2 + 0.009, (j - 2) * s * 0.19],
-        [-s / 2 - 0.009, (j - 2) * s * 0.19],
-      ]) {
-        const t = new THREE.Mesh(new THREE.BoxGeometry(0.013, 0.01, 0.008), dk);
-        t.position.set(a, b, 0.013);
-        g.add(t);
-      }
-    k.add(g);
+  k.tx.flipY = false;
+  k.mm = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    uniforms: { t: { value: k.tx } },
+    vertexShader:
+      '#include <skinning_pars_vertex>\nattribute vec2 aUv;varying vec2 v;void main(){v=aUv;vec3 transformed=position;\n#include <skinbase_vertex>\n#include <skinning_vertex>\ngl_Position=projectionMatrix*modelViewMatrix*vec4(transformed,1.);}',
+    fragmentShader: 'uniform sampler2D t;varying vec2 v;void main(){gl_FragColor=vec4(texture2D(t,v).rgb*1.25,1.);}',
   });
-  /* relojes de respaldo, luces y perillas */ k.dc = document.createElement('canvas');
-  k.dc.width = 768;
-  k.dc.height = 256;
-  k.dg = k.dc.getContext('2d');
-  k.dt = new THREE.CanvasTexture(k.dc);
-  k.dt.colorSpace = THREE.SRGBColorSpace;
-  k.dt.generateMipmaps = false;
-  k.dt.minFilter = THREE.LinearFilter;
-  k.dm2 = new THREE.MeshBasicMaterial({ map: k.dt });
-  for (let i = 0; i < 3; i++) {
-    const o = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.004, 8, 28), gy);
-    o.position.set([-0.17, 0.17, 0.425][i], [-0.545, -0.545, -0.235][i], [-0.655, -0.655, -0.66][i]);
-    o.rotation.x = -0.16;
-    k.add(o);
-    const cg = new THREE.CircleGeometry(0.035, 28);
-    {
-      const u = cg.attributes.uv;
-      for (let q = 0; q < u.count; q++) u.setX(q, (i + u.getX(q)) / 3);
-    }
-    const f = new THREE.Mesh(cg, k.dm2);
-    f.position.copy(o.position);
-    f.position.z += 0.002;
-    f.rotation.x = -0.16;
-    k.add(f);
-  }
-  k.lamp = [];
-  for (let i = 0; i < 4; i++) {
-    const m = new THREE.MeshBasicMaterial({ color: 0x220000 });
-    B(0.035, 0.014, 0.01, -0.42 + i * 0.042 + (i > 1 ? 0.68 : 0), -0.262 - 0.0, -0.655, m, -0.16);
-    k.lamp.push(m);
-  }
-  /* consolas laterales */ for (const s of [-1, 1]) {
-    B(0.2, 0.1, 1.1, s * 0.46, -0.44, -0.12, dk);
-    B(0.17, 0.012, 1.0, s * 0.46, -0.386, -0.12, gy);
-    const R = rng(s + 5);
-    for (let i = 0; i < 26; i++) {
-      const z = -0.56 + R() * 0.85,
-        x = s * (0.4 + R() * 0.12);
-      if (i % 3) {
-        const c = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.01, 0.018, 10), i % 2 ? dk : fr);
-        c.position.set(x, -0.373, z);
-        k.add(c);
-      } else B(0.022, 0.012, 0.03, x, -0.376, z, i % 2 ? dk : fr);
-    }
-    B(0.05, 0.035, 1.7, s * 0.53, -0.17, -0.2, fr, 0, s * 0.03);
-    B(0.03, 0.26, 1.7, s * 0.57, -0.3, -0.2, dk);
-  }
-  /* mando, acelerador y guantes */ const st = new THREE.Group();
-  st.position.set(0, -0.68, -0.36);
-  const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.02, 0.2, 12), fr);
-  c1.position.y = 0.06;
-  const c2 = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.07, 6, 12), dk);
-  c2.position.set(0, 0.19, 0);
-  c2.rotation.x = -0.15;
-  const gl = new THREE.MeshStandardMaterial({ color: 0x4b5236, roughness: 0.9 }),
-    h1 = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 10), gl);
-  h1.scale.set(0.85, 1.1, 1);
-  h1.position.set(0.012, 0.175, 0.02);
-  const ar = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.036, 0.05, 0.34, 12),
-    new THREE.MeshStandardMaterial({ color: 0x55603f, roughness: 0.95 }),
-  );
-  ar.position.set(0.075, 0.12, 0.19);
-  ar.rotation.set(1.25, 0, -0.42);
-  for (let i = 0; i < 4; i++) {
-    const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.0105, 0.035, 4, 8), gl);
-    f.position.set(-0.012, 0.2 - i * 0.021, -0.024);
-    f.rotation.z = 1.5;
-    st.add(f);
-  }
-  st.add(c1, c2, h1, ar);
-  k.add(st);
-  k.st = st;
-  const th = new THREE.Group();
-  th.position.set(-0.44, -0.37, -0.3);
-  const t1_ = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.05, 0.09), dk);
-  t1_.position.y = 0.06;
-  const t2_ = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.07, 0.03), fr);
-  t2_.position.y = 0.02;
-  const h2 = h1.clone();
-  h2.position.set(0.0, 0.085, 0.03);
-  const a2 = ar.clone();
-  a2.position.set(0.02, 0.03, 0.2);
-  a2.rotation.set(1.35, 0, 0.1);
-  th.add(t1_, t2_, h2, a2);
-  k.add(th);
-  k.th = th;
-  /* arcos de la cabina y vidrio del visor */ const arch = (z, w, h, y0, r) => {
-    const c = new THREE.CatmullRomCurve3(
-      Array.from({ length: 15 }, (_, i) => {
-        const a = (i / 14) * Math.PI;
-        return V3(-Math.cos(a) * w, y0 + Math.pow(Math.sin(a), 0.8) * h, z + Math.sin(a) * -0.02);
-      }),
-    );
-    const o = new THREE.Mesh(new THREE.TubeGeometry(c, 36, r, 8), fr);
-    k.add(o);
-    return o;
-  };
-  k.arc = [arch(-0.86, 0.52, 0.62, -0.17, 0.017)];
-  arch(0.42, 0.55, 0.66, -0.17, 0.03);
-  for (const s of [-1, 1]) {
-    const c = new THREE.LineCurve3(V3(s * 0.5, -0.12, -0.88), V3(s * 0.2, -0.16, -1.5));
-    const o = new THREE.Mesh(new THREE.TubeGeometry(c, 2, 0.012, 6), fr);
-    k.add(o);
-    k.arc.push(o);
-  }
-  for (const s of [-1, 1]) B(0.008, 0.16, 0.008, s * 0.105, -0.12, -0.63, fr, -0.35);
-  B(0.22, 0.006, 0.01, 0, -0.195, -0.605, fr);
-  const hg = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.205, 0.17),
-    new THREE.MeshBasicMaterial({
-      color: 0x4fae84,
-      transparent: true,
-      opacity: 0.07,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    }),
-  );
-  hg.position.set(0, -0.115, -0.63);
-  hg.rotation.x = -0.35;
-  k.add(hg);
-  for (const [x, y, z, s] of [
-    [-0.36, 0.29, -0.72, 1],
-    [0.36, 0.29, -0.72, -1],
-  ]) {
-    const m = B(0.11, 0.05, 0.012, x, y, z, fr, 0.1, s * 0.35);
-    k.arc.push(m);
-    const r = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.1, 0.04),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.03 }),
-    );
-    r.position.z = 0.0065;
-    m.add(r);
-  }
+  G.ck = k;
+  k.in = { f14: montarCabina('cab14'), f16: montarCabina('cab16') };
+  for (const q in k.in) G.pjs[q].body.add(k.in[q].g);
+  k.arc = [];
   /* grietas e impactos en el vidrio */ k.crk = [];
   {
     const C = document.createElement('canvas');
@@ -294,41 +125,52 @@ function buildCockpit() {
   return k;
 }
 let mfdT = 0;
+const _ojo = V3();
 function stepCockpit(dt) {
-  const k = G.ck;
-  k.visible = state !== 'menu' && P.cam === 1 && !P.dead;
-  G.ckLow = k.visible && P.alt < 12;
+  const k = G.ck,
+    K = G.pj,
+    adentro = state !== 'menu' && P.cam === 1 && !P.dead && K.grp.visible,
+    I = k.in[P.av] || k.in.f14,
+    cerca = camera.position.distanceTo(P.pos) < 42 * (60 / camera.fov);
+  k.visible = adentro;
+  I.g.visible = K.grp.visible && !P.dead && (adentro || cerca);
+  /* cuanto se amplia: cerca del piso, menos, para que el suelo no atraviese el avion */
+  const S = adentro ? (P.alt < 14 ? 2.3 : P.alt < 60 ? 5 : PX) : 0.72;
+  G.ckLow = adentro && S < 5;
   {
-    const nr = G.ckLow ? 0.4 : 1.5;
-    if (camera.near !== nr) {
+    const nr = adentro ? 0.125 * S : 1.5;
+    if (Math.abs(camera.near - nr) > 0.01 && (adentro || k.era)) {
       camera.near = nr;
       camera.updateProjectionMatrix();
       havePrev = false;
     }
+    k.era = adentro;
   }
-  if (!k.visible) return;
-  k.scale.setScalar(G.ckLow ? 2.3 : PX);
-  k.position.copy(camera.position);
-  k.quaternion.copy(P.q);
-  q1.setFromEuler(new THREE.Euler(clamp(P.g - 1, -2, 8) * -0.0022, 0, 0));
-  k.quaternion.multiply(q1);
-  k.st.rotation.set(IN.p * 0.22, 0, -IN.r * 0.26);
-  k.th.position.z = -0.22 - P.thr * 0.12;
-  const bl = T % 0.4 < 0.22;
-  k.lamp[0].color.set(P.warn && bl ? 0xff3020 : 0x260504);
-  k.lamp[1].color.set((P.hp < 45 || P.dm.fL || P.dm.fR || P.fd.fuel < PLN().bingo) && bl ? 0xffa020 : 0x261604);
+  for (const m of [K.cu, K.le]) m.castShadow = m.receiveShadow = !adentro;
+  if (K.grp.scale.x !== S / 0.72) K.grp.scale.setScalar(S / 0.72);
+  if (adentro) {
+    K.cu.visible = true;
+    K.le.visible = false;
+    _ojo.copy(K.ojo).add(camS.cab).multiplyScalar(-S).applyQuaternion(P.q).add(camera.position);
+    K.grp.position.copy(_ojo);
+    K.grp.updateMatrixWorld(true);
+    k.scale.setScalar(S);
+    k.position.copy(camera.position);
+    k.quaternion.copy(P.q);
+  }
   k.crk.forEach((o, i) => (o.visible = P.dm.can > [0.05, 0.35, 0.7][i]));
-  k.lamp[2].color.set(P.gear > 0.5 ? 0x30ff60 : 0x04260c);
-  k.lamp[3].color.set(MS.some((m) => !m.own) && bl ? 0xff3020 : 0x260504);
+  if (!I.g.visible) return;
+  I.a.ver.cabeza = !adentro;
+  agujas(I.e, dt);
+  articular(I.a, I.e);
   mfdT -= dt;
   if (mfdT > 0) return;
-  mfdT = 1 / 20;
-  drawDials(k);
+  mfdT = 1 / 14;
   const g = k.g,
     F = (s, b) => (g.font = `${b ? 700 : 400} ${s}px "B612 Mono",monospace`);
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = '#020806';
-  g.fillRect(0, 0, 1536, 512);
+  g.fillRect(0, 0, 2048, 512);
   g.lineWidth = 3;
   /* izquierda: situacion tactica sobre el mapa real */ g.save();
   g.beginPath();
@@ -517,84 +359,60 @@ function stepCockpit(dt) {
       g.fillRect(0, 0, 512, 512);
     }
   }
+  /* visor de datos: velocidad, altura, rumbo y combustible */
+  g.save();
+  g.translate(1536, 0);
+  F(92, 1);
+  g.fillStyle = '#9dffb0';
+  g.textAlign = 'left';
+  g.fillText(`V ${Math.round(P.fd.kias)}`, 20, 90);
+  g.fillText(`A ${Math.round((Math.max(0, P.pos.y) * FT) / 10) * 10}`, 20, 210);
+  g.fillText(`R ${String(Math.round(k.in.f14.e.rumbo ?? k.in.f16.e.rumbo ?? 0) % 360).padStart(3, '0')}`, 20, 330);
+  g.fillText(`C ${Math.round(P.fd.fuel)}`, 20, 450);
+  g.restore();
   k.tx.needsUpdate = true;
 }
-/* relojes: velocidad, hora real y altimetro */
-function drawDials(k) {
-  const g = k.dg,
-    dial = (x, f) => {
-      g.save();
-      g.translate(x, 128);
-      g.fillStyle = '#07090a';
-      g.beginPath();
-      g.arc(0, 0, 127, 0, 7);
-      g.fill();
-      g.strokeStyle = g.fillStyle = '#eef2ee';
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      f();
-      g.restore();
-    },
-    tick = (n, r0, r1, w) => {
-      g.lineWidth = w;
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * 6.2832;
-        g.beginPath();
-        g.moveTo(Math.sin(a) * r0, -Math.cos(a) * r0);
-        g.lineTo(Math.sin(a) * r1, -Math.cos(a) * r1);
-        g.stroke();
-      }
-    },
-    hand = (a, l, w, c = '#fff') => {
-      g.strokeStyle = c;
-      g.lineWidth = w;
-      g.lineCap = 'round';
-      g.beginPath();
-      g.moveTo(-Math.sin(a) * l * 0.16, Math.cos(a) * l * 0.16);
-      g.lineTo(Math.sin(a) * l, -Math.cos(a) * l);
-      g.stroke();
-    };
-  g.clearRect(0, 0, 768, 256);
-  g.font = '700 26px "B612 Mono",monospace';
-  dial(128, () => {
-    tick(40, 104, 118, 3);
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 10) * 6.2832;
-      g.fillText(i, Math.sin(a) * 82, -Math.cos(a) * 82);
-    }
-    g.font = '700 17px monospace';
-    g.fillText('NUDOS x100', 0, 40);
-    hand((clamp(P.fd.kias, 0, 900) / 1000) * 6.2832, 92, 7);
-  });
-  const d = clockText().d,
-    h = d.getUTCHours(),
-    mi = d.getUTCMinutes(),
-    se = d.getUTCSeconds() + d.getUTCMilliseconds() / 1000;
-  g.font = '700 28px "B612 Mono",monospace';
-  dial(384, () => {
-    tick(60, 110, 118, 2);
-    tick(12, 100, 118, 5);
-    for (const n of [12, 3, 6, 9]) {
-      const a = (n / 12) * 6.2832;
-      g.fillText(n, Math.sin(a) * 78, -Math.cos(a) * 78);
-    }
-    hand((((h % 12) + mi / 60) / 12) * 6.2832, 56, 9);
-    hand(((mi + se / 60) / 60) * 6.2832, 88, 6);
-    hand((se / 60) * 6.2832, 100, 2.5, '#ff8a3a');
-  });
-  dial(640, () => {
-    tick(50, 106, 118, 2.5);
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * 6.2832;
-      g.fillText(i, Math.sin(a) * 82, -Math.cos(a) * 82);
-    }
-    const ft = Math.max(0, P.pos.y) * FT;
-    g.font = '700 22px "B612 Mono",monospace';
-    g.fillText(Math.round(ft / 20) * 20, 0, 38);
-    hand(((ft % 1000) / 1000) * 6.2832, 94, 6);
-    hand((ft / 10000) * 6.2832, 58, 9);
-  });
-  k.dt.needsUpdate = true;
+/* lo que marcan los instrumentos: cada dato va a su aguja con la escala del reloj real */
+function agujas(e, dt) {
+  const F = P.fd,
+    G57 = 57.29578,
+    f = f_.set(0, 0, -1).applyQuaternion(P.q),
+    d = clockText().d,
+    lbs = F.fuel * 2.2046,
+    s = (a, v, r) => (e[a] = damp(e[a] ?? v, v, r, dt));
+  e.rol = (P.bank || 0) * G57;
+  e.cab = (P.pitch || 0) * G57;
+  e.rumbo = (Math.atan2(f.x, -f.z) * G57 + 360) % 360;
+  s('timon', IN.y + (F.dr || 0) * 0.3, 8);
+  s('palA', -IN.p, 14);
+  s('palR', IN.r, 14);
+  e.gas = clamp(P.thr / 1.1, 0, 1);
+  e.kt = F.kias;
+  e.mach = F.M;
+  e.pies = Math.max(0, P.pos.y) * FT;
+  e.piesR = Math.min(6000, Math.max(0, P.alt - GH) * FT);
+  s('fpm', P.vel.y * MPU * 196.85, 3);
+  e.fps = e.fpm / 60;
+  s('aceite', F.pow[0] > 0.1 ? 42 + F.pow[0] * 22 : 0, 1.5);
+  s('hidr', P.dm.hyd > 0.6 ? 700 : 3050 - Math.abs(IN.p) * 260, 2);
+  e.tob0 = G.pj.e.tob0 || 0;
+  e.tob1 = G.pj.e.tob1 || 0;
+  e.flap = F.flap || 0;
+  s('palT', P.gearOn ? 0 : -1, 7);
+  e.colaL = clamp((F.de || 0) * 14 + (F.da || 0) * 5, -35, 15);
+  e.colaR = clamp((F.de || 0) * 14 - (F.da || 0) * 5, -35, 15);
+  e.flecha = 0.294 + (P.sweep || 0) * 0.706;
+  s('vir', clamp(Math.sin(P.bank || 0) * 1.6, -1.8, 1.8), 3);
+  s('bola', clamp(-(F.be || 0) * 9, -1, 1), 4);
+  e.g = clamp(P.g, -5, 10);
+  e.gmax = Math.max(e.gmax || 1, e.g);
+  e.gmin = Math.min(e.gmin ?? 1, e.g);
+  e.nafta = lbs / 2;
+  e.lbs = lbs;
+  e.seg = d.getUTCHours() * 3600 + d.getUTCMinutes() * 60 + d.getUTCSeconds();
+  s('n2', F.pow[0] * 92 + F.ab[0] * 6, 3);
+  s('temp', 420 + F.pow[0] * 430 + F.ab[0] * 90 + (P.dm.fL ? 260 : 0), 1.2);
+  e.gancho = G.pj.gancho || 0;
 }
 /* cono de condensacion transonico */
 function buildVapor() {
@@ -633,18 +451,27 @@ function buildVapor() {
 const DB = [];
 let dbm;
 function buildDebris() {
-  const g = new THREE.BoxGeometry(1.5, 0.14, 0.9);
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    p.setX(i, p.getX(i) * (1 + Math.sin(p.getZ(i) * 9) * 0.3));
-    p.setY(i, p.getY(i) + Math.sin(p.getX(i) * 4) * 0.22);
+  /* chapa rasgada: abanico irregular y doblado */
+  const v = [],
+    R = rng(9),
+    n = 9;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * 6.283,
+      r = 0.3 + R() * 0.55;
+    v.push([Math.cos(a) * r * 0.9, 0.2 * Math.sin(a * 2 + 1) * r + (R() - 0.5) * 0.12, Math.sin(a) * r * 0.55]);
   }
+  const g = new THREE.BufferGeometry(),
+    q = [];
+  for (let i = 0; i < n; i++) q.push(0.03, 0.05, 0, ...v[i], ...v[(i + 1) % n]);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(q, 3));
   g.computeVertexNormals();
   dbm = new THREE.InstancedMesh(
     g,
-    new THREE.MeshStandardMaterial({ color: 0x2a2c2f, roughness: 0.5, metalness: 0.6 }),
+    new THREE.MeshStandardMaterial({ color: 0x59626b, roughness: 0.55, metalness: 0.45, side: THREE.DoubleSide }),
     64,
   );
+  const c = new THREE.Color();
+  for (let i = 0; i < 64; i++) dbm.setColorAt(i, c.setScalar(0.25 + R() * 1.1));
   dbm.count = 0;
   dbm.castShadow = true;
   dbm.frustumCulled = false;
@@ -661,7 +488,7 @@ function throwDebris(pos, vel, n) {
       a: V3(Math.random(), Math.random(), Math.random()).normalize(),
       r: 0,
       w: 6 + Math.random() * 14,
-      s: 0.5 + Math.random() * 1.5,
+      s: 0.35 + Math.random() ** 2 * 1.1,
       t: 7,
       f: Math.random() < 0.6,
     });

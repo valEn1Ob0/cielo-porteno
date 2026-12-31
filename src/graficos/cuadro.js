@@ -51,7 +51,7 @@ const QUAL = {
   alta: {
     s: 1,
     cl: 2,
-    st: 54,
+    st: 44,
     sh: 3072,
     far: 6000,
     prism: 2000,
@@ -74,8 +74,8 @@ const QUAL = {
   },
   ultra: {
     s: 1,
-    cl: 1.5,
-    st: 88,
+    cl: 2,
+    st: 60,
     sh: 4096,
     far: 10000,
     prism: 4200,
@@ -403,7 +403,7 @@ function renderFrame(dt, nearMask) {
   o.tEx.value = G.ex0.texture;
   o.tDepth.value = D;
   o.uIPz.value.copy(k.uIPz.value);
-  o.uBl.value = OPT.bloom ? 0.12 : 0;
+  o.uBl.value = OPT.bloom ? 0.12 * TR.brillo : 0;
   o.uTm.value = frameN % 97;
   o.uAsp.value = RT.w / RT.h;
   {
