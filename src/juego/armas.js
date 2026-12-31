@@ -9,13 +9,23 @@ function initWeapons() {
   scene.add(bm);
 }
 function shot(p, d, v, own) {
+  if (!own && TR.pacificos) return;
   if (BL.length >= BMAX) BL.shift();
   BL.push({ p: p.clone(), v: d.clone().multiplyScalar(MUZ).add(v), t: 2.1, own });
+}
+/* balas explosivas de la consola: revientan donde pegan, sin llenar la pantalla */
+let balaT = 0;
+function balaBum(p) {
+  if (TR.balas !== 'explosivas' || T < balaT) return;
+  balaT = T + 0.09;
+  boom(p.clone(), 0.45);
 }
 function stepGun(dt) {
   P.gunCd = (P.gunCd || 0) - dt;
   if (IN.gun && !P.dead && !P.gnd && P.ammo > 0 && P.gunCd <= 0) {
-    P.gunCd = 0.05;
+    P.gunCd = 0.05 / Math.min(TR.cadencia, 1);
+    /* cadencia por encima de la normal: varias balas por vez */
+    const vez = Math.max(1, Math.round(TR.cadencia));
     P.ammo = Math.max(0, P.ammo - 5);
     f_.copy(AXF).applyQuaternion(P.q);
     t1.set(-0.75, 0.1, -6.6).applyQuaternion(P.q).add(P.pos);
@@ -27,11 +37,20 @@ function stepGun(dt) {
     t2.x += (Math.random() - 0.5) * 0.004;
     t2.y += (Math.random() - 0.5) * 0.004;
     t2.z += (Math.random() - 0.5) * 0.004;
-    shot(t1, t2, P.vel, 1);
+    for (let i = 0; i < vez; i++) {
+      if (i) t2.add(t3.set(rnd(0.008), rnd(0.008), rnd(0.008))).normalize();
+      shot(t1, t2, P.vel, 1);
+    }
+    if (TR.balas === 'autos' && (P.autoN = (P.autoN || 0) + 1) % 3 === 0) {
+      t3.copy(f_).multiplyScalar(150).add(P.vel);
+      if (P.autoN % 12 === 0) for (const f of [392, 494]) beep(f * (P.autoN % 24 ? 1 : 0.8), 0.22, 0.05); // bocina
+      vuelaAuto(t1.x, t1.y - 1, t1.z, Math.atan2(f_.z, f_.x), P.autoN % 24 === 0, [Math.random(), Math.random(), Math.random()], t3.clone()); // prettier-ignore
+      AUT.l[AUT.l.length - 1].w = (9 + Math.random() * 6) * (Math.random() < 0.5 ? -1 : 1); // sale dando vueltas
+    }
     emit(7, t1.x, t1.y, t1.z, P.vel.x, P.vel.y, P.vel.z, 0.035, 0.9);
     P.firing = T + 0.06;
     rumble(0.25, 0.55, 70);
-    camS.sh = Math.max(camS.sh, 0.12);
+    camS.sh = Math.max(camS.sh, P.cam === 1 ? 0.42 : 0.16);
   }
   let n = 0;
   for (let i = BL.length - 1; i >= 0; i--) {
@@ -45,7 +64,7 @@ function stepGun(dt) {
     if (b.own) {
       for (const e of E)
         if (!e.dead && segDist(t1, b.p, e.pos) < 7.5) {
-          e.hp -= 15;
+          e.hp -= 15 * (b.own === 1 ? TR.dano : 1);
           e.hitT = 0.15;
           if (b.own === 1) {
             hitMark = 0.18;
@@ -75,7 +94,7 @@ function stepGun(dt) {
       if (!kill)
         for (const o of GT)
           if (!o.dead && segDist(t1, b.p, o.pos) < o.r) {
-            o.hp -= 15;
+            o.hp -= 15 * (b.own === 1 ? TR.dano : 1);
             if (b.own === 1) {
               hitMark = 0.18;
               score += 5;
@@ -125,7 +144,8 @@ function stepGun(dt) {
       }
       if (hb) {
         b.p.copy(t2);
-        hitGun(t2, b.own === 1 ? 10 : 4);
+        hitGun(t2, b.own === 1 ? 10 * TR.dano : 4);
+        if (b.own === 1) balaBum(t2);
         BL.splice(i, 1);
         continue;
       }
@@ -139,6 +159,7 @@ function stepGun(dt) {
         }
       }
     }
+    if (kill && b.t > 0 && b.own === 1) balaBum(b.p);
     if (kill) BL.splice(i, 1);
   }
   for (const b of BL) {
@@ -221,7 +242,8 @@ function stepMissiles(dt) {
         boom(m.pos, m.fl ? 0.5 : 0.8, m.vel);
         if (!m.fl) {
           if (m.own) {
-            m.tgt.hp -= 110;
+            m.tgt.hp -= 110 * (m.own === 1 ? Math.max(1, TR.dano) : 1);
+            m.tgt.golpe = m.pos.clone();
             if (m.own === 1) hitMark = 0.3;
             if (m.tgt.hp <= 0) (m.tgt.k === 'lancha' ? sunk : downed)(m.tgt, m.own === 2);
           } else if (m.tgt === P) {
@@ -232,6 +254,7 @@ function stepMissiles(dt) {
           } else if (m.tgt.hit) m.tgt.hit(16);
           else if (WM && m.tgt === WM) {
             WM.hp -= 70;
+            WM.golpe = m.pos.clone();
             if (WM.hp <= 0) wingDown();
           }
         }
@@ -369,7 +392,7 @@ function targeting(dt) {
     P.lead = (P.leadV ||= V3()).copy(e.pos).addScaledVector(e.vel, tt).addScaledVector(P.vel, -tt);
     P.lead.y += GRAV * 0.5 * tt * tt;
   } else P.lock = 0;
-  if (mode === 'libre') {
+  if (mode === 'libre' || TR.municion) {
     const t = P.sto.tank,
       L = LOD();
     P.ammo = 675;

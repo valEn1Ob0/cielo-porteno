@@ -42,6 +42,7 @@ function wingDown() {
   WM.wt = 0;
   boom(WM.pos, 1.2, WM.vel);
   throwDebris(WM.pos, WM.vel, 9);
+  caeRoto(WM, WM.m, WM.golpe ? 7 : 3);
   radio('Dos', 'Me dieron, me eyecto');
 }
 function clearWing() {
@@ -68,16 +69,7 @@ function stepWing(dt) {
     k = w.m;
   if (w.dead) {
     w.wt += dt;
-    w.vel.y -= GRAV * dt;
-    w.pos.addScaledVector(w.vel, dt);
-    q1.setFromAxisAngle(AXF, 4 * dt);
-    w.q.multiply(q1);
-    k.grp.position.copy(w.pos);
-    k.grp.quaternion.copy(w.q);
-    emit(1, w.pos.x, w.pos.y, w.pos.z, 0, 0, 0, 0.5, 1.6);
-    emit(0, w.pos.x, w.pos.y, w.pos.z, 0, 0, 0, 3.5, 1.6);
-    if (w.pos.y < groundH(w.pos.x, w.pos.z) || w.wt > 12) {
-      boom(w.pos, 1.5);
+    if (sigueRoto(w, 12)) {
       clearWing();
       P.wmT = T + 45;
     }

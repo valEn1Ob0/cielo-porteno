@@ -16,6 +16,11 @@ function stepAudio() {
     ck = P.cam === 1 && live,
     dt = clamp(T - (AU.pt ?? T), 0, 0.1);
   AU.pt = T;
+  /* si el navegador dejo el sonido en pausa, se vuelve a pedir */
+  if (AU.c.state === 'suspended' && !document.hidden && performance.now() - (AU.tr || 0) > 900) {
+    AU.tr = performance.now();
+    AU.c.resume();
+  }
   sA(AU.m.gain, SET.vol, 0.03);
   sA(AU.sfx.gain, SET.volS);
   sA(AU.vz.gain, SET.volV);
@@ -69,10 +74,10 @@ function stepAudio() {
     sA(L.abI.g, ck ? ab * 0.55 : 0);
     sA(L.cab.g, ck ? 0.1 + k2 * 0.42 : 0);
     sA(L.cab.r, 0.74 + 0.32 * pw);
-    sA(L.via.g, on * Math.min(1, qd) * (ck ? 0.2 : 0.11) * (1 + Math.min(1, Math.abs(P.g - 1) * 0.16)));
+    sA(L.via.g, on * Math.min(1, qd) * (ck ? 0.22 : 0.18) * (1 + Math.min(1, Math.abs(P.g - 1) * 0.16)));
     sA(L.via.r, clamp(0.7 + F.kias / 1100, 0.7, 1.5));
   }
-  sA(L.vie.g, on * qd * (ck ? 0.22 : 0.16) * (1 + (P.brake || 0) * 0.9 + Math.min(0.6, Math.abs(P.g - 1) * 0.09)));
+  sA(L.vie.g, on * qd * (ck ? 0.24 : 0.25) * (1 + (P.brake || 0) * 0.9 + Math.min(0.6, Math.abs(P.g - 1) * 0.09)));
   sA(L.vie.f, 420 + F.kias * 1.9);
   sA(L.sil.g, on * qd * (ck ? 0.06 : 0.045) * (M > 1 ? 0.45 : 1));
   sA(L.aire.g, ck ? 0.045 : 0);
@@ -83,7 +88,7 @@ function stepAudio() {
     on *
       (P.gnd
         ? Math.min(0.8, P.spd / 55)
-        : P.gear * Math.min(0.5, qd * 1.6) + (F.flap || 0) * qd * 0.25 + (P.brake || 0) * qd * 0.3),
+        : P.gear * Math.min(0.5, qd * 1.6) + (F.flap || 0) * qd * 0.25 + (P.brake || 0) * Math.min(1, qd * 1.6) * 0.5),
   );
   sA(L.tra.f, P.gnd ? 900 + P.spd * 30 : 420);
   sA(L.tra.r, P.gnd ? clamp(0.55 + P.spd / 95, 0.5, 1.6) : 1);
@@ -113,6 +118,7 @@ function stepAudio() {
       h = cp.y,
       land = coastDist(cp.x, cp.z),
       lo = clamp(1 - h / 260, 0, 1);
+    /* entre edificios todo rebota mas */ if (AU.rvG) sA(AU.rvG.gain, land > 10 ? 0.4 + lo * 0.65 : 0.35, 0.4);
     sA(L.ciu.g, (live || state === 'dead') && land > 10 ? lo * 0.16 : 0, 0.4);
     sA(L.ola.g, (live || state === 'dead') && land < 60 ? clamp(1 - h / 90, 0, 1) * 0.3 : 0, 0.4);
     let cr = 0;
@@ -193,6 +199,26 @@ function stepAudio() {
       g.gain.value = ck ? 0.5 : 0.62;
       s.connect(g);
       g.connect(AU.own);
+      /* cuerpo del cañon: un golpe grave a su cadencia, que la grabacion no trae */
+      const o = c.createOscillator(),
+        gr = c.createGain(),
+        am = c.createOscillator(),
+        ag = c.createGain();
+      o.type = 'triangle';
+      o.frequency.value = 62;
+      am.frequency.value = 20;
+      ag.gain.value = ck ? 0.2 : 0.26;
+      gr.gain.value = ck ? 0.24 : 0.3;
+      am.connect(ag);
+      ag.connect(gr.gain);
+      o.connect(gr);
+      gr.connect(g);
+      o.start();
+      am.start();
+      s.onended = () => {
+        o.stop();
+        am.stop();
+      };
       s.start();
       AU.gun = { s, g };
     } else if (!f && AU.gun) {

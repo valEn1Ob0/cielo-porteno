@@ -66,6 +66,46 @@ export default {
       },
     ],
     [
+      'los barcos siguen las olas: la lancha mucho, el carguero poco',
+      async (p) => {
+        const r = await p.evaluate(
+          `(() => { const mide = (clima) => { setWeather(clima, true); stepSky(0, true); start('libre'); GT.length = 0; const l = spawnBoat(wx(2000), wz(500), 1), c = SHIPS[0].g, a = [], b = [], inc = []; let peor = 0; const up = V3(0, 0, 0); for (let i = 0; i < 60 * 30; i++) { T += 1 / 60; stepGT(1 / 60); stepWorld(0); a.push(l.g.position.y); b.push(c.position.y); peor = Math.max(peor, Math.abs(l.g.position.y - olaY(l.g.position.x, l.g.position.z))); up.set(0, 1, 0).applyQuaternion(l.g.quaternion); inc.push(up.y); } const rango = (v) => Math.max(...v) - Math.min(...v); GT.forEach((o) => scene.remove(o.g)); GT.length = 0; return [rango(a), rango(b), peor, Math.min(...inc)]; }; const o = [mide('nubes'), mide('tormenta')]; setWeather('nubes', true); stepSky(0, true); clearWorld(); return o; })()`,
+        );
+        for (const [i, k] of ['calmo', 'tormenta'].entries()) {
+          cierto(
+            r[i][0] > r[i][1] * 1.3,
+            `${k}: la lancha sube ${r[i][0].toFixed(2)} y el carguero ${r[i][1].toFixed(2)}`,
+          );
+          entre(r[i][2], 0, 1.2, k + ', separación entre casco y agua');
+          entre(r[i][3], 0.8, 1, k + ', inclinación');
+        }
+        cierto(r[1][0] > r[0][0] * 1.5, 'la tormenta no levanta más oleaje');
+        return `la lancha sube y baja ${r[0][0].toFixed(1)}, con tormenta ${r[1][0].toFixed(1)}`;
+      },
+    ],
+    [
+      'contra el río rebota o se clava, flota y se hunde',
+      async (p) => {
+        const r = await p.evaluate(
+          `(() => { const caso = (y, fy, v) => { sembrar(11); start('libre'); palanca(); poner(wx(1900), y, wz(900), 0.2, fy, -1, v); for (let i = 0; i < 600 && !P.dead; i++) { if (fy < -0.3) { lookQ(P.q, V3(0.2, fy, -1).normalize(), V3(0, 1, 0)); P.vel.copy(AXF).applyQuaternion(P.q).multiplyScalar(v); } else P.vel.y = Math.min(P.vel.y, -6); update(1 / 60); } if (!P.ag) return ['no fue al agua']; const a = P.ag, plano = a.plano, picos = a.picos; let flota = 0, alto = 0, hundido = 0, malo = false; for (let i = 0; i < 60 * 24; i++) { avanzar(1 / 60); const d = P.pos.y - olaY(P.pos.x, P.pos.z); if (!Number.isFinite(d + P.q.x)) malo = true; if (a.ver ? Math.abs(d) < 3 : P.roto && RST.l.some((b) => Math.abs(b.p.y - olaY(b.p.x, b.p.z)) < 2)) flota++; alto = Math.max(alto, d); if (!a.ver && !hundido && (!P.roto || (i > 60 && RST.l.every((b) => b.p.y < -1)))) hundido = i / 60; } const o = [plano, picos, flota / 60, alto, hundido, malo, DB.filter((q) => q.fl).length, G.pj.grp.visible]; start('libre'); avanzar(0.1); return [...o, G.pj.grp.visible, P.ag, ONDAS.l.length]; }; const o = [caso(14, -0.09, 130), caso(90, -0.8, 140)]; clearWorld(); return o; })()`,
+        );
+        const [ra, pi] = r;
+        igual([ra[0], pi[0]], [true, false], 'rasante o de punta');
+        cierto(ra[1] >= 2, 'rasante no rebota');
+        entre(ra[3], 1.5, 12, 'altura del rebote');
+        for (const [k, c] of [
+          ['rasante', ra],
+          ['de punta', pi],
+        ]) {
+          entre(c[2], 2, 22, k + ', segundos a flote');
+          entre(c[4], 3, 23, k + ', segundos hasta hundirse');
+          igual([c[5], c[7]], [false, false], k + ', posición inválida o avión a la vista');
+          igual(c.slice(8), [true, null, 0], k + ', el vuelo siguiente empieza limpio');
+        }
+        return `rasante: ${ra[1]} rebotes y se hunde a los ${ra[4].toFixed(0)} s; de punta, a los ${pi[4].toFixed(0)} s`;
+      },
+    ],
+    [
       'chocar, eyectarse y volver a empezar no rompe nada',
       async (p) => {
         const r = await p.evaluate(

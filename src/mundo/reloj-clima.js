@@ -250,6 +250,7 @@ function stepSky(dt, force) {
   U.uMoon.value.copy(mo);
   U.uNight.value = nt;
   U.uStorm.value = st;
+  U.uMar.value = TR.mar ?? clamp(0.62 + WX.wv * 0.055 + st * 0.9, 0.7, 2.3); // el viento levanta el oleaje
   /* con el sol bajo la capa de aire humedo pegada al rio se nota mas */
   U.uMist.value = OPT.niebla ? Math.min(1, WX.mi * (1 + 2.2 * sstep(-8, 1, el) * (1 - sstep(8, 22, el)))) : 0;
   U.uWet.value = sstep(0.25, 0.9, st);

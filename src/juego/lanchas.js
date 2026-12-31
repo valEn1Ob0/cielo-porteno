@@ -126,8 +126,7 @@ function stepGT(dt) {
     o.f.set(Math.sin(o.a), 0, -Math.cos(o.a));
     o.vel.copy(o.f).multiplyScalar(13);
     o.pos.addScaledVector(o.vel, dt);
-    o.g.position.set(o.pos.x, Math.sin(T * 1.4 + o.wob) * 0.3, o.pos.z);
-    o.g.rotation.set(Math.sin(T * 1.2 + o.wob) * 0.04 + 0.03, -o.a, Math.sin(T * 0.9 + o.wob) * 0.05);
+    flotar(o.g, o.pos.x, o.pos.z, o.f.x, o.f.z, 15, 5, 0, 0.05 + Math.sin(T * 1.9 + o.wob) * 0.012);
     if (Math.random() < dt * 22)
       emit(5, o.pos.x - o.f.x * 12, 0.6, o.pos.z - o.f.z * 12, -o.f.x * 4, 4, -o.f.z * 4, 0.9, 1.1);
     const d = o.pos.distanceTo(P.pos);

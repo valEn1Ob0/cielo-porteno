@@ -96,6 +96,7 @@ function makeTraffic(M) {
     pt = new Float32Array(bx.attributes.position.count);
   for (let i = 0; i < pt.length; i++) pt[i] = i < 24 ? 0 : i < 48 ? 1 : 2;
   bx.setAttribute('aP', new THREE.BufferAttribute(pt, 1));
+  G.autoGeo = bx;
   const sm = mergeG([body.clone(), cab.clone()]);
   sm.setAttribute(
     'aP',

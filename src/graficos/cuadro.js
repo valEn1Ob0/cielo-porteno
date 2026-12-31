@@ -22,6 +22,7 @@ const QUAL = {
     esd: 0,
     est: 0,
     pen: 0,
+    fmin: 1,
   },
   media: {
     s: 0.85,
@@ -45,11 +46,12 @@ const QUAL = {
     esd: 0,
     est: 0,
     pen: 0,
+    fmin: 0.3,
   },
   alta: {
     s: 1,
     cl: 2,
-    st: 54,
+    st: 44,
     sh: 3072,
     far: 6000,
     prism: 2000,
@@ -68,11 +70,12 @@ const QUAL = {
     esd: 2600,
     est: 0,
     pen: 1,
+    fmin: 0.004,
   },
   ultra: {
     s: 1,
-    cl: 1.5,
-    st: 88,
+    cl: 2,
+    st: 60,
     sh: 4096,
     far: 10000,
     prism: 4200,
@@ -91,6 +94,7 @@ const QUAL = {
     esd: 4200,
     est: 800,
     pen: 1,
+    fmin: 0.004,
   },
 };
 let Q = QUAL.alta,
@@ -278,7 +282,7 @@ function renderFrame(dt, nearMask) {
     matShaft.uniforms.tDepth.value = D;
     blit(matShaft, RT.shf);
   }
-  const nie = Q.fog && U.uMist.value > 0.004;
+  const nie = Q.fog && U.uMist.value > Q.fmin;
   if (nie) {
     matNiebla.uniforms.tDepth.value = D;
     matNiebla.uniforms.uPas.value = Q.fog;
@@ -399,7 +403,7 @@ function renderFrame(dt, nearMask) {
   o.tEx.value = G.ex0.texture;
   o.tDepth.value = D;
   o.uIPz.value.copy(k.uIPz.value);
-  o.uBl.value = OPT.bloom ? 0.12 : 0;
+  o.uBl.value = OPT.bloom ? 0.12 * TR.brillo : 0;
   o.uTm.value = frameN % 97;
   o.uAsp.value = RT.w / RT.h;
   {

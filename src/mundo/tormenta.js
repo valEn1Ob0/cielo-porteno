@@ -106,8 +106,11 @@ function stepStorm(dt) {
   }
   matOut.uniforms.uDrop.value = damp(
     matOut.uniforms.uDrop.value,
-    on && camera.position.y < 1500 ? (P.cam === 1 && state === 'fly' ? 0.55 : 0.22) : 0,
-    2,
+    Math.max(
+      on && camera.position.y < 1500 ? (P.cam === 1 && state === 'fly' ? 0.55 : 0.22) : 0,
+      Math.min(0.8, LENTE.t),
+    ),
+    LENTE.t > 0 ? 9 : 2,
     dt,
   );
 }
@@ -118,6 +121,8 @@ function stepHeat() {
     o.uHeatK.value = 0;
     return;
   }
+  /* la camara ya se movio pero todavia no se dibujo: sin esto el aire caliente sale corrido, encima del avion */
+  camera.updateMatrixWorld();
   const a = t1.set(0, 0, 6).applyQuaternion(P.q).add(P.pos).project(camera),
     ax = a.x,
     ay = a.y,

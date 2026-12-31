@@ -60,6 +60,8 @@ a.xyz+=v*dt;a.w+=dt;if(t==2&&a.y<4.&&v.y<0.){v.y*=-.35;v.xz*=.5;a.y=4.;}b.xyz=v;
       uRes: { value: new THREE.Vector2() },
       uIPz: { value: new THREE.Vector2() },
     },
+    /* las que se estiran segun su velocidad quedan espejadas: sin esto la placa las descarta */
+    side: THREE.DoubleSide,
     transparent: true,
     depthTest: false,
     depthWrite: false,
@@ -67,27 +69,27 @@ a.xyz+=v*dt;a.w+=dt;if(t==2&&a.y<4.&&v.y<0.){v.y*=-.35;v.xz*=.5;a.y=4.;}b.xyz=v;
     blendSrc: THREE.OneFactor,
     blendDst: THREE.OneMinusSrcAlphaFactor,
     blendEquation: THREE.AddEquation,
-    vertexShader: `uniform highp sampler2D p0,p1,p2;varying vec2 vQ;varying vec4 vD;varying float vZ;varying vec3 vWw;
+    vertexShader: `uniform highp sampler2D p0,p1,p2;varying vec2 vQ;varying vec4 vD;varying float vZ,vR;varying vec3 vWw;
 void main(){ivec2 c=ivec2(gl_InstanceID%${FX.W},gl_InstanceID/${FX.W});vec4 a=texelFetch(p0,c,0),d=texelFetch(p2,c,0);if(d.x<=0.||a.w>=d.x){gl_Position=vec4(2.,2.,2.,1.);return;}vec4 b=texelFetch(p1,c,0);float k=a.w/d.x;float t=d.z;vQ=position.xy;vD=vec4(k,t,d.w,a.w);
-float gr=t<.5?1.+k*4.5:t<1.5?1.+k*2.2:t<2.5?1.:t<3.5?1.+k*5.:t<4.5?1.+k*1.5:t<5.5?1.+k*2.5:t<6.5?1.+k*2.:t<7.5?1.:1.+k*5.;float s=d.y*gr;vec4 m=modelViewMatrix*vec4(a.xyz,1.);
-if(t>1.5&&t<2.5||t>6.5&&t<7.5&&false){vec3 vv=mat3(viewMatrix)*b.xyz;vec2 u=normalize(vv.xy+1e-4);float l=clamp(length(vv)*.022,1.,7.);vec2 q=u*position.y*s*l+vec2(-u.y,u.x)*position.x*s;m.xy+=q;}else{float r=d.w*6.28+(d.w-.5)*a.w*.8;float cr=cos(r),sr=sin(r);m.xy+=mat2(cr,sr,-sr,cr)*position.xy*s;}
+float gr=t<.5?1.+k*4.5:t<1.5?1.+k*2.2:t<2.5?1.:t<3.5?1.+k*5.:t<4.5?1.+k*1.5:t<5.5?1.+k*1.7:t<6.5?1.+k*2.:t<7.5?1.:1.+k*5.;float s=d.y*gr;vR=s;vec4 m=modelViewMatrix*vec4(a.xyz,1.);
+if(t>1.5&&t<2.5||t>4.5&&t<5.5){vec3 vv=mat3(viewMatrix)*b.xyz;vec2 u=normalize(vv.xy+1e-4);float l=t<3.?clamp(length(vv)*.022,1.,7.):clamp(length(vv.xy)*.07,1.,2.8);vec2 q=u*position.y*s*l+vec2(-u.y,u.x)*position.x*s;m.xy+=q;}else{float r=d.w*6.28+(d.w-.5)*a.w*.8;float cr=cos(r),sr=sin(r);m.xy+=mat2(cr,sr,-sr,cr)*position.xy*s;}
 vZ=-m.z;vWw=a.xyz;gl_Position=projectionMatrix*m;}`,
     fragmentShader:
       GL_COMMON +
       GL_FOG +
-      `uniform highp sampler3D uN3;uniform sampler2D tDepth;uniform vec2 uRes,uIPz;uniform vec3 uCam,uAmb;varying vec2 vQ;varying vec4 vD;varying float vZ;varying vec3 vWw;
-void main(){float r=length(vQ);if(r>1.)discard;float k=vD.x,t=vD.y;float z=texture2D(tDepth,gl_FragCoord.xy/uRes).r;float sz=uIPz.y/((z*2.-1.)+uIPz.x);sz=abs(sz);float soft=clamp((sz-vZ)/3.,0.,1.);if(soft<=0.)discard;float near=smoothstep(2.,14.,vZ);
+      `uniform highp sampler3D uN3;uniform sampler2D tDepth;uniform vec2 uRes,uIPz;uniform vec3 uCam,uAmb;varying vec2 vQ;varying vec4 vD;varying float vZ,vR;varying vec3 vWw;
+void main(){float r=length(vQ);if(r>1.)discard;float k=vD.x,t=vD.y;float z=texture2D(tDepth,gl_FragCoord.xy/uRes).r;float sz=uIPz.y/((z*2.-1.)+uIPz.x);sz=abs(sz);float soft=clamp((sz-vZ)/3.,0.,1.);if(soft<=0.)discard;float near=smoothstep(2.,14.+vR*1.3,vZ);
 float n=texture(uN3,vec3(vQ*.21+vD.z*7.3,vD.z*3.+vD.w*.06)).g;float b=smoothstep(1.,.25,r+ (n-.5)*1.1);vec3 nrm=vec3(vQ,sqrt(max(0.,1.-r*r)));vec3 ls=mat3(viewMatrix)*uSun;float lt=.55+.45*dot(normalize(nrm),ls);vec3 L=uSunCol*lt*.24+uAmb*1.1;vec3 c=vec3(0.);float a=0.;
 if(t<.5){a=b*(1.-k)*.62*smoothstep(0.,.08,k);c=mix(vec3(.035),vec3(.22),k)*L*2.*a;c+=vec3(3.,.9,.15)*smoothstep(.12,0.,k)*b;}
 else if(t<1.5){float h=1.-k;float e=smoothstep(k*.9,k*.9+.45,b*(.55+n));a=e*.6*h;c=mix(vec3(4.,.7,.08),vec3(26.,13.,4.),h*h*b)*e*h*h+vec3(.03)*a;}
 else if(t<2.5){float f=smoothstep(1.,0.,abs(vQ.x))*smoothstep(1.,.2,abs(vQ.y));c=mix(vec3(6.,1.2,.1),vec3(22.,14.,6.),1.-k)*f*(1.-k);}
 else if(t<3.5){a=b*pow(1.-k,1.3)*.38*smoothstep(0.,.03,k);c=vec3(.92)*L*a;}
 else if(t<4.5){c=mix(vec3(8.,2.,.3),vec3(22.,14.,7.),1.-k)*b*(1.-k);}
-else if(t<5.5){a=b*(1.-k)*.6;c=vec3(.85,.83,.78)*L*a;}
+else if(t<5.5){float g=texture(uN3,vec3(vQ*.5+vD.z*7.3,vD.z*5.+vD.w*.12)).b*.55+texture(uN3,vec3(vQ*1.6+vD.z*3.1,vD.z*9.+vD.w*.2)).a*.45;float u=.21+k*.2+r*.19;a=smoothstep(u,u+.12,g)*smoothstep(1.,.6,r)*(1.-k*k)*.55;c=vec3(.80,.80,.77)*L*(.75+.5*g)*a;}
 else if(t<6.5){a=b*(1.-k)*.3*smoothstep(0.,.15,k);c=vec3(1.)*L*1.1*a;}
-else if(t<7.5){float f=smoothstep(1.,0.,r);c=vec3(30.,18.,8.)*f*f*f*(1.-k*k);}
+else if(t<7.5){float f=smoothstep(1.,0.,r);c=vec3(30.,18.,8.)*f*f*f*(1.-k*k)*mix(1.,mix(.1,1.,smoothstep(8.,70.,vZ)),step(4.,vR));}
 else{a=b*(1.-k)*.45;c=vec3(.5,.43,.33)*L*a;}
-vec3 A=airT(uCam,normalize(vWw-uCam),vZ);c=c*A+skyFog(normalize(vWw-uCam))*(1.-A)*a;float m=soft*near;gl_FragColor=vec4(c*m,a*m);}`,
+vec3 A=airT(uCam,normalize(vWw-uCam),vZ);c=c*A+skyFog(normalize(vWw-uCam))*(1.-A)*a;float m=soft*(t>4.5&&t<6.5?smoothstep(6.,34.,vZ):near);gl_FragColor=vec4(c*m,a*m);}`,
   });
   FX.me = new THREE.Mesh(q, FX.mat);
   FX.me.frustumCulled = false;

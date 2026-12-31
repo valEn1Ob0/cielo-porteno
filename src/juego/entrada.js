@@ -20,6 +20,8 @@ const SET = {
   lo: 'caza',
   inv: false,
   assist: true,
+  salva: true,
+  cine: true,
   comb: true,
   numeral: true,
   hora: 'real',
@@ -37,6 +39,7 @@ const SET = {
   hudm: 'completa',
   voz: true,
   mb: true,
+  estilo: 'natural',
   clouds: true,
   labels: true,
   shake: true,
@@ -45,6 +48,8 @@ const SET = {
 try {
   Object.assign(SET, JSON.parse(localStorage.getItem('cieloporteno') || '{}'));
 } catch (e) {}
+/* desde la 0.12 las dos ayudas de vuelo vienen activas para todos; despues queda lo que cada uno elija */
+if (SET.ver !== 12) Object.assign(SET, { assist: true, salva: true, ver: 12 });
 const saveSet = () => {
   try {
     localStorage.setItem('cieloporteno', JSON.stringify(SET));
@@ -59,6 +64,13 @@ addEventListener('keydown', (e) => {
     } else assign(cap.id, 'kb', e.code);
     return;
   }
+  if (teclaConsola(e) && !(e.key === '/' && !$('consola').hidden && e.target.matches?.('input'))) {
+    e.preventDefault();
+    if (e.repeat) return;
+    if ($('consola').hidden) abrirConsola();
+    else cerrarConsola();
+    return;
+  }
   if (e.target.matches && e.target.matches('input,select') && e.code !== 'Escape') return;
   if (
     state !== 'menu' &&
@@ -69,6 +81,11 @@ addEventListener('keydown', (e) => {
   if (e.repeat) return;
   IN.keys[e.code] = 1;
   IN.src = 'kb';
+  if (SET.cmd?.[e.code] && state === 'fly' && !TU) {
+    e.preventDefault();
+    correr(SET.cmd[e.code], true);
+    return;
+  }
   const a = Object.keys(KB).find((k) => KB[k] === e.code) || KFIX[e.code];
   if (a && !CONT.has(a)) fire(a);
 });
@@ -252,8 +269,10 @@ function readInput(dt) {
   IN.gun = gun;
   IN.lx = clamp(lx, -1, 1);
   IN.ly = clamp(ly, -1, 1);
-  IN.brk = brk;
+  /* sin potencia y pidiendo todavia menos: se abre el freno, sea con mando, teclado o pantalla tactil */
+  IN.brk = brk || (IN.th < -0.9 && P.thr < 0.03);
   IN.look = look;
+  trabarControles();
 }
 let rumT = 0;
 function rumble(s, w, ms) {

@@ -56,7 +56,7 @@ let CARGA = crearCarga('alta');
 function ponerEscalon() {
   const [k, r] = CARGA.pasos[CARGA.i];
   Q = QUAL[k];
-  dynS = r;
+  dynS = TR.res || r;
   resize();
 }
 function empezarCarga(nivel) {

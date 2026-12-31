@@ -3,12 +3,12 @@ export default {
   nombre: 'Misiones y tutorial',
   casos: [
     [
-      'las ocho misiones arrancan, corren y dan medalla',
+      'las nueve misiones arrancan, corren y dan medalla',
       async (p) => {
         const r = await p.evaluate(
           `(() => { const o = []; for (let i = 0; i < MISS.length; i++) { SET.med = {}; startMission(i); palanca(); let mal = ''; for (let k = 0; k < 60 * 25 && !P.dead; k++) { piloto(true); avanzar(1 / 60); if (!Number.isFinite(P.pos.x + P.pos.y + P.spd)) { mal = 'posición inválida'; break; } } const obj = MI.obj; startMission(i); avanzar(0.5); win(100); o.push([MISS[i].id, mal, !!obj, SET.med[MISS[i].id].m]); } clearWorld(); return o; })()`,
         );
-        igual(r.length, 8, 'cantidad');
+        igual(r.length, 9, 'cantidad');
         for (const [id, mal, obj, m] of r) {
           igual(mal, '', id);
           cierto(obj, id + ' no muestra objetivo');

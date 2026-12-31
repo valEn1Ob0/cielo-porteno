@@ -49,7 +49,7 @@ function makeGround(ga, gn) {
     GL_BAKE + `uniform sampler2D uSdf,uCap;uniform highp sampler2DArray uGa,uGn;float gR,gP,gNl;vec3 gN;` + GL_SUB,
     {
       dithering_fragment: GL_WETA,
-      map_fragment: `vec2 suv=vWp.xz/16384.+.5;float sd=texture2D(uSdf,suv).r;if(sd<-1.5)discard;vec2 q=vWp.xz;vec2 cp2=texture2D(uCap,suv).rg;float cap=cp2.r;
+      map_fragment: `crat(vWp.xz);vec2 suv=vWp.xz/16384.+.5;float sd=texture2D(uSdf,suv).r;if(sd<-1.5)discard;vec2 q=vWp.xz;vec2 cp2=texture2D(uCap,suv).rg;float cap=cp2.r;
 vec4 as=texture(uGa,vec3(q/14.,0.));float pud=smoothstep(.5,.66,texture(uGn,vec3(q/47.,3.)).b*.35+texture(uGa,vec3(q/83.,3.)).g*2.4);vec4 nn=texture(uGn,vec3(q/14.,0.));vec3 far=texture(uGa,vec3(q/190.,0.)).rgb;vec3 c=as.rgb*(.8+far*5.)*.95;
 float far2=1.-smoothstep(.4,.6,cp2.g);gNl=0.;if(far2>.003){vec4 su=suburb(q,c,sd);c=mix(c,su.rgb,far2);gNl=su.a*far2;nn=mix(nn,vec4(.5,.5,.88,0.),far2);}
 float shore=smoothstep(6.,3.5,sd)*cap;c=mix(c,texture(uGa,vec3(q/9.,2.)).rgb*.85,shore);nn=mix(nn,texture(uGn,vec3(q/9.,2.)),shore);
@@ -132,7 +132,7 @@ function makeBlocks(ga, gn) {
     GL_BAKE + 'uniform highp sampler2DArray uGa,uGn;varying vec3 vE;float gR,gP;vec3 gN;',
     {
       dithering_fragment: GL_WETA,
-      map_fragment: `vec2 q=vWp.xz;float ty=floor(vE.y+.5);float w=fwidth(vE.x)+.02;float inn=smoothstep(2.3-w,2.3+w,vE.x);float seed=fract(sin(floor(vE.z)*.137)*4375.5);
+      map_fragment: `crat(vWp.xz);vec2 q=vWp.xz;float ty=floor(vE.y+.5);float w=fwidth(vE.x)+.02;float inn=smoothstep(2.3-w,2.3+w,vE.x);float seed=fract(sin(floor(vE.z)*.137)*4375.5);
 vec4 A,N;vec3 gc=texture(uGa,vec3(q/11.,1.)).rgb;gc=mix(gc,vec3(dot(gc,vec3(.4,.5,.1)))*vec3(1.02,1.02,.8),.42)*(.36+dot(texture(uGa,vec3(q/310.,1.)).rgb,vec3(3.2)));gc=mix(gc,gc*vec3(1.25,1.08,.85),smoothstep(.09,.2,texture(uGa,vec3(q/230.,3.)).g)*.3);
 vec4 sw=texture(uGa,vec3(q/9.,2.)),sn=texture(uGn,vec3(q/9.,2.));
 if(ty<.5){vec3 co=vec3(dot(texture(uGa,vec3(q/7.,2.)).rgb,vec3(.34)))*mix(vec3(.62,.57,.50),vec3(.74,.40,.29),step(.72,fract(seed*7.3+floor(texture(uGa,vec3(q/90.,3.)).g*21.)*.37)));co*=.7+2.6*texture(uGa,vec3(q/21.,0.)).r;float gg=.9*smoothstep(.40,.52,texture(uGa,vec3(q/64.+seed,3.)).r*2.2+seed*.22);A.rgb=mix(co,gc*.9,gg);N=mix(texture(uGn,vec3(q/7.,2.)),texture(uGn,vec3(q/11.,1.)),gg);}

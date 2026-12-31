@@ -37,6 +37,65 @@ const MISS = [
     },
   },
   {
+    id: 'demolicion',
+    n: 'Demolición',
+    d: 'Tres torres abandonadas, ya evacuadas, tienen que venirse abajo. Pegales en la base con las bombas guiadas.',
+    gold: 110,
+    silver: 200,
+    wing: false,
+    hora: 'mediodia',
+    clima: 'nubes',
+    cine: true,
+    carga: { msl: 4, gbu: 4 },
+    at: null,
+    setup() {
+      this.L = torresViejas(3);
+      const a = this.L[0],
+        d = V3(a.x - wx(1384), 0, a.z - wz(1000));
+      if (d.lengthSq() < 1) d.set(1, 0, 0);
+      d.normalize();
+      /* arranca lejos, a la altura justa para largar en una picada suave */
+      P.pos.set(a.x + d.x * 1900, 430, a.z + d.z * 1900);
+      lookQ(P.q, d.clone().negate().setY(-0.06), AXU);
+      P.vel.copy(d).multiplyScalar(-130);
+      P.wp = 'gbu';
+      this.rec = 0;
+    },
+    step(dt) {
+      let n = 0,
+        tot = 0,
+        cerca = null,
+        dm = 1e9;
+      for (const t of this.L) {
+        const v = BLQ.v.get(t.i),
+          k = v ? clamp((1 - v.vivos / v.ini) / 0.55, 0, 1) : CITY.D[t.i * 4 + 1] <= 0 ? 1 : 0;
+        tot += k / this.L.length;
+        t.k = k;
+        if (k >= 1) continue;
+        n++;
+        const d = P.pos.distanceTo(t.p);
+        if (d < dm) {
+          dm = d;
+          cerca = t;
+        }
+      }
+      MI.bar = tot;
+      MI.obj = `Demolé las torres abandonadas (quedan ${n})`;
+      OBJ = cerca && { pos: cerca.p, n: 'Torre abandonada' };
+      if (!n) return win();
+      /* sin bombas: el equipo de tierra manda otras, no se corta el juego */
+      if (!P.sto.gbu && !BO.length) {
+        this.rec += dt;
+        if (this.rec > 6) {
+          this.rec = 0;
+          P.sto.gbu = 4;
+          P.msl = Math.max(P.msl, 4);
+          say('Otras cuatro bombas guiadas a bordo', 3);
+        }
+      } else this.rec = 0;
+    },
+  },
+  {
     id: 'escolta',
     n: 'Vuelo 1816',
     d: 'Un avión de línea llega a Aeroparque y lo atacan. Protegelo hasta que toque la pista.',
@@ -270,6 +329,29 @@ const MISS = [
     },
   },
 ];
+/* torres altas, apoyadas en el piso y con cielo alrededor, separadas entre si */
+function torresViejas(n) {
+  const L = [];
+  for (let i = 0; i < CITY.n; i++) {
+    const o = i * 4,
+      h = CITY.D[o + 1],
+      x = CITY.P[o],
+      z = CITY.P[o + 2],
+      w = Math.min(CITY.D[o], CITY.D[o + 2]);
+    if (h < 42 || h > 85 || w < 10 || CITY.P[o + 1] > landH(x, z) + 1) continue;
+    if (Math.hypot(x - wx(1384), z - wz(1000)) > 1500) continue;
+    let libre = 0;
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * 6.283;
+      if (!hitBuilding(x + Math.cos(a) * 45, CITY.P[o + 1] + h * 0.55, z + Math.sin(a) * 45, 6)) libre++;
+    }
+    if (libre >= 6) L.push({ i, x, z, h, p: V3(x, CITY.P[o + 1] + h * 0.28, z), q: libre * 12 + h * 0.4 + w });
+  }
+  L.sort((a, b) => b.q - a.q || a.i - b.i);
+  const S = [];
+  for (const t of L) if (S.length < n && S.every((s) => s.p.distanceTo(t.p) > 380)) S.push(t);
+  return S;
+}
 const MEDN = ['', 'Bronce', 'Plata', 'Oro'],
   mmss = (t) => `${Math.floor(t / 60)}:${d2(Math.floor(t % 60))}`;
 function startMission(i) {
@@ -329,9 +411,10 @@ function win(v) {
   if (P.hp < 30 && md > 1) md--;
   const S_ = SET.med || (SET.med = {}),
     o = S_[m.id] || { m: 0, t: 9e9 };
-  S_[m.id] = { m: Math.max(o.m, md), t: Math.min(o.t, t) };
+  const vale = !hayTrucos();
+  if (vale) S_[m.id] = { m: Math.max(o.m, md), t: Math.min(o.t, t) };
   score += md * 500;
-  if (score > best) best = score;
+  if (vale && score > best) best = score;
   saveSet();
   say('¡Misión cumplida!', 3);
   voz('Misión cumplida', 1);
@@ -339,7 +422,7 @@ function win(v) {
   const nx = MISS[MI.i + 1] ? MI.i + 1 : null;
   endPanel(
     'Misión cumplida',
-    `${m.n} en ${mmss(t)}. Casco ${Math.round(P.hp)}%, ${score} puntos.${m.need ? '' : ` Oro: ${mmss(m.gold)}.`}`,
+    `${m.n} en ${mmss(t)}. Casco ${Math.round(P.hp)}%, ${score} puntos.${m.need ? '' : ` Oro: ${mmss(m.gold)}.`}${vale ? '' : ' Con trucos de la consola la medalla no se guarda.'}`,
     md,
     nx === null ? null : () => startMission(nx),
   );

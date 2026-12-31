@@ -96,6 +96,7 @@ function makeTrees() {
     cg = cardTree(),
     lt = leafTex();
   G.tree = [];
+  G.arb = { g: cg, t: lt };
   const VT = 'attribute vec4 iT;attribute vec3 iK;uniform float uT;',
     SW = `vec3 sway=vec3(sin(uT*1.3+iT.x*.3),0.,cos(uT*1.1+iT.z*.3))*.035*iT.w*max(position.y,0.);`,
     TP = `float n1=sin(iT.x*1.7+position.x*4.1)*sin(iT.z*2.3+position.z*3.7+position.y*5.);vec3 transformed=position*(1.+n1*.3)*vec3(iT.w,iT.w*.86,iT.w)*.98+iT.xyz+vec3(0.,iT.w*1.42,0.);`,
@@ -103,6 +104,8 @@ function makeTrees() {
   const LITT =
       'reflectedLight.indirectDiffuse*=mix(.45,1.1,smoothstep(-1.,.7,vN0.y));reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*.10*pow(max(dot(-normalize(vViewPosition),directionalLights[0].direction)*.5+.5,0.),4.)*bk;{vec3 Ls=directionalLights[0].direction,Vs=normalize(vViewPosition);float tr=pow(clamp(dot(Vs,-normalize(Ls+normal*.35)),0.,1.),3.),gr=.35+.65*smoothstep(-.6,.9,vN0.y);reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.35,1.3,.42)*directionalLights[0].color*tr*gr*.32*HOJA*(1.-texture2D(uBake,vWp.xz/16384.+.5).r);}',
     BASE = 'vec3(pow(vK,vec3(2.2)))';
+  /* lo que queda entre la camara y el avion se deshace en puntos, para que un arbol nunca tape la vista */
+  const CERCA = `{float vc=length(vViewPosition);if(vc<17.&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>smoothstep(4.,17.,vc))discard;}`;
   const m = new THREE.MeshStandardMaterial({ roughness: 0.95 });
   m.userData.u = { uGa: { value: G.ga } };
   patch(
@@ -112,7 +115,7 @@ function makeTrees() {
     { begin_vertex: TP + 'vWp=transformed;vK=iK;vN0=position;', beginnormal_vertex: 'vec3 objectNormal=position;' },
     GL_BAKE + 'varying vec3 vK,vN0;uniform highp sampler2DArray uGa;',
     {
-      map_fragment: `float lf=texture(uGa,vec3(vWp.xz/3.+vWp.y*.31,1.)).g*4.5;diffuseColor.rgb=${BASE}*(.2+lf*1.25)*mix(.55,1.15,smoothstep(-1.,1.,vN0.y));`,
+      map_fragment: `${CERCA}float lf=texture(uGa,vec3(vWp.xz/3.+vWp.y*.31,1.)).g*4.5;diffuseColor.rgb=${BASE}*(.2+lf*1.25)*mix(.55,1.15,smoothstep(-1.,1.,vN0.y));`,
       normal_fragment_maps:
         'normal=normalize(normal+(vec3(texture(uGa,vec3(vWp.xy/2.6,1.)).g,texture(uGa,vec3(vWp.zy/2.6,1.)).g,.12)-.12)*3.);',
       lights_fragment_end: GL_LIT,
@@ -132,7 +135,7 @@ function makeTrees() {
     },
     GL_BAKE + 'uniform sampler2D tL;varying vec3 vK,vN0;varying vec2 vU;varying float vA;',
     {
-      map_fragment: `vec4 L=texture2D(tL,vU);if(vA>.5){if(L.a<.42)discard;diffuseColor.rgb=${BASE}*(.35+L.r*1.3)*mix(.5,1.2,smoothstep(-1.,1.,vN0.y));}else diffuseColor.rgb=vec3(.09,.065,.045);`,
+      map_fragment: `${CERCA}vec4 L=texture2D(tL,vU);if(vA>.5){if(L.a<.42)discard;diffuseColor.rgb=${BASE}*(.35+L.r*1.3)*mix(.5,1.2,smoothstep(-1.,1.,vN0.y));}else diffuseColor.rgb=vec3(.09,.065,.045);`,
       normal_fragment_begin: 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;float faceDirection=1.;',
       normal_fragment_maps: '',
       lights_fragment_end: GL_LIT,

@@ -2,6 +2,43 @@
 
 ## 0.12.0, sin fecha
 
+- Aviones nuevos por fuera y por dentro: los dos que se pilotean y los rivales son modelos detallados, con cabinas de verdad y relojes que marcan.
+- El avión se rompe en pedazos: según dónde y cómo pega se parte en alas, fuselaje, motores y chapas que ruedan, arden y quedan en el lugar. También los rivales.
+- Los misiles arrancan paneles y puntas de ala que salen volando, y el agujero queda.
+- El tren de aterrizaje se pliega con sus bisagras y compuertas, en el orden de cada avión.
+- Consola de comandos: más de cincuenta, de gráficos, física, avión, lugares, entorno, destrucción, armas, rivales y diversión. Se abre con la tecla a la izquierda del 1, con la barra o desde Pausa, y también se maneja con botones. Con trucos activos no se guardan récords ni medallas.
+- Cuando te dañan aparece la silueta del avión con cada parte pintada según su estado, y suena una alarma en la cabina.
+- El cañón tiene más cuerpo, el tren traba con un golpe y las explosiones fuertes ya no raspan.
+- Fuera del asfalto el avión levanta tierra, se sacude y frena mucho más.
+- El aire caliente de los motores ya no deforma el avión visto de costado, y las explosiones cercanas no tapan la pantalla.
+- Las dos ayudas de vuelo vienen activas y están primeras en Ajustes.
+- Tutorial: cada paso habilita sus controles y los siguientes quedan bloqueados. El tercero enseña a acelerar y a frenar. Si el aterrizaje sale mal, por irse de la pista o tocar afuera, se explica por qué y se repite solo.
+- Misión nueva, Demolición: tres torres abandonadas para tirar abajo con bombas guiadas.
+- Cámara de derrumbes: cuando se viene abajo algo grande, la imagen va a mirarlo y el avión sube solo. Se apaga en Ajustes.
+- Ayuda para no chocar: nivela y tira a último momento. Empujar el stick a fondo la anula, y se apaga en Ajustes.
+- Los rivales te iluminan con el radar antes de tirar, y una flecha muestra de dónde viene cada misil.
+- Pantalla más clara: números y textos con borde oscuro, un solo aviso a la vez, mensajes al pie y guía de aterrizaje arriba del avión.
+- Radar con flechas rojas para los rivales.
+- Tutorial con cielo despejado, barra de avance y carteles que dicen cuándo frenar y con qué botón.
+- La torre ya no da órdenes que se contradicen.
+- Al aterrizar se frena mucho más rápido: alcanza con mantener el botón de bajar potencia.
+- El cursor se esconde al volar, y los nombres de lugares ya no se escriben sobre el tablero.
+- La cámara ya no se mete en el agua ni queda tapada por los árboles.
+- Cabina con piso, horizonte de tormenta sin franja blanca y nubes que no encandilan por dentro.
+- El tren y los choques en el agua se oyen más, y entre edificios hay más eco.
+- Las nubes cuestan menos en alta y ultra.
+- Las torres se quiebran en el aire al caer, en vez de voltearse enteras.
+- El agua salpica en serio, con columna, corona y gotas. También se ven las chispas de las explosiones, que por un error no aparecían nunca.
+- El lente ya no queda mojado después de reaparecer.
+- Más viento con la velocidad, y bengalas y freno que se oyen por encima del motor.
+- Destrucción por bloques: cada edificio se rompe justo donde le pegás, con el agujero, los pisos y los ambientes a la vista.
+- Lo que se queda sin apoyo se cae entero, golpea lo que tiene al lado y se parte contra el piso. Una torre sin base se viene abajo sobre las vecinas.
+- Se puede volar por adentro de los agujeros, y los misiles y las balas también pasan.
+- Los hitos, como el Obelisco y la Casa Rosada, se rompen por partes y no de una sola vez.
+- Las autopistas se cortan por tramos: si cae un pilar, se cae lo que sostenía, con los autos que estaban arriba.
+- Las bombas dejan cráteres, voltean y queman árboles, y hacen volar los autos.
+- Pasar rasante a velocidad supersónica rompe los vidrios.
+- La repetición muestra los derrumbes para atrás y para adelante.
 - Niebla volumétrica baja, más densa sobre el río y con el sol bajo, y un clima nuevo: Niebla.
 - El río refleja la ciudad, los barcos y los aviones con un reflejo planar, en calidad alta y ultra.
 - Cáusticas: el sol que rebota en el agua dibuja en muros, puentes y cascos, y sobre el fondo de la orilla.
@@ -9,6 +46,12 @@
 - La luz atraviesa las hojas de los árboles y las crestas de las olas cuando el sol está detrás.
 - Brillo de borde en los aviones a contraluz.
 - Ya no hay rayas de calle pintadas sobre el agua.
+- Choque nuevo contra el agua: el avión rebota si entra rasante o levanta una columna si entra de punta, flota sobre las olas, se llena y se hunde, con espuma, ondas y restos a flote.
+- Mapa de espuma: los barcos, las lanchas y los aviones que pasan rozando dejan su estela marcada en el río.
+- El viento levanta el oleaje, y cada barco se mueve con las olas según su tamaño.
+- Ocho estilos de color para volar, en Ajustes. El modo foto suma Vivo y Frío.
+- En Windows, los efectos apagados ya no gastan: la placa se saltea las cuentas que no hacen falta.
+- Botón para medir el rendimiento en el informe de problemas, y aviso si el navegador dibuja sin la placa de video.
 
 ## 0.11.0, 28 de diciembre de 2026
 

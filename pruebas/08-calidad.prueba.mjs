@@ -48,6 +48,18 @@ export default {
       },
     ],
     [
+      'medir el rendimiento da un número por calidad y deja todo como estaba',
+      async (p) => {
+        const r = await p.evaluate(
+          `(async () => { SET.q = 'baja'; apply(); start('libre'); palanca(); avanzar(0.2); const foto = () => [Object.keys(QUAL).find((k) => QUAL[k] === Q), dynS, OPT.clouds, OPT.bloom, camera.position.x, RT.w].join(); const a = foto(); let av = 0; await medirRendimiento((k) => (av = k)); return [a === foto(), av, MED.on, informe()]; })()`,
+        );
+        igual([r[0], r[2]], [true, false], 'estado después de medir');
+        cierto(/baja \d+,\d · media \d+,\d · alta \d+,\d · ultra \d+,\d/.test(r[3]), 'faltan las cuatro calidades');
+        cierto(/en ultra: nubes \d+,\d · niebla/.test(r[3]), 'falta el peso de cada efecto');
+        cierto(/sin la placa de video/.test(r[3]), 'no avisa que dibuja sin placa de video');
+      },
+    ],
+    [
       'el informe trae el ritmo del vuelo y lo que tardó la carga',
       async (p) => {
         const r = await p.evaluate(

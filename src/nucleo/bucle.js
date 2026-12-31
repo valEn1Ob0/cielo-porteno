@@ -58,6 +58,7 @@ function update(dt) {
       T += dt;
       U.uT.value = T;
       stepEject(dt);
+      stepAgua(dt);
       stepWing(dt);
       stepCamera(dt);
       stepEnemies(dt);
@@ -66,9 +67,10 @@ function update(dt) {
       stepTanker(dt);
       stepGun(dt);
       stepDebris(dt);
+      stepRestos(dt);
       stepDestr(dt);
       stepWorld(dt);
-      if (T < REC.td + (P.ej ? 9 : 6)) recTick();
+      if (T < REC.td + 10) recTick();
     }
     if (IN.ev.time) addHours(1);
     IN.ev = {};
@@ -98,14 +100,14 @@ function update(dt) {
   }
   if (IN.ev.time) {
     addHours(1);
-    say(`Adelantaste el reloj a las ${clockText().h.slice(0, 5)}`, 2.5);
+    say(`Adelantaste el reloj a las ${clockText().h.slice(0, 5)}`, 2.5, 'reloj');
   }
   if (IN.ev.wx) {
     const L = Object.keys(WXM),
       m = L[(L.indexOf(WX.mode) + 1) % L.length];
     setWeather(m, true);
     stepSky(0, true);
-    say('Clima: ' + m, 2.5);
+    say('Clima: ' + m, 2.5, 'clima');
   }
   if (IN.ev.hud) hudOn = !hudOn;
   if (IN.ev.labels) {
@@ -120,7 +122,7 @@ function update(dt) {
   }
   if (IN.ev.gear && !P.gnd && !P.dead) {
     P.gearOn = !P.gearOn;
-    say(P.gearOn ? 'Tren abajo' : 'Tren arriba', 2);
+    say(P.gearOn ? 'Tren abajo' : 'Tren arriba', 2, 'tren');
     ev('tren');
   }
   if (IN.ev.restart) {
@@ -132,6 +134,7 @@ function update(dt) {
   if (!P.dead) {
     for (let i = 0; i < n && !P.dead; i++) flight(h);
   }
+  stepTrucos(dt);
   if (!P.dead) stepTanker(dt);
   if (!P.dead) {
     stepDamage(dt);
@@ -139,7 +142,10 @@ function update(dt) {
   if (!P.dead) {
     targeting(dt);
     jetFx(dt);
-  } else stepEject(dt);
+  } else {
+    stepEject(dt);
+    stepAgua(dt);
+  }
   stepWing(dt);
   stepGun(dt);
   stepMissiles(dt);
@@ -147,13 +153,14 @@ function update(dt) {
   stepFlares(dt);
   stepEnemies(dt);
   stepDebris(dt);
+  stepRestos(dt);
   stepDestr(dt);
   stepGT(dt);
   stepWorld(dt);
   stepMission(dt);
   if (TU) stepTut(dt);
   stepCamera(dt);
-  if (!P.dead || !REC.td || T < REC.td + (P.ej ? 9 : 6)) recTick();
+  if (!P.dead || !REC.td || T < REC.td + 10) recTick();
   hitMark -= dt;
   P.hurt = Math.max(0, P.hurt - dt * 1.4);
   G.sunOcc = false;
@@ -174,13 +181,16 @@ function tick(now) {
   let dt = Math.min(real / 1000, 0.1);
   last = now;
   if (dt <= 0) dt = 0.016;
+  if (MED.on) return;
   if (DIAG.gpu || DIAG.roto) {
     protegido('mando', () => readInput(dt));
     if (IN.ev.ok) document.activeElement?.click?.();
     IN.ev = {};
     return;
   }
-  protegido('juego', () => update(dt));
+  /* camara lenta o rapida de la consola */
+  const ritmo = state === 'fly' || state === 'dead' ? TR.tiempo : 1;
+  protegido('juego', () => update(Math.min(dt * ritmo, 0.14)));
   protegido('imagen', () => dibujar(dt, now));
   finCuadro();
   fpsN++;
@@ -210,7 +220,13 @@ function dibujar(dt, now) {
   }
   stepFX(state === 'pause' || state === 'rep' || state === 'foto' ? 0 : dt);
   stepCockpit(dt);
+  /* de lejos los aviones estacionados son un punto: no vale la pena dibujarlos */
+  G.estac.visible = Math.hypot(camera.position.x - CV.x, camera.position.z - CV.z) < 1100;
   stepHeat();
+  stepOndas();
+  stepEspuma();
+  stepCrateres();
+  stepArboles();
   renderFrame(
     dt,
     state === 'foto'
@@ -225,7 +241,7 @@ function dibujar(dt, now) {
               ? G.ckLow
                 ? 4
                 : 17
-              : P.cam === 2
+              : P.cam === 2 || CINE.on
                 ? 0.5
                 : 34,
   );

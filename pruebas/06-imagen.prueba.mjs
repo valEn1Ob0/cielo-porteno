@@ -50,6 +50,29 @@ export default {
       },
     ],
     [
+      'la espuma queda detrás del barco y no adelante',
+      async (p) => {
+        const r = await p.evaluate(
+          `(() => { setWeather('nubes', true); setClock('mediodia'); start('libre'); palanca(); P.pos.y = 1500; avanzar(0.1); const s = SHIPS[1], q = {}; barcoEn(s, T, q); camera.position.set(q.x + 60, 50, q.z + 60); camera.lookAt(q.x, 0, q.z); stepEspuma(); const w = ESM.rt.width, d = new Uint8Array(4), lee = (a) => { const x = q.x + q.fx * a * s.L, z = q.z + q.fz * a * s.L; R3.readRenderTargetPixels(ESM.rt, Math.floor(((x - ESM.u.x) * ESM.u.z + 0.5) * w), Math.floor(((z - ESM.u.y) * ESM.u.z + 0.5) * w), 1, 1, d); return d[0]; }; const o = [lee(-0.7), lee(-1.6), lee(0.8)]; camera.position.y = 3000; stepEspuma(); return [...o, ESM.u.w]; })()`,
+        );
+        cierto(r[0] > 90 && r[1] > 40, `espuma detrás: ${r[0]} y ${r[1]} de 255`);
+        cierto(r[0] > r[1], 'la espuma no se apaga con la distancia');
+        igual([r[2], r[3]], [0, 0], 'espuma adelante, y mapa apagado desde muy alto');
+      },
+    ],
+    [
+      'el estilo de color cambia la imagen y vuelve al salir de una foto',
+      async (p) => {
+        const r = await p.evaluate(
+          `(() => { const color = () => { const o = retrato().puntos; let s = 0; for (let i = 0; i < o.length; i += 4) s += Math.max(o[i], o[i + 1], o[i + 2]) - Math.min(o[i], o[i + 1], o[i + 2]); return s / (o.length / 4); }; const poner_ = (e) => { SET.estilo = e; apply(); return color(); }; const n = poner_('natural'), b = poner_('byn'), v = poner_('vivo'); avanzar(1); setPause(true); fotoOn('pausa'); $('f-filtro').value = 'byn'; fotoSet(); const f = matOut.uniforms.uFo.value.x; fotoOff(true); const d = matOut.uniforms.uFo.value.x; clearWorld(); const n2 = poner_('natural'); return [n, b, v, f, d, n2]; })()`,
+        );
+        entre(r[1], 0, 3, 'color en blanco y negro');
+        cierto(r[2] > r[0] * 1.1, `vivo ${r[2].toFixed(1)}, natural ${r[0].toFixed(1)}`);
+        igual([r[3], r[4]], [0, 1.32], 'saturación en la foto y al volver');
+        entre(Math.abs(r[5] - r[0]), 0, 2, 'natural queda como antes');
+      },
+    ],
+    [
       'las tres cámaras muestran algo',
       async (p) => {
         const r = await p.evaluate(

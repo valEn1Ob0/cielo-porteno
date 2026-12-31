@@ -97,6 +97,7 @@ function pilot(e, des, thr, k, dt) {
   e.sp = e.vel.length();
   e.n = e.fd.n;
 }
+const PO_ = { ab: [0, 0], pow: [0.95, 0.95], h: 0 };
 const ND_ = noDmg(),
   OI_ = { inf: 1, agl: 99 };
 function spawnE(kind, pos, dir, o = {}) {
@@ -104,6 +105,7 @@ function spawnE(kind, pos, dir, o = {}) {
     m = buildBandit(kind),
     f = dir.clone().normalize();
   scene.add(m.grp);
+  m.grp.visible = true;
   const e = {
     k: kind,
     K,
@@ -178,15 +180,31 @@ function downed(e, mate) {
     if (!pr && WM && !WM.dead && Math.random() < 0.5)
       radio('Dos', ['Buen tiro, Uno', 'Lo vi caer', 'Confirmado, cayó'][(Math.random() * 3) | 0]);
   }
-  boom(e.pos, 1.1, e.vel);
+  boom(e.pos, e.golpe ? 1.2 : 0.8, e.vel);
   throwDebris(e.pos, e.vel, 9);
+  caeRoto(e, e.m, e.golpe ? Math.round(rnd(6, 9)) : Math.round(rnd(2, 4)));
   voz('Blanco destruido', 1);
   ev('baja');
   if (P.tgt === e) {
     P.tgt = null;
     P.lock = 0;
   }
-  e.spin = (Math.random() - 0.5) * 7;
+}
+/* un avion derribado se parte en el aire; lo mas grande sigue cayendo en llamas y explota contra el piso */
+function caeRoto(e, m, n) {
+  m.grp.updateMatrixWorld(true);
+  e.roto = romperAvion(m, { p: e.pos.clone(), q: e.q.clone(), v: e.vel.clone(), w: V3(rnd(2), rnd(1), rnd(3)), golpe: e.golpe || e.pos.clone().add(V3(rnd(3), rnd(1), rnd(3))), aire: true, partes: n, fza: e.golpe ? 30 : 12 }); // prettier-ignore
+  e.roto.caia = true;
+  m.grp.visible = false;
+}
+/* true cuando ya no hace falta seguirlo */
+function sigueRoto(e, max) {
+  while (e.roto.sigue) e.roto = e.roto.sigue;
+  if (!e.roto.fin) {
+    e.pos.copy(e.roto.p);
+    e.vel.copy(e.roto.v);
+  }
+  return e.roto.fin || e.roto.golpes > 0 || !!e.roto.moj || e.wt > max;
 }
 function stepEnemies(dt) {
   let atk = 0;
@@ -196,22 +214,7 @@ function stepEnemies(dt) {
     e.hitT = (e.hitT || 0) - dt;
     if (e.dead) {
       e.wt += dt;
-      e.vel.y -= GRAV * dt;
-      e.vel.multiplyScalar(1 - 0.08 * dt);
-      e.pos.addScaledVector(e.vel, dt);
-      q1.setFromAxisAngle(AXF, e.spin * dt);
-      e.q.multiply(q1);
-      e.m.grp.position.copy(e.pos);
-      e.m.grp.quaternion.copy(e.q);
-      for (let k = 0; k < 2; k++) {
-        emit(1, e.pos.x, e.pos.y, e.pos.z, e.vel.x * 0.3, e.vel.y * 0.3, e.vel.z * 0.3, 0.5, 1.6);
-        emit(0, e.pos.x, e.pos.y, e.pos.z, e.vel.x * 0.12, e.vel.y * 0.12, e.vel.z * 0.12, 4, 1.7);
-      }
-      const g = groundH(e.pos.x, e.pos.z);
-      if (e.pos.y < g || (e.pos.y < 160 && hitBuilding(e.pos.x, e.pos.y, e.pos.z, 1)) || e.wt > 14) {
-        boom(e.pos, 1.5);
-        throwDebris(e.pos, V3(0, 30, 0), 6);
-        if (coastDist(e.pos.x, e.pos.z) < 0) splash(e.pos, 2);
+      if (sigueRoto(e, 14)) {
         scene.remove(e.m.grp);
         E.splice(i, 1);
       }
@@ -221,6 +224,7 @@ function stepEnemies(dt) {
     e.gcd -= dt;
     e.mcd -= dt;
     e.fcd -= dt;
+    e.apu = Math.max(0, (e.apu || 0) - dt);
     const FO = typeof e.foe === 'object' ? (e.foe.dead ? P : e.foe) : e.foe === 'w' && WM && !WM.dead ? WM : P,
       big = FO.r || 0;
     t2.copy(FO.pos).sub(e.pos);
@@ -292,11 +296,25 @@ function stepEnemies(dt) {
         e.bur = 0.55;
         e.gcd = 3.1 - SET.dif * 0.6;
       }
-      if (off > 0.95 && d > (big ? 450 : 650) && d < 2700 && e.mcd <= 0 && !MS.some((m) => !m.own && m.tgt === FO)) {
+      const tiro =
+        !TR.pacificos &&
+        off > 0.95 &&
+        d > (big ? 450 : 900) &&
+        d < 2700 &&
+        e.mcd <= 0 &&
+        !MS.some((m) => !m.own && m.tgt === FO);
+      /* antes de tirarle al jugador lo ilumina un rato con el radar: hay tiempo de virar */
+      if (tiro && FO === P && e.apu < 2.6 - SET.dif * 0.6) {
+        e.apu += dt * 2;
+        if ((e.pip = (e.pip || 0) - dt) < 0) {
+          e.pip = 0.42;
+          beep(1250, 0.05, 0.05, 0, 'square');
+        }
+      } else if (tiro) {
+        e.apu = 0;
         e.mcd = (big ? 11 : 17) - SET.dif * 2.5;
         launch(e.pos.clone().addScaledVector(e.f, 7), e.vel, e.q, FO, 0);
         if (FO === P) {
-          say(`¡Misil! ${hint('flare')}: bengalas, y virá`, 2.5);
           voz('¡Misil! ¡Misil!', 2);
         } else if (FO === WM) radio('Dos', 'Misil encima, rompo');
         else say(`Misil contra ${FO.name}`, 2.5);
@@ -342,14 +360,15 @@ function stepEnemies(dt) {
     e.m.grp.position.copy(e.pos);
     e.m.grp.quaternion.copy(e.q);
     const ab = e.fd.ab[0];
-    e.m.dm.uJI.value.copy(e.m.body.matrixWorld).invert();
     e.m.dm.uEmb.value = Math.max(0, e.m.dm.uEmb.value - dt * 0.3);
     if (e.n > 5.4 && e.pos.y < 3000 && Math.random() < dt * 40)
       emit(6, e.pos.x, e.pos.y + 0.8, e.pos.z, e.vel.x * 0.75, e.vel.y * 0.75, e.vel.z * 0.75, 0.2, 0.9);
-    e.m.pl.forEach((p) => {
-      p.material.uniforms.p.value = 0.05 + ab;
-      p.scale.z = 1.6 + ab * 4.4;
-    });
+    PO_.ab[0] = PO_.ab[1] = ab;
+    PO_.de = e.fd.de;
+    PO_.da = e.fd.da;
+    PO_.dr = e.fd.dr;
+    poseJet(e.m, PO_);
+    verAvion(e.m, e.pos);
     if (e.hp < K.hp * 0.45) emit(0, e.pos.x, e.pos.y, e.pos.z, e.vel.x * 0.1, e.vel.y * 0.1, e.vel.z * 0.1, 2, 0.8);
     if (e.n > 4 && Math.random() < dt * 45)
       for (const s of [-1, 1]) {

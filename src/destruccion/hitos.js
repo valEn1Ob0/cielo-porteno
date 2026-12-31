@@ -1,232 +1,256 @@
-/* --- hitos y barcos: cada pieza cae por su cuenta --- */
-function hitLM(k, dmg, p) {
+/* ===== Hitos por bloques, y barcos que se hunden =====
+   Un hito esta hecho de muchas piezas con forma propia. Al primer golpe se calcula que bloques ocupa cada una, pero cada
+   pieza sigue dibujandose con su forma original hasta que pierde alguno: recien ahi pasa a verse en bloques. */
+function hitLM(k, dmg, p, rc = 0) {
+  const w = BLQ.v.get(k);
+  if (w) return rc ? romper(w, p, rc, clamp(dmg / 120, 0.3, 1.5)) : balaB(w, p, dmg);
   const L = LMD[k];
   if (!L || L.dead) return;
+  if (!L.ship) {
+    const v = volumenLM(k);
+    if (v) rc ? romper(v, p, rc, clamp(dmg / 120, 0.3, 1.5)) : balaB(v, p, dmg);
+    return;
+  }
   L.hp = (L.hp ?? L.mx) - dmg;
   if (L.hp < L.mx * 0.6 && !L.f1) {
     L.f1 = 1;
     blaze(p.clone(), 1, 50);
   }
-  if (L.hp <= 0) crumble(k, p);
+  if (L.hp <= 0) hundir(k, p);
 }
-function crumble(k, p) {
-  const L = LMD[k];
-  L.dead = 1;
-  DES.n++;
-  const y0 = L.y,
-    pc = [];
-  for (const q of L.pc) {
-    const at = q.g.attributes.position;
-    q.o0 = q.o0 || at.array.slice(q.s * 3, (q.s + q.n) * 3);
-    if (!q.c) {
-      let a = [1e9, 1e9, 1e9],
-        b = [-1e9, -1e9, -1e9];
-      for (let i = 0; i < q.o0.length; i += 3)
-        for (let j = 0; j < 3; j++) {
-          a[j] = Math.min(a[j], q.o0[i + j]);
-          b[j] = Math.max(b[j], q.o0[i + j]);
-        }
-      q.c = a.map((v, j) => (v + b[j]) / 2);
-      q.e = a.map((v, j) => b[j] - v);
-      q.b = a[1];
-      q.tp = b[1];
+/* triangulos de cada pieza, una sola vez */
+function triPiezas() {
+  if (triPiezas.ok) return;
+  triPiezas.ok = 1;
+  const por = new Map();
+  for (const k in LMD)
+    for (const q of LMD[k].pc) {
+      q.tri = [];
+      (por.get(q.g) || por.set(q.g, []).get(q.g)).push(q);
     }
-    if (q.tp > y0 + 1.7) pc.push(q);
+  for (const [g, l] of por) {
+    l.sort((a, b) => a.s - b.s);
+    const I = g.index.array;
+    for (let i = 0; i < I.length; i += 3) {
+      let a = 0,
+        b = l.length - 1;
+      while (a < b) {
+        const m = (a + b + 1) >> 1;
+        l[m].s <= I[i] ? (a = m) : (b = m - 1);
+      }
+      const q = l[a];
+      if (I[i] >= q.s && I[i] < q.s + q.n) q.tri.push(I[i], I[i + 1], I[i + 2]);
+    }
   }
-  const hi = Math.max(...pc.map((q) => q.tp)) - y0,
-    wd = L.r,
-    tilt = !L.ship && hi > 24 && hi > wd * 2.6,
-    a = Math.atan2(p.z - L.z, p.x - L.x) + rnd(0.4);
-  for (const q of pc) {
-    q.t0 = L.ship
-      ? 0
-      : Math.random() * 0.7 + Math.hypot(q.c[0] - p.x, q.c[2] - p.z) * 0.022 + (tilt ? 0 : (q.b - y0) * 0.012);
-    q.vy = 0;
-    q.y = 0;
-    q.an = 0;
-    q.w = rnd(1.5) / (1 + Math.max(...q.e) * 0.12);
-    q.ax = V3(rnd(), rnd(0.3), rnd()).normalize();
-    q.fin = 0;
-    q.pile = rnd(0.1, 1.7);
+}
+function medirPieza(q) {
+  const at = q.g.attributes.position;
+  q.o0 = q.o0 || at.array.slice(q.s * 3, (q.s + q.n) * 3);
+  if (q.a) return;
+  const a = [1e9, 1e9, 1e9],
+    b = [-1e9, -1e9, -1e9];
+  for (let i = 0; i < q.o0.length; i += 3)
+    for (let j = 0; j < 3; j++) {
+      a[j] = Math.min(a[j], q.o0[i + j]);
+      b[j] = Math.max(b[j], q.o0[i + j]);
+    }
+  q.a = a;
+  q.b = b;
+}
+/* explanadas, baldosas y canteros: son piso, no se levantan en bloques */
+const baldosa = (q, L) =>
+  q.b[1] < L.y + 0.8 ||
+  (q.b[1] < L.y + 2.4 && Math.min(q.b[0] - q.a[0], q.b[2] - q.a[2]) > 9 * (q.b[1] - Math.max(q.a[1], L.y)));
+function volumenLM(k) {
+  const L = LMD[k];
+  triPiezas();
+  const pz = L.pc,
+    a = [1e9, 1e9, 1e9],
+    b = [-1e9, -1e9, -1e9];
+  for (const q of pz) {
+    medirPieza(q);
+    if (baldosa(q, L)) continue;
+    for (let j = 0; j < 3; j++) {
+      a[j] = Math.min(a[j], q.a[j]);
+      b[j] = Math.max(b[j], q.b[j]);
+    }
   }
-  DES.lm.push({ k, L, pc, t: 0, tilt, ta: 0.02, tw: 0.06, dx: Math.cos(a), dz: Math.sin(a), hi, y0 });
+  if (b[1] < a[1]) return null;
+  a[1] = Math.max(a[1], L.y - 1);
+  const D = [0, 1, 2].map((j) => b[j] - a[j]),
+    cs = clamp(Math.cbrt((D[0] * D[1] * D[2]) / 15000), 0.85, 4),
+    n = D.map((d) => clamp(Math.ceil(d / cs), 1, 90)),
+    v = nuevoVolumen(k, [...D, 0.37], [150, 145, 135, 10], n, (a[0] + b[0]) / 2, a[1], (a[2] + b[2]) / 2, 0),
+    X = n[0],
+    Z = n[2];
+  v.col = new Int32Array(v.o.length);
+  v.own = new Int16Array(v.o.length).fill(-1);
+  v.pz = pz.map(() => ({ rota: 0, n: 0, an: [] }));
+  pz.forEach((q, h) => {
+    if (baldosa(q, L)) return;
+    /* por cada columna de la grilla, donde entra y donde sale de la pieza */
+    const cols = new Map(),
+      A = q.o0,
+      s = q.s,
+      C = q.g.attributes.color,
+      cc = [0, 1, 2].map((j) => Math.round(255 * Math.pow(clamp(C ? C.array[s * 3 + j] : 0.5, 0, 1), 1 / 2.2)));
+    for (let t = 0; t < q.tri.length; t += 3) {
+      const e = [0, 1, 2].map((j) => (q.tri[t + j] - s) * 3),
+        x = e.map((i) => A[i] - a[0]),
+        y = e.map((i) => A[i + 1]),
+        z = e.map((i) => A[i + 2] - a[2]),
+        det = (z[1] - z[2]) * (x[0] - x[2]) + (x[2] - x[1]) * (z[0] - z[2]);
+      if (Math.abs(det) < 1e-7) continue;
+      const i0 = Math.max(0, Math.floor(Math.min(...x) / v.c[0] - 0.5)),
+        i1 = Math.min(X - 1, Math.ceil(Math.max(...x) / v.c[0])),
+        k0 = Math.max(0, Math.floor(Math.min(...z) / v.c[2] - 0.5)),
+        k1 = Math.min(Z - 1, Math.ceil(Math.max(...z) / v.c[2]));
+      for (let j = k0; j <= k1; j++)
+        for (let i = i0; i <= i1; i++) {
+          const px = (i + 0.5013) * v.c[0],
+            pz_ = (j + 0.5017) * v.c[2],
+            u = ((z[1] - z[2]) * (px - x[2]) + (x[2] - x[1]) * (pz_ - z[2])) / det,
+            w = ((z[2] - z[0]) * (px - x[2]) + (x[0] - x[2]) * (pz_ - z[2])) / det;
+          if (u < 0 || w < 0 || u + w > 1) continue;
+          const c = i + j * X;
+          (cols.get(c) || cols.set(c, []).get(c)).push(u * y[0] + w * y[1] + (1 - u - w) * y[2]);
+        }
+    }
+    for (const [c, ys] of cols) {
+      ys.sort((m, o) => m - o);
+      for (let e = 0; e + 1 < ys.length; e += 2)
+        for (
+          let y = Math.max(0, Math.round((ys[e] - a[1]) / v.c[1]));
+          y <
+          Math.min(n[1], Math.max(Math.round((ys[e + 1] - a[1]) / v.c[1]), Math.round((ys[e] - a[1]) / v.c[1]) + 1));
+          y++
+        ) {
+          const i = c + y * X * Z;
+          if (v.o[i]) continue;
+          v.o[i] = 1;
+          v.own[i] = h;
+          v.pz[h].n++;
+          v.col[i] = (cc[0] << 16) | (cc[1] << 8) | cc[2];
+        }
+    }
+  });
+  for (let i = 0; i < v.o.length; i++) if (v.o[i]) v.vivos++;
+  if (v.vivos < 4) return null;
+  v.ini = v.vivos;
+  /* piezas finas (ventanas, cornisas, barandas): siguen la suerte de los bloques que tocan */
+  v.pz.forEach((w, h) => {
+    if (w.n) return;
+    if (baldosa(pz[h], L)) return (w.piso = true);
+    const q = pz[h],
+      r = [0, 1, 2].map((j) => [
+        clamp(Math.floor((q.a[j] - a[j]) / v.c[j] - 0.35), 0, n[j] - 1),
+        clamp(Math.floor((q.b[j] - a[j]) / v.c[j] + 0.35), 0, n[j] - 1),
+      ]);
+    for (let y = r[1][0]; y <= r[1][1]; y++)
+      for (let z = r[2][0]; z <= r[2][1]; z++)
+        for (let x = r[0][0]; x <= r[0][1]; x++) if (v.o[ixB(v, x, y, z)]) w.an.push(ixB(v, x, y, z));
+  });
+  /* apoyos: lo que toca el piso. Lo que parece flotar esta sostenido por columnas mas finas que un bloque */
+  const alto = Math.max(1, Math.ceil((L.y + 0.9 - a[1]) / v.c[1]));
+  v.pisa = [];
+  for (let i = 0; i < alto * X * Z && i < v.o.length; i++) if (v.o[i]) v.pisa.push(i);
+  for (const g of grupos(v, v.o, v.pisa.slice())) {
+    const m = Math.min(...g.map((i) => (i / (X * Z)) | 0));
+    for (const i of g) if (((i / (X * Z)) | 0) === m) v.pisa.push(i);
+  }
+  BLQ.v.set(k, v);
+  L.vol = v;
   L.solids.forEach((s) => {
     s[5] = s[3];
     s[3] = -99;
   });
-  const c = V3(L.x, y0 + hi * 0.4, L.z);
-  ev('derrumbe', c, clamp(hi / 18, 0.8, 1.6));
-  ev('despues', c);
-  if (!L.ship) say(`Destruiste: ${L.n}`, 3);
-  blaze(V3(L.x, y0 + 2, L.z), 1.6, 100);
-  if (!L.ship) {
-    rubble(L.x, L.z, wd * 0.8, clamp(wd * 3.4, 16, 90) | 0, [0.5, 0.47, 0.42], 1.5);
-    scorch(L.x, L.z, wd * 1.3);
+  return v;
+}
+/* esconde las piezas que perdieron algo y deja a la vista sus bloques */
+function piezasDe(v) {
+  const L = LMD[v.i];
+  if (!L) return;
+  const vivos = new Int32Array(v.pz.length);
+  for (let i = 0; i < v.o.length; i++) if (v.o[i]) vivos[v.own[i]]++;
+  v.pz.forEach((w, h) => {
+    if (w.rota || w.piso) return;
+    const q = L.pc[h];
+    let r = false;
+    if (w.n) r = vivos[h] < w.n;
+    else if (w.an.length) r = w.an.filter((i) => !v.o[i]).length > w.an.length * 0.3;
+    else if (v.golpe) {
+      const c = [0, 1, 2].map((j) => (q.a[j] + q.b[j]) / 2);
+      r = v.golpe.some((g) => Math.hypot(g.p.x - c[0], g.p.y - c[1], g.p.z - c[2]) < g.r * 1.1);
+    }
+    if (!r) return;
+    w.rota = 1;
+    verPieza(q, 0);
+    jot(
+      () => verPieza(q, 1),
+      () => verPieza(q, 0),
+    );
+  });
+  if (!L.dead && v.vivos < v.ini * 0.45) {
+    L.dead = 1;
+    say(`Destruiste: ${L.n}`, 3);
+    blaze(V3(L.x, L.y + 2, L.z), 1.6, 100);
+    ev('despues', V3(L.x, L.y + 6, L.z));
   }
 }
-/* escribe los vertices de cada pieza a partir de su estado, y lo guarda o lo repone para la repeticion */
-const lmSnap = (S_) => {
-  const a = new Float32Array(1 + S_.pc.length * 3);
-  a[0] = S_.ta;
-  S_.pc.forEach((q, i) => {
-    a[1 + i * 3] = q.y;
-    a[2 + i * 3] = q.an;
-    a[3 + i * 3] = q.sq;
-  });
-  return a;
-};
-function lmSet(S_, a) {
-  if (!a) {
-    S_.ta = 0;
-    for (const q of S_.pc) {
-      q.y = q.an = 0;
-      q.sq = 1;
-      q.ch = 1;
-    }
-    drawLM(S_, 1);
-    return;
-  }
-  S_.ta = a[0];
-  S_.pc.forEach((q, i) => {
-    q.y = a[1 + i * 3];
-    q.an = a[2 + i * 3];
-    q.sq = a[3 + i * 3];
-    q.ch = 1;
-  });
-  drawLM(S_);
+function verPieza(q, on) {
+  const at = q.g.attributes.position;
+  if (on) at.array.set(q.o0, q.s * 3);
+  else for (let i = q.s; i < q.s + q.n; i++) at.array[i * 3 + 1] = -900;
+  tramoAt(at, q.s * 3, q.n * 3);
 }
-function drawLM(S_, raw) {
-  const cs = Math.cos(S_.ta),
-    sn = Math.sin(S_.ta),
-    rg_ = new Map();
-  for (const q of S_.pc) {
-    if (!q.ch) continue;
-    const at_ = q.g.attributes.position,
-      A = at_.array,
-      o = q.o0,
-      sq = q.sq;
-    if (raw) A.set(o, q.s * 3);
-    else {
-      if (!S_.tilt) S_.L.ship ? dzQ.setFromAxisAngle(dzV.set(0.35, 0, 0.94), q.an) : dzQ.setFromAxisAngle(q.ax, q.an);
-      for (let v = 0; v < q.n; v++) {
-        const x = o[v * 3],
-          y = o[v * 3 + 1],
-          z = o[v * 3 + 2];
-        let X, Y, Z;
-        if (S_.tilt) {
-          const rx = x - S_.L.x,
-            rz = z - S_.L.z,
-            al = rx * S_.dx + rz * S_.dz,
-            la = -rx * S_.dz + rz * S_.dx,
-            hy = y - S_.y0,
-            a2 = al * cs + hy * sn,
-            h2 = Math.max(-al * sn + hy * cs, -0.3);
-          X = S_.L.x + S_.dx * a2 - S_.dz * la;
-          Z = S_.L.z + S_.dz * a2 + S_.dx * la;
-          Y = S_.y0 + h2;
-        } else if (S_.L.ship) {
-          dzV.set(x - S_.L.x, y, z - S_.L.z).applyQuaternion(dzQ);
-          X = S_.L.x + dzV.x;
-          Y = dzV.y + q.y;
-          Z = S_.L.z + dzV.z;
-        } else {
-          dzV.set(x - q.c[0], (y - q.c[1]) * sq, z - q.c[2]).applyQuaternion(dzQ);
-          X = q.c[0] + dzV.x;
-          Y = Math.max(q.c[1] + dzV.y + q.y, S_.y0 - 1.5);
-          Z = q.c[2] + dzV.z;
-        }
-        const w = (q.s + v) * 3;
-        A[w] = X;
-        A[w + 1] = Y;
-        A[w + 2] = Z;
-      }
+function reponerHito(L) {
+  L.hp = undefined;
+  L.f1 = 0;
+  if (!L.dead && !L.vol) return;
+  L.dead = 0;
+  L.vol = null;
+  for (const q of L.pc) if (q.o0) verPieza(q, 1);
+  L.solids.forEach((s) => (s[3] = s[5] ?? s[3]));
+}
+
+/* --- barcos amarrados: se escoran y se van al fondo enteros --- */
+function hundir(k) {
+  const L = LMD[k];
+  L.dead = 1;
+  DES.n++;
+  L.pc.forEach(medirPieza);
+  L.solids.forEach((s) => {
+    s[5] = s[3];
+    s[3] = -99;
+  });
+  DES.lm.push({ L, t: 0 });
+  ev('derrumbe', V3(L.x, 6, L.z), 1.2);
+  blaze(V3(L.x, 4, L.z), 1.6, 100);
+}
+function barcoLM(L, t) {
+  dzQ.setFromAxisAngle(dzV.set(0.35, 0, 0.94), -Math.min(0.32, t * 0.035));
+  for (const q of L.pc) {
+    const A = q.g.attributes.position;
+    for (let v = 0; v < q.n; v++) {
+      dzV.set(q.o0[v * 3] - L.x, q.o0[v * 3 + 1], q.o0[v * 3 + 2] - L.z).applyQuaternion(dzQ);
+      A.array.set([L.x + dzV.x, dzV.y - t * 1.15, L.z + dzV.z], (q.s + v) * 3);
     }
-    const r = rg_.get(at_) || [1e9, 0];
-    r[0] = Math.min(r[0], q.s);
-    r[1] = Math.max(r[1], q.s + q.n);
-    rg_.set(at_, r);
-  }
-  for (const [at_, r] of rg_) {
-    /* une con lo que la placa todavia no recibio */ let a = r[0] * 3,
-      b = r[1] * 3;
-    for (const u of at_.updateRanges) {
-      a = Math.min(a, u.start);
-      b = Math.max(b, u.start + u.count);
-    }
-    at_.clearUpdateRanges();
-    at_.addUpdateRange(a, b - a);
-    at_.needsUpdate = true;
+    tramoAt(A, q.s * 3, q.n * 3);
   }
 }
 function stepLM(dt) {
   for (let i = DES.lm.length - 1; i >= 0; i--) {
-    const S_ = DES.lm[i];
-    S_.t += dt;
-    let busy = false;
-    if (S_.tilt && S_.ta < 1.45) {
-      S_.tw += ((GRAV * 1.4) / S_.hi) * Math.sin(S_.ta + 0.04) * dt;
-      S_.ta += S_.tw * dt;
-      busy = true;
-      if (S_.ta >= 1.45) {
-        for (let q = 0; q <= 6; q++) {
-          const f = (q / 6) * S_.hi,
-            x = S_.L.x + S_.dx * f,
-            z = S_.L.z + S_.dz * f;
-          dust(x, Math.max(groundH(x, z), 0), z, 7, 8);
-          rubble(x, z, 4, 7, [0.6, 0.58, 0.54]);
-          hurtAt(V3(x, S_.y0 + 3, z), 9, 110);
-        }
-        ev('derrumbe', V3(S_.L.x + S_.dx * S_.hi * 0.6, S_.y0, S_.L.z + S_.dz * S_.hi * 0.6), 1.4);
-        camS.sh = Math.max(camS.sh, 0.8);
-      }
-    }
-    for (const q of S_.pc) {
-      let ch = 1;
-      if (S_.tilt) {
-        if (S_.ta >= 1.45) {
-          if (q.fin) ch = 0;
-          q.fin = 1;
-        }
-      } else if (q.fin) ch = 0;
-      else {
-        const t = S_.t - q.t0;
-        if (t < 0) {
-          busy = true;
-          ch = 0;
-        } else {
-          if (S_.L.ship) {
-            q.y -= dt * 1.15;
-            q.an = -Math.min(0.32, S_.t * 0.035);
-            if (S_.t > 16) q.fin = 1;
-          } else {
-            q.vy -= GRAV * dt;
-            q.y += q.vy * dt;
-            q.an += q.w * dt;
-            const mn = S_.y0 + q.pile - (q.e[1] > 5 ? q.e[1] * 0.5 * (1 - 0.16) : 0) - q.b;
-            if (q.y <= mn) {
-              q.y = mn;
-              q.fin = 1;
-              if (Math.random() < 0.35) dust(q.c[0], S_.y0 + 1, q.c[2], 4, 2);
-            }
-          }
-          busy = true;
-        }
-      }
-      q.sq = !S_.tilt && !S_.L.ship && q.e[1] > 5 ? lerp(1, 0.16, clamp((S_.t - q.t0) / 2.2, 0, 1)) : 1;
-      q.ch = ch;
-    }
-    drawLM(S_);
-    if (recLive()) {
-      const a = S_.rs,
-        b = (S_.rs = lmSnap(S_));
-      jot(
-        () => lmSet(S_, a),
-        () => lmSet(S_, b),
-      );
-    }
-    if (Math.random() < 0.8 && !S_.L.ship && S_.t < 4) dust(S_.L.x + rnd(S_.L.r), S_.y0, S_.L.z + rnd(S_.L.r), 4, 2);
-    if (S_.L.ship && S_.t < 16 && Math.random() < 0.5)
-      emit(5, S_.L.x + rnd(20), 1, S_.L.z + rnd(20), rnd(3), 9, rnd(3), 1.4, 1.6);
-    if (!busy) DES.lm.splice(i, 1);
+    const S_ = DES.lm[i],
+      { L } = S_,
+      a = S_.t,
+      b = Math.min(16, a + dt);
+    S_.t = b;
+    barcoLM(L, b);
+    jot(
+      () => barcoLM(L, a),
+      () => barcoLM(L, b),
+    );
+    if (Math.random() < 0.5) emit(5, L.x + rnd(20), 1, L.z + rnd(20), rnd(3), 9, rnd(3), 1.4, 1.6);
+    if (b >= 16) DES.lm.splice(i, 1);
   }
 }

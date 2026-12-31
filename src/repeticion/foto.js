@@ -7,8 +7,18 @@ const FO = { on: false, tg: V3(), yaw: 0, pit: 0.15, d: 22, dof: 0 },
     antiguo: [0.62, 0.9, -0.95, 0.11, 0.35, 0.05],
     byn: [0, 1.22, 0, 0.015, 0.3, 0.035],
     dramatico: [0.72, 1.38, 0.12, 0, 0.55, 0.015],
+    vivo: [1.32, 1.08, 0, 0, 0.08, 0],
+    frio: [0.86, 1.06, 2, 0.02, 0.15, 0.006], // el 2 pide el tinte frio,
   },
   FRM = { full: 0, cine: 2.39, ancho: 16 / 9, cuadro: 1, vertical: 0.8, historia: 9 / 16 };
+/* estilo de color durante el vuelo: los mismos filtros del modo foto, sin tocar la luz ni agregar tanto grano */
+function ponerEstilo() {
+  if (FO.on) return;
+  const f = FILT[SET.estilo] || FILT.natural,
+    u = matOut.uniforms;
+  u.uFo.value.set(f[0], f[1], f[2], f[3]);
+  u.uFv.value.set(f[4] * 0.7, f[5] * 0.5, TR.luz, f === FILT.natural && TR.luz === 1 ? 0 : 1);
+}
 const fv = (id) => ($(id).type === 'range' ? +$(id).value : $(id).value);
 function fotoOn(from) {
   if (FO.on || (from !== 'rep' && state !== 'pause')) return;
@@ -70,7 +80,7 @@ function fotoReset(ini) {
   $('f-giro').value = 0;
   $('f-des').value = 0;
   $('f-luz').value = 0;
-  $('f-filtro').value = 'natural';
+  $('f-filtro').value = SET.estilo;
   $('f-marco').value = 'full';
   const d = baDate(simNow());
   if (!ini) {
@@ -139,7 +149,7 @@ function fotoOff(quiet) {
   if (!FO.on) return;
   FO.on = false;
   FO.dof = 0;
-  matOut.uniforms.uFv.value.w = 0;
+  ponerEstilo();
   const r = CLK.rate === 0;
   Object.assign(CLK, FO.clk);
   if (r || FO.wx.cov !== WX.cov || FO.wx.st !== WX.st || FO.wx.mi !== WX.mi) {
@@ -184,8 +194,7 @@ function fotoCam() {
   );
   const y0 = camera.position.y;
   clr(camera.position);
-  if (camera.position.y - y0 > 40)
-    camera.position.y = Math.max(y0, groundH(camera.position.x, camera.position.z) + 2.2);
+  if (camera.position.y - y0 > 40) camera.position.y = Math.max(y0, pisoCam(camera.position.x, camera.position.z, 2.2));
   camera.up.copy(AXU);
   camera.lookAt(FO.tg);
   q1.setFromAxisAngle(AXF, (fv('f-giro') * Math.PI) / 180);

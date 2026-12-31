@@ -93,7 +93,7 @@ async function abrir({
     [laboratorio, mando, ajustes],
   );
   p.soltar = () => soltar();
-  await p.goto(JUEGO + (lenta ? 'lenta' : ''), { waitUntil: lenta ? 'commit' : 'load' });
+  await p.goto(JUEGO + (lenta ? 'lenta' : ''), { waitUntil: lenta ? 'commit' : 'load', timeout: 120000 });
   if (laboratorio) {
     await p.waitForFunction('window.__ready||window.__err', null, { timeout: 90000 });
     cierto(!(await p.evaluate('window.__err||""')), 'el juego no arrancó');
