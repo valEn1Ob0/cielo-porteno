@@ -9,7 +9,7 @@ vec3 a=vpos(vUv+vec2(uPx.x,0.))-p,b=p-vpos(vUv-vec2(uPx.x,0.)),c=vpos(vUv+vec2(0
 /* piso visto muy rasante: con un solo punto de vecino la normal baila; si alrededor es plano se mide mas ancho. Ademas,
    el desvio de medio punto en pisos rasantes se lee como relieve: se descuenta. Entre las dos cosas dejaban rayas */
 if(D>16.){vec3 e=vpos(vUv+vec2(uPx.x*5.,0.)),f=vpos(vUv-vec2(uPx.x*5.,0.)),g=vpos(vUv+vec2(0.,uPx.y*5.)),h=vpos(vUv-vec2(0.,uPx.y*5.));vec3 m=normalize(cross(e-f,g-h));if(max(abs(dot(m,e-p)),max(abs(dot(m,g-p)),abs(dot(m,h-p))))<D*.006)n=m;}
-float R=clamp(D*.045,D<34.?1.1:3.,30.);vec2 pr=uPr*R/D;pr=min(pr,vec2(.12));float an=ign(gl_FragCoord.xy+uFrm*5.588)*6.2832,o=0.;const int N=12;for(int i=0;i<N;i++){float f=(float(i)+.5)/float(N);float r=f*f*.96+.04;float q=an+float(i)*2.39996;vec3 s=vpos(vUv+vec2(cos(q),sin(q))*r*pr)-p;float l=length(s);float w=max(0.,1.-l/R);o+=max(0.,(dot(n,s)-D*.0035)/max(l,1e-3)-.12)*w*(1.+r);}
+float R=clamp(D*.045,mix(1.1,3.,smoothstep(34.,130.,D)),30.);vec2 pr=uPr*R/D;pr=min(pr,vec2(.12));float an=ign(gl_FragCoord.xy+uFrm*5.588)*6.2832,o=0.;const int N=12;for(int i=0;i<N;i++){float f=(float(i)+.5)/float(N);float r=f*f*.96+.04;float q=an+float(i)*2.39996;vec3 s=vpos(vUv+vec2(cos(q),sin(q))*r*pr)-p;float l=length(s);float w=max(0.,1.-l/R);o+=max(0.,(dot(n,s)-D*.0035)/max(l,1e-3)-.12)*w*(1.+r);}
 float ao=clamp(1.-o*1.9/float(N),0.,1.);ao*=ao;ao=mix(ao,1.,smoothstep(2600.,5200.,D));gl_FragColor=vec4(ao,clamp(D/6000.,0.,1.),0.,1.);}`,
   {
     ...U,
