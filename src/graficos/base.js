@@ -20,6 +20,7 @@ const U = {
   uCloudOn: { value: 1 },
   uEnvK: { value: 1.5 },
   uWet: { value: 0 },
+  uAutoC: { value: new THREE.Vector3() },
   uStorm: { value: 0 },
   uFlash: { value: 0 },
   uFlP: { value: V3(0, 1200, 0) },

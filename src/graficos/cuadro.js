@@ -211,6 +211,8 @@ function lod() {
     const d = Math.max(0, Math.hypot(c.cx - px, c.cz - pz, py) - c.r) / Q.det;
     c.me.visible = d >= c.lo && d < c.hi;
   }
+  stepTransito();
+  stepVeh();
 }
 function renderFrame(dt, nearMask) {
   frameN++;

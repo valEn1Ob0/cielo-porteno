@@ -2,65 +2,11 @@
 const GT = [];
 const HOST = () => [...E, ...GT].filter((e) => !e.dead);
 function buildBoat() {
-  const st = [],
-    C = (g, c) => {
-      g.userData.c = new THREE.Color(c);
-      st.push(g);
-    },
-    B = (w, h, d, x, y, z, c) => {
-      const g = new THREE.BoxGeometry(w, h, d);
-      g.translate(x, y + h / 2, z);
-      C(g, c);
-    };
-  const sec = [
-    [7.5, 0.9, 1],
-    [5, 1.15, 1],
-    [0, 1.3, 1.02],
-    [-4, 1.15, 1.12],
-    [-7, 0.6, 1.35],
-    [-8.6, 0.06, 1.6],
-  ];
-  C(
-    loft(
-      sec.map((s) => {
-        const w = 1.75 * s[1],
-          h = 1.5 * s[2];
-        return [
-          [w, h, s[0]],
-          [w * 0.82, 0.2, s[0]],
-          [w * 0.3, -0.7, s[0]],
-          [-w * 0.3, -0.7, s[0]],
-          [-w * 0.82, 0.2, s[0]],
-          [-w, h, s[0]],
-        ];
-      }),
-    ),
-    0x5d6a70,
-  );
-  B(2.5, 1.5, 4, 0, 1.4, 1.4, 0x76848a);
-  B(2.1, 0.55, 0.1, 0, 2.1, -0.62, 0x10181d);
-  B(1.8, 0.9, 2, 0, 2.9, 1.9, 0x76848a);
-  B(0.12, 3, 0.12, 0, 3.8, 2.4, 0x3b4448);
-  B(1.4, 0.12, 0.3, 0, 5.6, 2.4, 0x3b4448);
-  const t = new THREE.CylinderGeometry(0.7, 0.8, 0.6, 12);
-  t.translate(0, 1.9, -3.4);
-  C(t, 0x4a555a);
-  for (const x of [-0.25, 0.25]) {
-    const g = new THREE.CylinderGeometry(0.07, 0.07, 2.4, 8);
-    g.rotateX(Math.PI / 2 - 0.5);
-    g.translate(x, 2.9, -4.4);
-    C(g, 0x22282b);
-  }
-  const m = new THREE.Mesh(
-    mergeG(st, true),
-    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2 }),
-  );
-  m.castShadow = m.receiveShadow = true;
-  const g = new THREE.Group();
+  const g = new THREE.Group(),
+    m = mallaVeh('patrulla', undefined, 360);
+  m.scale.setScalar(1.45);
+  m.position.y = 0.25;
   g.add(m);
-  const w = new THREE.PlaneGeometry(9, 34, 6, 24);
-  w.rotateX(-Math.PI / 2);
-  w.rotateY(Math.PI / 2);
   return { g, m };
 }
 function spawnBoat(x, z, a) {

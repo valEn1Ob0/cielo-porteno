@@ -178,33 +178,59 @@ function stepArboles() {
 }
 
 /* --- autos que vuelan, dan tumbos y quedan volcados --- */
-const AUT = { l: [], max: 160, me: null, seg: [], act: 0 };
+const AUT = { l: [], max: 160, me: [], seg: [], act: 0 };
 function initAutos() {
-  const g = G.autoGeo.clone(),
-    p = g.attributes.aP,
-    c = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) c.fill([1, 0.05, 0.02][p.getX(i)], i * 3, i * 3 + 3);
-  g.deleteAttribute('aP');
-  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-  AUT.me = new THREE.InstancedMesh(
-    g,
-    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.3 }),
-    AUT.max,
-  );
-  AUT.me.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(AUT.max * 3).fill(0.5), 3);
-  AUT.me.count = 0;
-  AUT.me.frustumCulled = false;
-  AUT.me.castShadow = AUT.me.receiveShadow = true;
-  scene.add(AUT.me);
+  const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
+  m.userData.u = { uVeh: { value: VEH.tx } };
+  /* golpeado y tiznado: la chapa pierde brillo */
+  patch(m, 'autosRotos', VEH_V, { begin_vertex: 'vec3 transformed=position;' + VEH_V1 }, VEH_F, {
+    map_fragment: VEH_F1('vColor'),
+    roughnessmap_fragment: VEH_R.replace('?.3:', '?.55:'),
+    metalnessmap_fragment: VEH_M,
+  });
+  TIPOS.forEach((n, t) => {
+    const M = VEH.m[n],
+      me = new THREE.InstancedMesh(M.g, m, AUT.max);
+    me.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(AUT.max * 3).fill(0.5), 3);
+    me.count = 0;
+    me.visible = t === 0;
+    me.frustumCulled = false;
+    me.castShadow = me.receiveShadow = true;
+    /* del modelo (mira a -z, apoyado) al cuerpo suelto (mira a +x, centrado) */
+    me.userData.b = new THREE.Matrix4()
+      .makeRotationY(-Math.PI / 2)
+      .scale(V3(AE, AE, AE))
+      .multiply(new THREE.Matrix4().makeTranslation(0, -M.hi[1] / 2, 0));
+    scene.add(me);
+    AUT.me.push(me);
+  });
 }
-function vuelaAuto(x, y, z, dir, bus, col, v) {
+const medidaAuto = (t) => {
+  const M = VEH.m[TIPOS[t]];
+  return V3((M.hi[2] - M.lo[2]) * AE, M.hi[1] * AE, (M.hi[0] - M.lo[0]) * AE);
+};
+function ponerAutos(L) {
+  for (const m of AUT.me) m.count = 0;
+  for (const [p, q, tp, c] of L) {
+    const m = AUT.me[tp];
+    if (m.count >= AUT.max) continue;
+    m.setMatrixAt(m.count, dzM.compose(p, q, dzW.set(1, 1, 1)).multiply(m.userData.b));
+    m.setColorAt(m.count++, dzC.setRGB(...c));
+  }
+  for (const m of AUT.me) {
+    m.visible = m.count > 0;
+    m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true;
+  }
+}
+function vuelaAuto(x, y, z, dir, tp, col, v) {
   const c = {
     p: V3(x, y, z),
     v,
-    s: bus ? V3(5.6, 1.6, 1.25) : V3(2.2, 0.82, 0.95),
+    s: medidaAuto(tp),
+    tp,
     q: new THREE.Quaternion().setFromAxisAngle(AXU, -dir),
     e: V3(rnd(), rnd(0.25), rnd()).normalize(),
-    w: rnd(bus ? 2 : 6),
+    w: rnd(tp === 8 ? 2 : 6),
     a: 0,
     c: col,
     n: 0,
@@ -220,13 +246,13 @@ function vuelaAuto(x, y, z, dir, bus, col, v) {
 function tramoAuto(c) {
   if (c.g) c.g.t1 = T;
   c.g = recLive()
-    ? { t0: T, t1: Infinity, p: c.p.clone(), v: c.v.clone(), s: c.s, q: c.q.clone(), e: c.e, w: c.w, a: c.a, c: c.c, f: c.fijo } // prettier-ignore
+    ? { t0: T, t1: Infinity, p: c.p.clone(), v: c.v.clone(), s: c.s, q: c.q.clone(), e: c.e, w: c.w, a: c.a, c: c.c, f: c.fijo, tp: c.tp } // prettier-ignore
     : null;
   if (c.g) AUT.seg.push(c.g);
 }
 function stepAutos(dt) {
   const g = GC();
-  let mueve = AUT.me.count !== AUT.l.length;
+  let mueve = AUT.n !== AUT.l.length;
   for (let i = AUT.l.length - 1; i >= 0; i--) {
     const c = AUT.l[i];
     if (c.fijo) continue;
@@ -273,27 +299,24 @@ function stepAutos(dt) {
     dust(c.p.x, c.p.y, c.p.z, 1.5, 2);
   }
   if (!mueve) return;
-  AUT.l.forEach((c, i) => {
-    dzM.compose(c.p, dzQ.setFromAxisAngle(c.e, c.a).multiply(c.q), c.s);
-    AUT.me.setMatrixAt(i, dzM);
-    AUT.me.setColorAt(i, dzC.setRGB(...c.c));
-  });
-  AUT.me.count = AUT.l.length;
-  AUT.me.instanceMatrix.needsUpdate = AUT.me.instanceColor.needsUpdate = true;
+  AUT.n = AUT.l.length;
+  ponerAutos(AUT.l.map((c) => [c.p, new THREE.Quaternion().setFromAxisAngle(c.e, c.a).multiply(c.q), c.tp, c.c]));
 }
 function poseAutos(t) {
-  const g = GC();
-  let n = 0;
+  const g = GC(),
+    L = [];
   for (const s of AUT.seg) {
-    if (s.t0 > t || s.t1 < t || n >= AUT.max) continue;
+    if (s.t0 > t || s.t1 < t) continue;
     const u = t - s.t0;
-    _rp.set(s.p.x + s.v.x * u, s.p.y + s.v.y * u - (s.f ? 0 : g * u * u * 0.5), s.p.z + s.v.z * u);
-    dzM.compose(_rp, dzQ.setFromAxisAngle(s.e, s.a + s.w * u).multiply(s.q), s.s);
-    AUT.me.setMatrixAt(n, dzM);
-    AUT.me.setColorAt(n++, dzC.setRGB(...s.c));
+    L.push([
+      V3(s.p.x + s.v.x * u, s.p.y + s.v.y * u - (s.f ? 0 : g * u * u * 0.5), s.p.z + s.v.z * u),
+      new THREE.Quaternion().setFromAxisAngle(s.e, s.a + s.w * u).multiply(s.q),
+      s.tp,
+      s.c,
+    ]);
   }
-  AUT.me.count = n;
-  AUT.me.instanceMatrix.needsUpdate = AUT.me.instanceColor.needsUpdate = true;
+  ponerAutos(L);
+  AUT.n = -1;
 }
 
 /* --- autopistas: tramos entre pilares. Si un pilar cae, se vienen abajo los dos tramos que sostenia --- */
@@ -407,7 +430,7 @@ function quitarAuto(c, i, vel) {
     z = a[q + 1] + dz * k + (dx / l) * b[q + 3],
     y = b[q],
     b0 = b.slice(q, q + 4),
-    bus = K[q + 3] > 102 && K[q + 3] < 153;
+    tp = c.t[i];
   DES.car.push([c, i, b0, K.slice(q, q + 4)]);
   b[q] = -80;
   jA(c.b, q, b0);
@@ -415,7 +438,7 @@ function quitarAuto(c, i, vel) {
   vel.x += (dx / l) * l * b0[2] * 0.6;
   vel.z += (dz / l) * l * b0[2] * 0.6;
   const s = (v) => Math.pow(v / 255, 2.2);
-  vuelaAuto(x, y + 0.6, z, Math.atan2(dz, dx), bus, bus ? [0.6, 0.12, 0.08] : [s(K[q]), s(K[q + 1]), s(K[q + 2])], vel);
+  vuelaAuto(x, y + 0.6, z, Math.atan2(dz, dx), tp, [s(K[q]), s(K[q + 1]), s(K[q + 2])], vel);
 }
 function initAutopistas() {
   const H = G.hw;

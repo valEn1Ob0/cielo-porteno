@@ -103,6 +103,7 @@ async function boot() {
     await paso('Pintando texturas PBR', 58);
     const [ga, gn] = texArray(256, [0, 1, 2, 3, 4], groundPx, 2.2);
     G.ga = ga;
+    await cargarVehiculos();
     await paso('Construyendo la ciudad', 68);
     makeGround(ga, gn);
     makeBlocks(ga, gn);

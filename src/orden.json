@@ -21,6 +21,7 @@
   "graficos/cuadro",
   "modelos/piezas",
   "modelos/avion",
+  "modelos/vehiculos",
   "modelos/hitos",
   "modelos/pista-autopistas",
   "modelos/transito",
