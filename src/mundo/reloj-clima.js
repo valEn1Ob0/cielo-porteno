@@ -87,7 +87,22 @@ function addHours(h) {
 }
 /* clima: nubosidad, lluvia y viento que evolucionan */
 /* nubosidad, tormenta, viento y niebla baja */
-const WX = { mode: 'variable', cov: 0.47, tc: 0.47, st: 0, ts: 0, wv: 5, wd: 2.2, t: 70, mi: 0.06, tm: 0.06 },
+const WX = {
+    mode: 'variable',
+    cov: 0.47,
+    tc: 0.47,
+    st: 0,
+    ts: 0,
+    wv: 5,
+    wd: 2.2,
+    t: 70,
+    mi: 0.06,
+    tm: 0.06,
+    tw: 5,
+    ll: 0,
+    moj: 0,
+    fr: null,
+  },
   WXM = {
     despejado: [0.33, 0, 3, 0.04],
     nubes: [0.48, 0, 6, 0.06],
@@ -98,31 +113,50 @@ const WX = { mode: 'variable', cov: 0.47, tc: 0.47, st: 0, ts: 0, wv: 5, wd: 2.2
 function setWeather(m, now) {
   WX.mode = m;
   const w = WXM[m];
-  if (w) {
-    WX.tc = w[0];
-    WX.ts = w[1];
-    WX.tw = w[2];
-    WX.tm = w[3];
+  if (!w) return;
+  if (!now) return frente(w, 46);
+  WX.fr = null;
+  [WX.tc, WX.ts, WX.tw, WX.tm] = w;
+  WX.cov = WX.tc;
+  WX.st = WX.ll = WX.moj = WX.ts;
+  WX.mi = WX.tm;
+  WX.wv = WX.tw;
+  U.uIris.value = 0;
+  ponerFrente();
+}
+/* El tiempo no cambia de golpe en todos lados: llega un frente desde el lado del viento. Se lo ve venir, primero refresca el
+   viento, despues se cierra o se abre el cielo encima, y la lluvia empieza y termina de a poco. dur: lo que tarda en cruzar */
+const FRE = 8200;
+function frente(w, dur) {
+  if (w[0] === WX.tc && w[1] === WX.ts && w[3] === WX.tm) return;
+  const a = WX.wd + (w[1] ? Math.PI * 0.2 : 0),
+    x = Math.sin(a),
+    z = -Math.cos(a),
+    c = camera.position;
+  WX.fr = { x, z, d: c.x * x + c.z * z - FRE, v: (FRE * 2) / dur, an: w[1] || WX.st > 0.4 ? 1500 : 2600, c0: WX.cov, s0: WX.st, m0: WX.mi, l0: WX.ll, w0: WX.wv, a }; // prettier-ignore
+  [WX.tc, WX.ts, WX.tw, WX.tm] = w;
+}
+/* lo que lee la placa: hasta donde llego el frente y como era antes */
+function ponerFrente() {
+  const f = WX.fr;
+  U.uFrS.value = WX.ts;
+  U.uWet.value = WX.moj;
+  if (!f) {
+    U.uFre.value.set(1, 0, 1e7, 1);
+    return;
   }
-  if (now) {
-    WX.cov = WX.tc;
-    WX.st = WX.ts;
-    WX.mi = WX.tm;
-    WX.wv = WX.tw || WX.wv;
-  }
+  U.uFre.value.set(f.x, f.z, f.d, f.an);
+  U.uFrA.value.set(f.c0, f.s0);
+  U.uCover.value = WX.tc;
 }
 function stepWeather(dt) {
   if (WX.mode === 'variable') {
     WX.t -= dt;
     if (WX.t <= 0) {
-      WX.t = 150 + Math.random() * 200;
+      WX.t = 170 + Math.random() * 200;
       const r = Math.random(),
         w = r < 0.3 ? WXM.despejado : r < 0.72 ? WXM.nubes : r < 0.92 ? WXM.cubierto : WXM.tormenta;
-      WX.tc = w[0];
-      WX.ts = w[1];
-      WX.tw = w[2];
-      WX.tm = w[3];
-      if (state === 'fly')
+      if (state === 'fly' && w[0] !== WX.tc)
         say(
           w[1]
             ? 'Meteorología: se acerca una tormenta'
@@ -133,15 +167,44 @@ function stepWeather(dt) {
                 : 'Meteorología: nubes dispersas',
           4,
         );
+      frente(w, 85);
     }
   }
   WX.tw = WX.tw || 5;
-  const k = dt / 28;
-  WX.cov += clamp(WX.tc - WX.cov, -k * 0.35, k * 0.35);
-  WX.st += clamp(WX.ts - WX.st, -k, k);
-  WX.mi += clamp(WX.tm - WX.mi, -k, k);
-  WX.wv += clamp(WX.tw - WX.wv, -k * 9, k * 9);
+  const f = WX.fr,
+    k = dt / 28;
+  if (f) {
+    f.d += f.v * dt;
+    /* q: cuanto falta (negativo) o cuanto paso ya el frente por encima */
+    const q = f.d - (camera.position.x * f.x + camera.position.z * f.z),
+      e = sstep(-f.an, f.an, q);
+    WX.cov = lerp(f.c0, WX.tc, e);
+    WX.st = lerp(f.s0, WX.ts, sstep(-2600, 2200, q));
+    WX.mi = lerp(f.m0, WX.tm, sstep(-1200, 5200, q));
+    /* rafaga de frente: el viento pega antes que el agua */
+    const ra = WX.ts > f.s0 ? 10 * Math.exp(-(((q + 1300) / 1500) ** 2)) : 3 * Math.exp(-(((q + 500) / 1600) ** 2));
+    WX.wv = lerp(f.w0, WX.tw, sstep(-2500, 1500, q)) + ra;
+    if (ra > 6 && !f.r) {
+      f.r = 1;
+      if (state === 'fly') say('Refresca: viento de frente', 3);
+    }
+    WX.ll = WX.ts ? Math.max(f.l0, sstep(300, 4200, q)) : f.l0 * (1 - sstep(-3000, 1500, q));
+    if (q > FRE) WX.fr = null;
+  } else {
+    WX.cov += clamp(WX.tc - WX.cov, -k * 0.35, k * 0.35);
+    WX.st += clamp(WX.ts - WX.st, -k, k);
+    WX.mi += clamp(WX.tm - WX.mi, -k, k);
+    WX.wv += clamp(WX.tw - WX.wv, -k * 9, k * 9);
+    WX.ll += clamp(WX.ts - WX.ll, -k * 2, k * 2);
+  }
   WX.wd += Math.sin(T * 0.013) * dt * 0.004;
+  /* el piso se moja en segundos y se seca de a poco, mas rapido con sol */
+  const sol = sstep(0, 25, SKY.el) * (1 - WX.st);
+  WX.moj = clamp(WX.moj + (WX.ll > 0.05 ? WX.ll / 13 : -(0.35 + sol) / 75) * dt, 0, 1);
+  /* arcoiris: sol bajo, algo de agua en el aire y claros */
+  const ag = Math.max(WX.ll * (1 - WX.st), WX.ll < 0.05 ? sstep(0.45, 0.95, WX.moj) * 0.75 : 0);
+  U.uIris.value = damp(U.uIris.value, clamp(ag * 1.5, 0, 1) * sstep(1, 6, SKY.el) * (1 - sstep(36, 42, SKY.el)) * (1 - sstep(0.35, 0.75, WX.st)), 0.6, dt); // prettier-ignore
+  ponerFrente();
 }
 /* irradiancia media del cielo por integracion gruesa en CPU */
 function skyAmb(L, mie, st, nt) {
@@ -252,8 +315,10 @@ function stepSky(dt, force) {
   U.uStorm.value = st;
   U.uMar.value = TR.mar ?? clamp(0.62 + WX.wv * 0.055 + st * 0.9, 0.7, 2.3); // el viento levanta el oleaje
   /* con el sol bajo la capa de aire humedo pegada al rio se nota mas */
-  U.uMist.value = OPT.niebla ? Math.min(1, WX.mi * (1 + 2.2 * sstep(-8, 1, el) * (1 - sstep(8, 22, el)))) : 0;
-  U.uWet.value = sstep(0.25, 0.9, st);
+  /* despues de la lluvia, el asfalto caliente larga vapor */
+  const vapor = WX.moj * (1 - WX.ll) * sstep(4, 20, el) * (1 - st) * 0.22;
+  U.uMist.value = OPT.niebla ? Math.min(1, (WX.mi + vapor) * (1 + 2.2 * sstep(-8, 1, el) * (1 - sstep(8, 22, el)))) : 0;
+  ponerFrente();
   matSky.uniforms.uMie.value = mie;
   blit(matSky, G.sky);
   U.uSky.value = G.sky.texture;
@@ -356,7 +421,6 @@ function stepSky(dt, force) {
     ) *
     (1 + 0.5 * sstep(0.55, 0.7, WX.cov) * (1 - st)) *
     (1 + (Q.fog ? 0.8 : 5) * sstep(0.3, 1, WX.mi)); // sin niebla volumetrica, al menos bruma pareja
-  U.uCover.value = WX.cov;
   const wantB = G.lightSun && el > 1.5 && st < 0.5 && WX.cov < 0.72;
   if (force || L.angleTo(SKY.bk) > 0.007 || SKY.wb !== wantB) {
     SKY.bk.copy(L);

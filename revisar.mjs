@@ -67,6 +67,17 @@ for (const f of fs.readdirSync(aqui('recursos/aviones/')).filter((f) => f !== 'o
   if (o?.licencia !== 'GPL-2.0' || !o.proyecto || !o.version || !o.autores)
     falla(`recursos/aviones/${f}: falta anotar su origen y su licencia`);
 }
+const vehiculos = JSON.parse(fs.readFileSync(aqui('recursos/vehiculos/origen.json'), 'utf8')),
+  recetas = fs.readFileSync(aqui('herramientas/vehiculos/recetas_v.py'), 'utf8');
+for (const [, k] of recetas.matchAll(/^ {4}'(\w+)': dict\(/gm))
+  if (!vehiculos[k]) falla(`vehículo ${k}: falta anotar su origen`);
+for (const k in vehiculos) {
+  const o = vehiculos[k];
+  if (!['GPL-2.0', 'CC0-1.0'].includes(o.licencia) || !o.proyecto || !o.version || !o.autores || !o.archivo)
+    falla(`recursos/vehiculos/origen.json, ${k}: falta su origen o su licencia`);
+}
+if (!fs.readFileSync(aqui('src/pagina.html'), 'utf8').includes('CC BY 2.5 AR'))
+  falla('falta el crédito de los barrios');
 if (!fs.readFileSync(aqui('LICENSE'), 'utf8').includes('GNU GENERAL PUBLIC LICENSE')) falla('LICENSE no es la GPL');
 for (const f of fs.readdirSync(aqui('recursos/letras/')).filter((f) => f.endsWith('.woff2'))) {
   const fam = f.startsWith('saira') ? 'Saira-Extra-Condensed' : f.includes('mono') ? 'B612-Mono' : 'B612';

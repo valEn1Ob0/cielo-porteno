@@ -53,12 +53,20 @@ function posarAviones() {
     ),
     placa = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), doble.material);
   placa.castShadow = true;
+  luzFaros(placa, VEH.m.auto);
+  /* el vidrio suelto de la cabina, que vuela al eyectarse */
+  const vidrios = Object.values(G.pjs).filter((k) => k.vi).map((k) => new THREE.Mesh(k.vi.geometry, k.vi.material)); // prettier-ignore
+  formaChute(0.9); // con el freno chico y el grande a la vista
+  G.chute.can.visible = G.chute.lin.visible = G.chute.kit.visible = true;
   const L = [
       ...Object.values(G.pjs).map((k) => k.grp),
       placa, // despues de una malla con huesos: three.js solo pide otro programa cuando cambia eso
       ...scene.children.filter((o) => o.userData.prueba),
       ...Object.values(TK.m),
       ...RST.l.slice(0, 1).map((b) => b.me),
+      ...vidrios,
+      G.chute,
+      G.chute.asi,
     ],
     antes = L.map((o) => [o, o.parent, o.position.clone(), o.visible, o.frustumCulled]);
   L.forEach((o, i) => {
@@ -70,7 +78,15 @@ function posarAviones() {
     o.visible = true;
     o.updateMatrixWorld(true);
   });
+  /* un auto cercano de cada malla, aunque en el lugar no haya ninguno */
+  for (const q of TRN.m) {
+    q.me.visible = true;
+    q.me.geometry.instanceCount = q.me.userData.n = 1;
+  }
+  TRN.fijo = true;
   return () => {
+    TRN.fijo = false;
+    stepTransito();
     for (const [o, padre, p, v] of antes) {
       padre ? padre.add(o) : scene.remove(o);
       o.position.copy(p);

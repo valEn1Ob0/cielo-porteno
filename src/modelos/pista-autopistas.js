@@ -263,7 +263,7 @@ function makeCupolas() {
         true,
       ),
       mt = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.15 });
-    cellInst(L, (c) => [c[0], c[1], c[2], c[3]], nearG, farG, mt, 420, 2300);
+    cellInst(L, (c) => [c[0], c[1], c[2], c[3]], nearG, farG, mt, 280, 2300);
   });
   /* balizas rojas en las torres */ const q = CITY.tops.slice();
   for (const k of ['obelisco', 'espacial', 'alvear', 'kavanagh']) {

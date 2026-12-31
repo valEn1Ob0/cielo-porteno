@@ -106,6 +106,7 @@ function empujar(p, R, D0) {
   }
 }
 function blast(p, s) {
+  susto(p, 9 + 8 * s);
   if (!DES.rub || p.y > 260) return;
   const g = Math.max(groundH(p.x, p.z), 0);
   hurtAt(p.clone(), 8 + 9 * s, 200 * s);

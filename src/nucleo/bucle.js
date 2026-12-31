@@ -10,6 +10,7 @@ function update(dt) {
   if (state === 'rep') return stepRep(dt);
   if (state === 'foto') return stepFoto(dt);
   if (state !== 'fly') {
+    if (!$('plano').hidden) stepMapa(dt);
     menuPad();
     if (state === 'menu') {
       menuA += dt;
@@ -64,12 +65,14 @@ function update(dt) {
       stepEnemies(dt);
       stepMissiles(dt);
       stepBombs(dt);
+      stepAguaArmas(dt);
       stepTanker(dt);
       stepGun(dt);
       stepDebris(dt);
       stepRestos(dt);
       stepDestr(dt);
       stepWorld(dt);
+      stepAves(dt);
       if (T < REC.td + 10) recTick();
     }
     if (IN.ev.time) addHours(1);
@@ -92,7 +95,14 @@ function update(dt) {
     if (state === 'pause') r ? repOn('pausa') : fotoOn('pausa');
     return;
   }
-  if (IN.ev.cam) {
+  if (IN.ev.mapa) {
+    IN.ev = {};
+    abrirMapa();
+    return;
+  }
+  if (IN.ev.baja && !AP.on) bajarAvion();
+  else if (AP.on) stepAPie(dt);
+  if (IN.ev.cam && !AP.on) {
     P.cam = (P.cam + 1) % 3;
     camS.init = false;
     if (P.cam === 0) G.pj.grp.visible = true;
@@ -105,9 +115,8 @@ function update(dt) {
   if (IN.ev.wx) {
     const L = Object.keys(WXM),
       m = L[(L.indexOf(WX.mode) + 1) % L.length];
-    setWeather(m, true);
-    stepSky(0, true);
-    say('Clima: ' + m, 2.5, 'clima');
+    setWeather(m);
+    say(`El tiempo cambia: viene ${m === 'nubes' ? 'nubes dispersas' : m}`, 3, 'clima');
   }
   if (IN.ev.hud) hudOn = !hudOn;
   if (IN.ev.labels) {
@@ -125,7 +134,7 @@ function update(dt) {
     say(P.gearOn ? 'Tren abajo' : 'Tren arriba', 2, 'tren');
     ev('tren');
   }
-  if (IN.ev.restart) {
+  if (IN.ev.restart && !AP.on) {
     again();
     return;
   }
@@ -150,6 +159,7 @@ function update(dt) {
   stepGun(dt);
   stepMissiles(dt);
   stepBombs(dt);
+  stepAguaArmas(dt);
   stepFlares(dt);
   stepEnemies(dt);
   stepDebris(dt);
@@ -157,6 +167,10 @@ function update(dt) {
   stepDestr(dt);
   stepGT(dt);
   stepWorld(dt);
+  stepAves(dt);
+  stepBarrio();
+  stepSorpresas(dt);
+  stepDestino();
   stepMission(dt);
   if (TU) stepTut(dt);
   stepCamera(dt);

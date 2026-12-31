@@ -1,5 +1,35 @@
 # Cambios
 
+## 0.13.0, sin fecha
+
+### La ciudad se recorre
+
+- Manejar: cualquier auto del tránsito se puede agarrar. Tiene motor, marchas, agarre, freno de mano, suspensión y golpes, con cámara de atrás, de capot y lejana. Se entra desde el menú, bajando del avión parado o saltando en paracaídas.
+- A pie: el piloto camina, corre, salta y se sube al auto o vuelve al avión.
+- Mapa de la ciudad a pantalla completa, con la tecla M: calles reales, lugares de interés, destino marcado y viaje directo, volando o en auto.
+- Los 48 barrios de la Capital con sus límites y más de 250 localidades de la provincia, en rojo. Al entrar en uno, su nombre aparece en pantalla.
+- Más de mil autos estacionados en fila contra el cordón. También se los puede agarrar.
+- De noche, faros sobre el asfalto y luz de los faroles en los autos y el piloto. Suenan los pasos y las puertas.
+- Nueve sorpresas escondidas. Las encontradas quedan anotadas en el mapa.
+
+### Vehículos y armas
+
+- Modelos nuevos para todo lo que se mueve: ocho autos y un colectivo, barcos de carga, petrolero, crucero, buque, pesqueros, veleros, lanchas, boyas, avión de línea y los dos cisternas.
+- Las armas se ven colgadas de cada avión, a su escala y en su soporte, y desaparecen al lanzarlas. Las de la panza caen y recién después encienden; las de riel salen derecho; las bombas guiadas abren las aletas. Al cambiar de armamento, cada una sube y traba en su lugar.
+- La insignia está en las dos alas, arriba y abajo, y ya no desaparece según el ángulo.
+
+### Que se comporte como en la realidad
+
+- Armas en el agua: las balas levantan chorros finos y rebotan si llegan rasantes. Las bombas se hunden y estallan abajo, con domo, columna y bruma, sin fuego ni cráter.
+- Eyección por etapas: vuela la cabina, sube el asiento con su cohete, lo frena un paracaídas chico, se suelta, y el grande sale como una tira, se llena desde la punta y respira. Se lo puede dirigir hasta el piso.
+- Edificios que se rompen en losas con los hierros a la vista, columnas, vigas, paños de ladrillo y marcos de ventana. En los cortes quedan los ambientes abiertos y la fachada quebrada.
+- Aves con modelo propio: gaviotas, palomas, chimangos y garzas. Andan en grupos chicos, se asustan y se las puede chocar, con daño según dónde peguen.
+- El clima cambia con un frente que se ve venir: primero el viento, después las nubes y la lluvia. El piso se moja y se seca de a poco, y a veces sale el arcoíris.
+
+### Pantalla
+
+- Menús nuevos, inspirados en el fileteado porteño.
+
 ## 0.12.0, 31 de diciembre de 2026
 
 ### Aviones

@@ -10,17 +10,21 @@ function stepCamera(dt) {
     mouse.y = damp(mouse.y, 0, 3, dt);
   }
   if (camaraCine(dt)) return;
+  if (AP.on) return camaraAPie(dt);
   if (P.ej) {
     P.deadT += dt;
     const e = P.ej,
-      a = P.deadT * 0.22 + 2;
-    t1.set(Math.cos(a) * 17, 5 + Math.sin(e.t * 0.3) * 2, Math.sin(a) * 17).add(e.p);
-    t1.y = Math.max(t1.y, pisoCam(t1.x, t1.z, 2));
-    camera.position.lerp(t1, 1 - Math.exp(-3.4 * dt));
-    if (camera.position.distanceTo(e.p) > 260) camera.position.copy(t1);
+      cae = e.ts >= 0,
+      ab = sstep(PARA.estira, PARA.llena, e.t),
+      a = (e.az =
+        (e.az ?? Math.atan2(camera.position.z - e.p.z, camera.position.x - e.p.x)) + dt * (0.12 + IN.lx * 1.6)),
+      d = lerp(9, cae ? 9 : 14, ab);
+    t1.set(Math.cos(a) * d, lerp(2.4, cae ? 2.2 : -0.6 + Math.sin(e.t * 0.3) * 1.6, ab), Math.sin(a) * d).add(e.p);
+    t1.y = Math.max(t1.y, pisoCam(t1.x, t1.z, 1.6));
+    camera.position.addScaledVector(e.v, dt * 0.92).lerp(t1, 1 - Math.exp(-3.4 * dt));
+    if (camera.position.distanceTo(e.p) > 160) camera.position.copy(t1);
     camera.up.copy(AXU);
-    t2.copy(e.p);
-    t2.y += 2.6;
+    t2.copy(e.p).addScaledVector(e.eje, 3 * ab);
     camera.lookAt(t2);
     camera.fov = damp(camera.fov, 55, 2, dt);
     camera.updateProjectionMatrix();

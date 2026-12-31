@@ -182,6 +182,11 @@ function articular(a, e) {
 }
 
 /* --- Pintura: textura original mas tinte por arriba y por abajo, relieve de paneles, impactos, cortes y brasas --- */
+/* insignia de las alas: centro y radio arriba, y lo mismo abajo. Se dibuja en la chapa misma, no en la textura */
+const INSIG = {
+  f14: [7.1, 2.98, 0.66, 7.1, 2.98, 0.66],
+  f16: [2.7, 2.17, 0.6, 3.3, 2.14, 0.78],
+};
 const TINTES = {
   f14: [0x8f9cab, 0xc9d0d4],
   f16: [0xa9b4be, 0xbcc4c9],
@@ -195,6 +200,8 @@ function pielAvion(M, dm, tinte, o = {}) {
     tA: { value: M.tx },
     cT: { value: new THREE.Color(tinte[0]).multiplyScalar(claro || 1.4) },
     cB: { value: new THREE.Color(tinte[1]).multiplyScalar(claro || 1.15) },
+    uInA: { value: new THREE.Vector3(...(INSIG[M.n] || [0, 0, -1]).slice(0, 3)) },
+    uInB: { value: new THREE.Vector3(...(INSIG[M.n] || [0, 0, 0, 0, 0, -1]).slice(3)) },
     uPiso: { value: new THREE.Vector2(...(M.n === 'cab16' ? [0.1, 0.85] : [0.3, 1.02])) },
     ...dm,
   };
@@ -210,12 +217,14 @@ function pielAvion(M, dm, tinte, o = {}) {
       skinning_vertex: `#include <skinning_vertex>
 vBP=transformed;vON=objectNormal;for(int i=0;i<14;i++){if(i>=uHN)break;vec4 h=uH[i];if(h.w<.4)continue;float d=distance(transformed,h.xyz)/(h.w*2.2);transformed-=objectNormal*smoothstep(1.,.1,d)*h.w*.3;}`,
     },
-    `uniform vec3 uSun,uSunCol,uAmb;uniform vec4 uH[14];uniform int uHN;uniform float uEmb;uniform vec4 uCor;uniform mat3 normalMatrix;uniform sampler2D tJ,tA;uniform vec3 cT,cB;uniform vec2 uPiso;uniform float uNight;varying vec3 vBP,vOP,vON;varying vec2 vU;varying vec3 vCo;varying vec2 vZ;varying float vBo;float gEm;vec4 gJ;
+    `uniform vec3 uSun,uSunCol,uAmb;uniform vec4 uH[14];uniform int uHN;uniform float uEmb;uniform vec4 uCor;uniform mat3 normalMatrix;uniform sampler2D tJ,tA;uniform vec3 cT,cB;uniform vec2 uPiso;uniform float uNight;uniform vec3 uInA,uInB;float gIn;varying vec3 vBP,vOP,vON;varying vec2 vU;varying vec3 vCo;varying vec2 vZ;varying float vBo;float gEm;vec4 gJ;
 float cla(float k){return step(abs(vZ.x-k),.5);}
 vec3 relieve(vec3 p,vec3 n,float k){vec2 dx=dFdx(vU),dy=dFdy(vU);const vec3 L=vec3(.33);float h=dot(texture2D(tA,vU).rgb,L);vec2 dh=vec2(dot(texture2D(tA,vU+dx).rgb,L)-h,dot(texture2D(tA,vU+dy).rgb,L)-h)*k;vec3 sx=dFdx(p),sy=dFdy(p),r1=cross(sy,n),r2=cross(n,sx);float det=dot(sx,r1)*(gl_FrontFacing?1.:-1.);vec3 g=sign(det)*(dh.x*r1+dh.y*r2);return normalize(abs(det)*n-g);}`,
     {
       map_fragment: `vec2 ju=abs(vON.y)>.62?vOP.xz:vOP.yz;gJ=texture2D(tJ,ju/6.5);vec3 tx=texture2D(tA,vU).rgb*vCo;float pin=cla(0.);
-diffuseColor.rgb=tx;if(pin>.5)diffuseColor.rgb*=mix(cB,cT,smoothstep(-.3,.25,vON.y))*mix(1.,gJ.a,.22);gEm=0.;
+diffuseColor.rgb=tx;if(pin>.5)diffuseColor.rgb*=mix(cB,cT,smoothstep(-.3,.25,vON.y))*mix(1.,gJ.a,.22);gEm=0.;gIn=0.;
+{vec3 I=vON.y>0.?uInA:uInB;if(I.z>0.&&pin>.5&&abs(vON.y)>.35){float d=length(vec2(abs(vOP.x)-I.x,vOP.z-I.y))/I.z,w=max(fwidth(d),.004);gIn=smoothstep(1.+w,1.-w,d);
+vec3 ce=vec3(.075,.33,.66),bl=vec3(.86,.87,.86);vec3 q=mix(vec3(.03,.10,.24),ce,smoothstep(.94+w,.94-w,d));q=mix(q,bl,smoothstep(.68+w,.68-w,d));q=mix(q,ce,smoothstep(.36+w,.36-w,d));diffuseColor.rgb=mix(diffuseColor.rgb,q*mix(1.,gJ.a,.35),gIn);}}
 {float co=vZ.y<.5?-9.:vZ.y<1.5?abs(vOP.x)-uCor.x:vZ.y<2.5?abs(vOP.x)-uCor.y:vZ.y<3.5?vOP.y-uCor.z:vZ.y<4.5?vOP.y-uCor.w:-9.;
 float nz=texture2D(tJ,vBP.xz*.21+vBP.y*.13).b,nf=texture2D(tJ,vBP.xz*.9+vBP.yy*.7).b;float cc=co-(nf-.45)*1.3;if(cc>0.)discard;float bk=smoothstep(-1.1,-.05,cc);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.02),bk*.9);gEm+=smoothstep(-.18,-.02,cc)*uEmb;
 for(int i=0;i<14;i++){if(i>=uHN)break;vec4 h=uH[i];float d=distance(vBP,h.xyz)/abs(h.w)+(nz-.45)*1.5;float so=smoothstep(2.6,.5,d);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.018,.016,.015),so*.92);float rim=smoothstep(.62,.5,d)*smoothstep(.36,.46,d);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.53,.5),rim*step(abs(h.w),.5));if(h.w>.5&&d<.3&&vZ.x<.5)discard;if(d<.4){diffuseColor.rgb=vec3(.003);}gEm+=smoothstep(.75,.45,d)*smoothstep(.3,.45,d)*uEmb*step(.5,h.w);}}
@@ -230,10 +239,10 @@ diffuseColor.rgb*=mix(.22,1.,smoothstep(uPiso.x,uPiso.y,vBP.y));
 #ifdef CABINA
 {float cl=max(tx.r,max(tx.g,tx.b));totalEmissiveRadiance+=tx*smoothstep(.3,.75,cl)*cla(5.)*(.012+uNight*.34);}
 #endif
-{vec3 Vr=normalize(vViewPosition);float bo=pow(1.-clamp(abs(dot(normal,Vr)),0.,1.),3.5),co=pow(max(dot(-Vr,mat3(viewMatrix)*uSun),0.),2.);totalEmissiveRadiance+=bo*(uAmb*.42+uSunCol*(.012+.11*co))*(1.-roughnessFactor*.5);}`,
+{vec3 Vr=normalize(vViewPosition);float bo=pow(1.-clamp(abs(dot(normal,Vr)),0.,1.),3.5),co=pow(max(dot(-Vr,mat3(viewMatrix)*uSun),0.),2.);totalEmissiveRadiance+=bo*(uAmb*.42+uSunCol*(.012+.11*co))*(1.-roughnessFactor*.5)*(1.-.88*gIn);}`,
       roughnessmap_fragment:
-        'float roughnessFactor=clamp(pin>.5?gJ.b-.02:cla(1.)>.5?.32+gJ.b*.25:cla(2.)>.5?.92:cla(5.)>.5?.62:.5,.12,1.);',
-      metalnessmap_fragment: 'float metalnessFactor=cla(1.)>.5?.85:cla(3.)>.5?.3:pin>.5?.22:0.;',
+        'float roughnessFactor=clamp(gIn>.5?.62:pin>.5?gJ.b-.02:cla(1.)>.5?.32+gJ.b*.25:cla(2.)>.5?.92:cla(5.)>.5?.62:.5,.12,1.);',
+      metalnessmap_fragment: 'float metalnessFactor=cla(1.)>.5?.85:cla(3.)>.5?.3:pin>.5?.22*(1.-gIn):0.;',
       normal_fragment_maps: `{float cer=smoothstep(60.,14.,length(vViewPosition));normal=relieve(-vViewPosition,normal,cer*.02);if(pin>.5){vec2 e=gJ.rg*2.-1.;vec3 dN=abs(vON.y)>.62?vec3(e.x,0.,e.y):vec3(0.,e.x,e.y);normal=normalize(normal+normalMatrix*dN*.18);}}`,
     },
   );
@@ -382,7 +391,7 @@ function est14(e, o, K) {
   comun(e, o, K);
 }
 function est16(e, o, K) {
-  const cola = clamp(-(o.de || 0) * 0.36, -0.5, 0.4) * G57,
+  const cola = clamp(-(o.de || 0) * 0.36, -0.5, 0.4) * lerp(1, 0.4, clamp(2 - Math.abs(o.n || 1) * 0.8, 0, 1)) * G57,
     da = o.da || 0,
     fl = o.flap || 0;
   e.estR = cola - da * 5;

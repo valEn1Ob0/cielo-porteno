@@ -8,6 +8,7 @@ const PAN = [
   'controles',
   'hangar',
   'informe',
+  'plano',
   'creditos',
   'roto',
   'error',

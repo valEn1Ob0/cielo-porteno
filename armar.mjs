@@ -64,7 +64,11 @@ https://openfontlicense.org
 Mapa: © colaboradores de OpenStreetMap, ODbL 1.0. https://www.openstreetmap.org/copyright
 Sonidos: el origen de cada uno está en recursos/sonidos/origen.json
 Aviones y cabinas: modificados a partir de proyectos GNU GPL v2 para FlightGear.
-Autores, versión y cambios en recursos/aviones/origen.json y LICENCIAS.md`;
+Autores, versión y cambios en recursos/aviones/origen.json y LICENCIAS.md
+Autos, barcos y otros vehículos: modelos GNU GPL v2 de FlightGear y CC0 de Kayque Rotondo.
+Detalle en recursos/vehiculos/origen.json
+Barrios de la Ciudad: Buenos Aires Data, Gobierno de la Ciudad de Buenos Aires, CC BY 2.5 AR.
+Localidades del Gran Buenos Aires: Wikidata, CC0`;
 export async function armar({ dev = false } = {}) {
   /* si CAMBIOS.md tiene arriba una version sin fecha, esto es una prueba de esa version y lo dice */
   const px = leer('CAMBIOS.md').match(/^## (\d+\.\d+\.\d+), sin fecha/m);
@@ -72,7 +76,7 @@ export async function armar({ dev = false } = {}) {
   if (px && px[1] !== version) version = `${px[1]} de prueba`;
   const fecha = new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeZone: 'America/Buenos_Aires' }).format();
   let js = fuente().replace('__VERSION__', version).replace('__FECHA__', fecha);
-  let css = leer('src', 'estilos.css');
+  let css = leer('src', 'filete.css') + leer('src', 'estilos.css');
   const tres = await motor(js, dev);
   if (!dev) {
     js = (await transform(js, { minify: true, target: 'es2021', legalComments: 'none' })).code;
@@ -92,6 +96,7 @@ export async function armar({ dev = false } = {}) {
         b = (e) => fs.readFileSync(path.join(da, n + e)).toString('base64');
       avi[n] = { g: b('.bin'), t: b('.webp') };
     }
+  const veh = (e) => fs.readFileSync(path.join(RAIZ, 'recursos', 'vehiculos', 'vehiculos.' + e)).toString('base64');
   const pon = (h, marca, texto) => {
     if (h.split(marca).length !== 2) throw new Error('falta la marca ' + marca);
     return h.replace(marca, () => texto);
@@ -100,6 +105,8 @@ export async function armar({ dev = false } = {}) {
   h = pon(h, '/*CSS*/', css.trim());
   h = pon(h, '/*MAPA*/', leer('recursos', 'mapa.json').trim());
   h = pon(h, '/*AVI*/', JSON.stringify(avi));
+  h = pon(h, '/*BAR*/', leer('recursos', 'barrios.json').trim());
+  h = pon(h, '/*VEH*/', JSON.stringify({ g: veh('bin'), t: veh('webp') }));
   h = pon(h, '/*SON*/', JSON.stringify(son));
   h = pon(h, '/*LETRAS*/', letras());
   h = pon(h, '/*MOTOR*/', tres.trim());

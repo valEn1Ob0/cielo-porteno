@@ -58,6 +58,7 @@ function backLive(s) {
   camera.fov = s.cf;
   camera.updateProjectionMatrix();
   DES.rub.count = s.rub;
+  fijasEn();
   DES.sc.count = s.sc;
   const K = G.pj;
   K.dm.uHN.value = s.hn;

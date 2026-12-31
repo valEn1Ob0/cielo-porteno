@@ -1,0 +1,247 @@
+{
+  "auto": {
+    "proyecto": "https://github.com/kayquer/rally-cars-low-poly-3d-models",
+    "version": "8cfbbb49c0f230852fe197ba0ae6ce880e5bd277",
+    "autores": "Kayque Rotondo",
+    "licencia": "CC0-1.0",
+    "archivo": "models/street_hatchback_polvora.glb"
+  },
+  "chico": {
+    "proyecto": "https://github.com/kayquer/rally-cars-low-poly-3d-models",
+    "version": "8cfbbb49c0f230852fe197ba0ae6ce880e5bd277",
+    "autores": "Kayque Rotondo",
+    "licencia": "CC0-1.0",
+    "archivo": "models/street_hatchback_bombom.glb"
+  },
+  "sedan": {
+    "proyecto": "https://github.com/kayquer/rally-cars-low-poly-3d-models",
+    "version": "8cfbbb49c0f230852fe197ba0ae6ce880e5bd277",
+    "autores": "Kayque Rotondo",
+    "licencia": "CC0-1.0",
+    "archivo": "models/rally_sedan_luar.glb"
+  },
+  "familiar": {
+    "proyecto": "https://github.com/kayquer/rally-cars-low-poly-3d-models",
+    "version": "8cfbbb49c0f230852fe197ba0ae6ce880e5bd277",
+    "autores": "Kayque Rotondo",
+    "licencia": "CC0-1.0",
+    "archivo": "models/street_wagon_rapadura.glb"
+  },
+  "monovolumen": {
+    "proyecto": "https://github.com/kayquer/rally-cars-low-poly-3d-models",
+    "version": "8cfbbb49c0f230852fe197ba0ae6ce880e5bd277",
+    "autores": "Kayque Rotondo",
+    "licencia": "CC0-1.0",
+    "archivo": "models/street_minivan_pudim.glb"
+  },
+  "furgon": {
+    "proyecto": "https://github.com/kayquer/rally-cars-low-poly-3d-models",
+    "version": "8cfbbb49c0f230852fe197ba0ae6ce880e5bd277",
+    "autores": "Kayque Rotondo",
+    "licencia": "CC0-1.0",
+    "archivo": "models/rally_van_correio.glb"
+  },
+  "camioneta": {
+    "proyecto": "https://github.com/kayquer/rally-cars-low-poly-3d-models",
+    "version": "8cfbbb49c0f230852fe197ba0ae6ce880e5bd277",
+    "autores": "Kayque Rotondo",
+    "licencia": "CC0-1.0",
+    "archivo": "models/rally_pickup_chapadao.glb"
+  },
+  "camion": {
+    "proyecto": "https://github.com/kayquer/rally-cars-low-poly-3d-models",
+    "version": "8cfbbb49c0f230852fe197ba0ae6ce880e5bd277",
+    "autores": "Kayque Rotondo",
+    "licencia": "CC0-1.0",
+    "archivo": "models/rally_truck_cargueiro.glb"
+  },
+  "colectivo": {
+    "proyecto": "https://github.com/valEn1Ob0/cielo-porteno",
+    "version": "propio",
+    "autores": "valEn1Ob0",
+    "licencia": "GPL-2.0",
+    "archivo": "herramientas/vehiculos/recetas_v.py"
+  },
+  "petrolero": {
+    "proyecto": "https://gitlab.com/flightgear/fgdata",
+    "version": "ea16c1207f26a40cc49feed47321a7534a162de9",
+    "autores": "Colaboradores de FlightGear",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Maritime/Civilian/Tanker.ac"
+  },
+  "portacontenedores": {
+    "proyecto": "https://gitlab.com/flightgear/fgdata",
+    "version": "ea16c1207f26a40cc49feed47321a7534a162de9",
+    "autores": "Colaboradores de FlightGear",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Maritime/Civilian/ContainerShip.ac"
+  },
+  "crucero": {
+    "proyecto": "https://gitlab.com/flightgear/fgdata",
+    "version": "ea16c1207f26a40cc49feed47321a7534a162de9",
+    "autores": "Colaboradores de FlightGear",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Maritime/Civilian/CruiseShip.ac"
+  },
+  "buque": {
+    "proyecto": "https://gitlab.com/flightgear/fgdata",
+    "version": "ea16c1207f26a40cc49feed47321a7534a162de9",
+    "autores": "Colaboradores de FlightGear",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Maritime/Civilian/LargeFerry.ac"
+  },
+  "catamaran": {
+    "proyecto": "https://gitlab.com/flightgear/fgdata",
+    "version": "ea16c1207f26a40cc49feed47321a7534a162de9",
+    "autores": "Colaboradores de FlightGear",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Maritime/Civilian/MediumFerry.ac"
+  },
+  "pesquero": {
+    "proyecto": "https://gitlab.com/flightgear/fgdata",
+    "version": "ea16c1207f26a40cc49feed47321a7534a162de9",
+    "autores": "Colaboradores de FlightGear",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Maritime/Civilian/Trawler.ac"
+  },
+  "velero": {
+    "proyecto": "https://gitlab.com/flightgear/fgdata",
+    "version": "ea16c1207f26a40cc49feed47321a7534a162de9",
+    "autores": "Colaboradores de FlightGear",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Maritime/Civilian/SailBoatUnderSail.ac"
+  },
+  "patrulla": {
+    "proyecto": "https://gitlab.com/flightgear/fgdata",
+    "version": "ea16c1207f26a40cc49feed47321a7534a162de9",
+    "autores": "Colaboradores de FlightGear",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Maritime/Military/PSC9.ac"
+  },
+  "boya": {
+    "proyecto": "https://gitlab.com/flightgear/fgdata",
+    "version": "ea16c1207f26a40cc49feed47321a7534a162de9",
+    "autores": "Colaboradores de FlightGear",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Maritime/Misc/RedBuoy.ac"
+  },
+  "hercules": {
+    "proyecto": "https://gitlab.com/flightgear/fgdata",
+    "version": "ea16c1207f26a40cc49feed47321a7534a162de9",
+    "autores": "Colaboradores de FlightGear",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Geometry/KC-130/KC-130.ac"
+  },
+  "cisterna": {
+    "proyecto": "https://gitlab.com/flightgear/fgdata",
+    "version": "ea16c1207f26a40cc49feed47321a7534a162de9",
+    "autores": "Colaboradores de FlightGear",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Geometry/KC135/KC135.ac"
+  },
+  "linea": {
+    "proyecto": "https://gitlab.com/flightgear/fgdata",
+    "version": "ea16c1207f26a40cc49feed47321a7534a162de9",
+    "autores": "Colaboradores de FlightGear",
+    "licencia": "GPL-2.0",
+    "archivo": "AI/Aircraft/A320/Models/A320.ac"
+  },
+  "bomberos": {
+    "proyecto": "https://gitlab.com/flightgear/fgdata",
+    "version": "ea16c1207f26a40cc49feed47321a7534a162de9",
+    "autores": "Colaboradores de FlightGear",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Airport/Vehicle/hoskosh-ti-1500.ac"
+  },
+  "globo": {
+    "proyecto": "https://gitlab.com/flightgear/fgdata",
+    "version": "ea16c1207f26a40cc49feed47321a7534a162de9",
+    "autores": "Colaboradores de FlightGear",
+    "licencia": "GPL-2.0",
+    "archivo": "AI/Aircraft/balloon/Models/balloon1t.ac"
+  },
+  "ovni": {
+    "proyecto": "https://gitlab.com/flightgear/fgdata",
+    "version": "ea16c1207f26a40cc49feed47321a7534a162de9",
+    "autores": "Colaboradores de FlightGear",
+    "licencia": "GPL-2.0",
+    "archivo": "Aircraft/ufo/Models/ufo.ac"
+  },
+  "misilIR": {
+    "proyecto": "https://github.com/NikolaiVChr/f16",
+    "version": "efde1c4108a963220cce5f6f76b1bfb7f15c02ac",
+    "autores": "Erik Hofman, Nikolai V. Chr., J Maverick 16, Richard Harrison, Josh Davidson y colaboradores",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Armament/Weapons/AIM-9L/AIM-9L.ac"
+  },
+  "misilRad": {
+    "proyecto": "https://github.com/NikolaiVChr/f16",
+    "version": "efde1c4108a963220cce5f6f76b1bfb7f15c02ac",
+    "autores": "Erik Hofman, Nikolai V. Chr., J Maverick 16, Richard Harrison, Josh Davidson y colaboradores",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Armament/Weapons/AIM-120/AIM-120B.ac"
+  },
+  "misilLargo": {
+    "proyecto": "https://github.com/FGMEMBERS/f-14b",
+    "version": "685f1efa4a8bd35eb1e85ec7d2255ef03e85cfb4",
+    "autores": "Anders Gidenstam, Alexis Bory, Enrique Laso, Richard Harrison",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Stores/aim-7/aim-7.ac"
+  },
+  "bomba": {
+    "proyecto": "https://github.com/NikolaiVChr/f16",
+    "version": "efde1c4108a963220cce5f6f76b1bfb7f15c02ac",
+    "autores": "Erik Hofman, Nikolai V. Chr., J Maverick 16, Richard Harrison, Josh Davidson y colaboradores",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Armament/Weapons/MK-82/MK-82.ac"
+  },
+  "guiada": {
+    "proyecto": "https://github.com/NikolaiVChr/f16",
+    "version": "efde1c4108a963220cce5f6f76b1bfb7f15c02ac",
+    "autores": "Erik Hofman, Nikolai V. Chr., J Maverick 16, Richard Harrison, Josh Davidson y colaboradores",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Armament/Weapons/GBU-12/GBU-12.ac"
+  },
+  "aletas": {
+    "proyecto": "https://github.com/NikolaiVChr/f16",
+    "version": "efde1c4108a963220cce5f6f76b1bfb7f15c02ac",
+    "autores": "Erik Hofman, Nikolai V. Chr., J Maverick 16, Richard Harrison, Josh Davidson y colaboradores",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Armament/Weapons/GBU-12/GBU-12.ac"
+  },
+  "cohetera": {
+    "proyecto": "https://github.com/NikolaiVChr/f16",
+    "version": "efde1c4108a963220cce5f6f76b1bfb7f15c02ac",
+    "autores": "Erik Hofman, Nikolai V. Chr., J Maverick 16, Richard Harrison, Josh Davidson y colaboradores",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Armament/Weapons/LAU-68/LAU-68.ac"
+  },
+  "cohete": {
+    "proyecto": "https://github.com/NikolaiVChr/f16",
+    "version": "efde1c4108a963220cce5f6f76b1bfb7f15c02ac",
+    "autores": "Erik Hofman, Nikolai V. Chr., J Maverick 16, Richard Harrison, Josh Davidson y colaboradores",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Armament/Weapons/LAU-68/Hydra70.ac"
+  },
+  "tanque14": {
+    "proyecto": "https://github.com/FGMEMBERS/f-14b",
+    "version": "685f1efa4a8bd35eb1e85ec7d2255ef03e85cfb4",
+    "autores": "Anders Gidenstam, Alexis Bory, Enrique Laso, Richard Harrison",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Stores/stores-model.ac"
+  },
+  "tanque16": {
+    "proyecto": "https://github.com/NikolaiVChr/f16",
+    "version": "efde1c4108a963220cce5f6f76b1bfb7f15c02ac",
+    "autores": "Erik Hofman, Nikolai V. Chr., J Maverick 16, Richard Harrison, Josh Davidson y colaboradores",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Armament/External-stores/Fueltanks/370G.ac"
+  },
+  "pilones14": {
+    "proyecto": "https://github.com/FGMEMBERS/f-14b",
+    "version": "685f1efa4a8bd35eb1e85ec7d2255ef03e85cfb4",
+    "autores": "Anders Gidenstam, Alexis Bory, Enrique Laso, Richard Harrison",
+    "licencia": "GPL-2.0",
+    "archivo": "Models/Stores/stores-model.ac"
+  }
+}

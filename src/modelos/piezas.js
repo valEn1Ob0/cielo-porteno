@@ -57,12 +57,6 @@ function wing(root, tip, mid) {
   if (tip[0] < root[0]) rings.forEach((r) => r.reverse());
   return loft(rings);
 }
-function fin(root, tip) {
-  const g = wing([0, 0, root[2], root[3], root[4]], [tip[1] - root[1], 0, tip[2], tip[3], tip[4]]);
-  g.rotateZ(Math.PI / 2);
-  return g;
-}
-
 let jetTex;
 function makeJetTex() {
   // paneles, remaches y desgaste: normal + rugosidad + suciedad
@@ -128,23 +122,6 @@ const newDM = () => ({
   /* donde se corto: punta de ala izquierda y derecha, deriva izquierda y derecha. 99: entera */
   uCor: { value: new THREE.Vector4(99, 99, 99, 99) },
 });
-function flagTex() {
-  const c = document.createElement('canvas');
-  c.width = 96;
-  c.height = 60;
-  const g = c.getContext('2d');
-  g.fillStyle = '#6fb7e0';
-  g.fillRect(0, 0, 96, 60);
-  g.fillStyle = '#f2f4f4';
-  g.fillRect(0, 20, 96, 20);
-  g.fillStyle = '#e8a915';
-  g.beginPath();
-  g.arc(48, 30, 7, 0, 7);
-  g.fill();
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
 const plumeMat = () =>
   new THREE.ShaderMaterial({
     transparent: true,
@@ -164,31 +141,6 @@ function mesh(g, m, x = 0, y = 0, z = 0) {
   o.position.set(x, y, z);
   o.castShadow = o.receiveShadow = true;
   return o;
-}
-
-function buildMissile(s = 1) {
-  const g = new THREE.Group(),
-    w = new THREE.MeshStandardMaterial({ color: 0xd9dcdc, roughness: 0.4 });
-  const c = new THREE.CylinderGeometry(0.1, 0.1, 3, 10);
-  c.rotateX(Math.PI / 2);
-  g.add(mesh(c, w));
-  const n = new THREE.SphereGeometry(0.1, 10, 8);
-  n.scale(1, 1, 2.6);
-  g.add(mesh(n, new THREE.MeshStandardMaterial({ color: 0x30363c, roughness: 0.2 }), 0, 0, -1.5));
-  for (let i = 0; i < 4; i++) {
-    const f = new THREE.BoxGeometry(0.72, 0.02, 0.36);
-    const m = mesh(f, w, 0, 0, 1.25);
-    m.rotation.z = (((i * Math.PI) / 4) * 2) / 2;
-    if (i < 2) {
-      m.rotation.z = (i * Math.PI) / 2 + 0.785;
-      g.add(m);
-      const q = mesh(new THREE.BoxGeometry(0.5, 0.02, 0.24), w, 0, 0, -0.8);
-      q.rotation.z = m.rotation.z;
-      g.add(q);
-    }
-  }
-  g.scale.setScalar(s);
-  return g;
 }
 
 function mergeG(a, col) {

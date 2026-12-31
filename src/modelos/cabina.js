@@ -138,13 +138,14 @@ function stepCockpit(dt) {
   const S = adentro ? (P.alt < 14 ? 2.3 : P.alt < 60 ? 5 : PX) : 0.72;
   G.ckLow = adentro && S < 5;
   {
-    const nr = adentro ? 0.125 * S : 1.5;
-    if (Math.abs(camera.near - nr) > 0.01 && (adentro || k.era)) {
+    const calle = AP.on && state !== 'menu',
+      nr = adentro ? 0.125 * S : calle ? 0.4 : 1.5; // en la calle la camara va pegada al piso
+    if (Math.abs(camera.near - nr) > 0.01 && (adentro || calle || k.era)) {
       camera.near = nr;
       camera.updateProjectionMatrix();
       havePrev = false;
     }
-    k.era = adentro;
+    k.era = adentro || calle;
   }
   for (const m of [K.cu, K.le]) m.castShadow = m.receiveShadow = !adentro;
   if (K.grp.scale.x !== S / 0.72) K.grp.scale.setScalar(S / 0.72);

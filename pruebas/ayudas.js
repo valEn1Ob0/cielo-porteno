@@ -18,6 +18,8 @@ window.avanzar = (s, fx) => {
     else FX.q.length = 0;
   }
 };
+/* las aves son al azar: las pruebas las prenden solo cuando las necesitan */
+AVE.on = false;
 window.palanca = () => {
   IN.keys = {};
   return (IN.touch = { x: 0, y: 0, t: 0, gun: 0 });

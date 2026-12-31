@@ -14,7 +14,7 @@ const TK = {
   },
   TKP = { cx: 0, cz: 0, H: 2400, R: 2700, y: 820, a: 0.72 };
 const TKD = {
-  hose: { n: 'Pelícano', v: 90, kt: 230, dr: [14.6, -3.4, 25], pr: [1.09, 1.08, -7.2], r: 75 },
+  hose: { n: 'Pelícano', v: 90, kt: 230, dr: [12.85, -3.2, 24.5], pr: [1.09, 1.08, -7.2], r: 75 },
   boom: { n: 'Cigüeña', v: 114, kt: 300, dr: [0, -8.2, 31], pr: [0, 0.8, 0.2], r: 90 },
 };
 const tkKind = () => (PLN().one ? 'boom' : 'hose');
@@ -22,156 +22,60 @@ function buildTanker(k) {
   const g = new THREE.Group(),
     b = new THREE.Group();
   g.add(b);
-  const gr = new THREE.MeshStandardMaterial({ color: 0x8d979e, roughness: 0.55 }),
-    lg = new THREE.MeshStandardMaterial({ color: 0xaab3b8, roughness: 0.5 }),
+  const lg = new THREE.MeshStandardMaterial({ color: 0xaab3b8, roughness: 0.5 }),
     dk = new THREE.MeshStandardMaterial({ color: 0x1b2024, roughness: 0.35, metalness: 0.3 }),
-    hs = k === 'hose';
-  const F = hs
-    ? [
-        [-14.9, -0.5, 0.1, 0.1],
-        [-14.4, -0.4, 1, 1],
-        [-13, -0.1, 1.75, 1.8],
-        [-11, 0.1, 2.12, 2.2],
-        [-6, 0.1, 2.15, 2.25],
-        [3, 0.1, 2.15, 2.25],
-        [7, 0.35, 2.05, 2.0],
-        [11, 1, 1.4, 1.35],
-        [14, 1.7, 0.7, 0.6],
-        [15.2, 2, 0.15, 0.15],
-      ]
-    : [
-        [-20.6, -0.3, 0.1, 0.1],
-        [-20, -0.25, 0.9, 0.9],
-        [-18, 0, 1.6, 1.7],
-        [-15, 0.1, 1.85, 2],
-        [-6, 0.1, 1.88, 2.05],
-        [8, 0.1, 1.88, 2.05],
-        [13, 0.4, 1.6, 1.7],
-        [18, 1, 0.8, 0.9],
-        [20.4, 1.3, 0.2, 0.25],
-      ];
-  b.add(mesh(loft(F.map((q) => ring(q[0], 0, q[1], q[2], q[3], q[3], 2, 26))), gr));
-  {
-    const w = new THREE.BoxGeometry(hs ? 2.6 : 2.2, 0.62, 0.5);
-    b.add(mesh(w, dk, 0, hs ? 1.25 : 1.05, hs ? -12.6 : -18.35));
-  }
-  const zt = hs ? 9.6 : 14.2;
-  const f = mesh(
-    hs ? fin([0, 0, 9.2, 5.4, 0.5], [0, 7, 12.8, 2.6, 0.2]) : fin([0, 0, 13, 6, 0.5], [0, 6.6, 18, 2.4, 0.2]),
-    gr,
-    0,
-    2,
-    0,
-  );
-  b.add(f);
-  {
-    const fl = new THREE.MeshStandardMaterial({
-      map: flagTex(),
-      roughness: 0.5,
-      polygonOffset: true,
-      polygonOffsetFactor: -4,
-      polygonOffsetUnits: -8,
-    });
-    if (hs)
-      for (const s of [-1, 1]) {
-        const m = mesh(new THREE.PlaneGeometry(2, 1.25), fl, 0.24 * s, 6.6, 13.3);
-        m.rotation.y = (Math.PI / 2) * s;
-        b.add(m);
-      }
-  }
-  const pr = [];
-  for (const s of [-1, 1]) {
-    b.add(
-      mesh(
-        hs
-          ? wing([1 * s, 2.35, -3.4, 4.9, 0.75], [20 * s, 2.75, -1.6, 2.4, 0.25])
-          : wing([1.4 * s, -0.9, -5.5, 8.4, 0.9], [19.9 * s, 0.5, 7.6, 2.5, 0.25]),
-        lg,
-      ),
-    );
-    b.add(
-      mesh(
-        wing(
-          [0.6 * s, hs ? 2.1 : 1.4, zt + (hs ? 1.6 : 1.4), 3.6, 0.35],
-          [(hs ? 8 : 7) * s, hs ? 2.3 : 2, zt + (hs ? 2.4 : 5), 1.9, 0.15],
-        ),
-        lg,
-      ),
-    );
-    for (const x of hs ? [5.2, 10.2] : [8.4, 14.2]) {
-      const z = hs ? -5 : -5.5 + (x - 1.4) * 0.71 - 2.4,
-        y = hs ? 1.95 : -0.9 + (x - 1.4) * 0.075 - 1.5;
-      b.add(
-        mesh(
-          loft(
-            hs
-              ? [
-                  ring(z, x * s, y, 0.35, 0.4, 0.4),
-                  ring(z + 0.5, x * s, y, 0.55, 0.7, 0.55),
-                  ring(z + 3.2, x * s, y + 0.1, 0.5, 0.65, 0.5),
-                  ring(z + 5.4, x * s, y + 0.3, 0.15, 0.2, 0.2),
-                ]
-              : [
-                  ring(z, x * s, y, 0.78, 0.78, 0.78),
-                  ring(z + 1.4, x * s, y, 0.85, 0.85, 0.85),
-                  ring(z + 3.2, x * s, y, 0.55, 0.55, 0.55),
-                ],
-          ),
-          gr,
-        ),
-      );
-      if (hs) {
+    hs = k === 'hose',
+    pr = [];
+  b.add(mallaVeh(hs ? 'hercules' : 'cisterna', undefined, 260));
+  if (hs)
+    for (const s of [-1, 1])
+      for (const x of [4.95, 9.87]) {
+        const h = new THREE.Group();
+        h.position.set(x * s, 3.22, -3.66);
+        for (let i = 0; i < 4; i++) {
+          /* pala con torsion: ancha en el medio y girada en la raiz */
+          const p = new THREE.BoxGeometry(0.3, 2, 0.05, 1, 6),
+            a = p.attributes.position;
+          for (let j = 0; j < a.count; j++) {
+            const r = (a.getY(j) + 1) / 2,
+              t = 1.05 - r * 0.75,
+              w = a.getX(j) * (0.62 + Math.sin(Math.min(r * 1.25, 1) * 2.6) * 0.5),
+              d = a.getZ(j) * (1.3 - r);
+            a.setXYZ(j, w * Math.cos(t) - d * Math.sin(t), 0.12 + r * 1.93, w * Math.sin(t) + d * Math.cos(t));
+          }
+          p.computeVertexNormals();
+          const m = mesh(p, dk);
+          m.rotation.z = (i * Math.PI) / 2;
+          h.add(m);
+        }
+        const c = new THREE.ConeGeometry(0.26, 0.62, 16);
+        c.rotateX(-Math.PI / 2);
+        h.add(mesh(c, lg, 0, 0, -0.22));
+        b.add(h);
+        pr.push(h);
         const d = mesh(
-          new THREE.CircleGeometry(2.05, 30),
+          new THREE.CircleGeometry(2.06, 30),
           new THREE.MeshBasicMaterial({
             color: 0x20262b,
             transparent: true,
-            opacity: 0.2,
+            opacity: 0.16,
             depthWrite: false,
             side: THREE.DoubleSide,
           }),
           x * s,
-          y,
-          z - 0.15,
+          3.22,
+          -3.68,
         );
         d.castShadow = false;
         b.add(d);
-        const h = new THREE.Group();
-        h.position.set(x * s, y, z - 0.2);
-        for (let i = 0; i < 4; i++) {
-          const p = mesh(new THREE.BoxGeometry(0.2, 4, 0.05), dk);
-          p.rotation.z = (i * Math.PI) / 4;
-          h.add(p);
-        }
-        b.add(h);
-        pr.push(h);
-      } else {
-        const d = mesh(new THREE.CircleGeometry(0.72, 20), dk, x * s, y, z + 0.02);
-        d.rotation.y = Math.PI;
-        b.add(d);
       }
-    }
-    if (hs) {
-      b.add(
-        mesh(
-          loft([
-            ring(-2.4, 14.6 * s, 1.75, 0.1, 0.1, 0.1),
-            ring(-1.6, 14.6 * s, 1.75, 0.42, 0.42, 0.42),
-            ring(1.6, 14.6 * s, 1.75, 0.42, 0.42, 0.42),
-            ring(2.6, 14.6 * s, 1.75, 0.2, 0.2, 0.2),
-          ]),
-          lg,
-        ),
-      );
-    }
-  }
   const hg = new THREE.Group(),
     D = TKD[k].dr;
   if (hs) {
     for (const s of [1, -1]) {
       const h = new THREE.Group();
-      h.position.set(14.6 * s, 1.75, 2.4);
-      const c = new THREE.QuadraticBezierCurve3(V3(0, 0, 0), V3(0, -3.6, 9), V3(0, D[1] - 1.75, D[2] - 2.4));
+      h.position.set(12.85 * s, 2.7, 3.7);
+      const c = new THREE.QuadraticBezierCurve3(V3(0, 0, 0), V3(0, -4.2, 9), V3(0, D[1] - 2.7, D[2] - 3.7));
       h.add(mesh(new THREE.TubeGeometry(c, 24, 0.07, 6), dk));
       const cn = new THREE.CylinderGeometry(0.18, 0.42, 0.75, 18, 1, true);
       cn.rotateX(-Math.PI / 2);
@@ -180,16 +84,16 @@ function buildTanker(k) {
           cn,
           new THREE.MeshStandardMaterial({ color: 0xe6e0cc, roughness: 0.8, side: THREE.DoubleSide }),
           0,
-          D[1] - 1.75,
-          D[2] - 2.1,
+          D[1] - 2.7,
+          D[2] - 3.4,
         ),
       );
       const rg = mesh(
         new THREE.TorusGeometry(0.42, 0.035, 6, 22),
         new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.2, 0.4) }),
         0,
-        D[1] - 1.75,
-        D[2] - 1.72,
+        D[1] - 2.7,
+        D[2] - 3.02,
       );
       h.add(rg);
       hg.add(h);
@@ -197,9 +101,9 @@ function buildTanker(k) {
     }
   } else {
     const h = new THREE.Group();
-    h.position.set(0, -0.3, 17.5);
-    const L = Math.hypot(D[1] + 0.3, D[2] - 17.5),
-      a = Math.atan2(-(D[1] + 0.3), D[2] - 17.5),
+    h.position.set(0, -0.9, 14.8);
+    const L = Math.hypot(D[1] + 0.9, D[2] - 14.8),
+      a = Math.atan2(-(D[1] + 0.9), D[2] - 14.8),
       t = new THREE.CylinderGeometry(0.17, 0.22, L * 0.68, 12);
     t.rotateX(Math.PI / 2);
     t.translate(0, 0, L * 0.34);

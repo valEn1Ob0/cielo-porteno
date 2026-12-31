@@ -139,10 +139,7 @@ function pose(t) {
     cortar(K, i, a[24 + i]);
     cortar(K, i + 2, a[26 + i]);
   }
-  if (G.chute && a[28]) {
-    const c = clamp((a[28] - 0.12) / 0.88, 0, 1);
-    G.chute.can.scale.set(a[28], 0.4 + c * 0.6, a[28]);
-  }
+  if (a[28]) formaChute(a[28] > 0 ? (b[28] > 0 ? L(28) : a[28]) : 60, a[28] > 0 ? -1 : -a[28]);
   if (y && y.v) {
     const v = y.pv;
     P.sweep = v[0];

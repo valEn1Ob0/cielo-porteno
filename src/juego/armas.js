@@ -18,7 +18,7 @@ let balaT = 0;
 function balaBum(p) {
   if (TR.balas !== 'explosivas' || T < balaT) return;
   balaT = T + 0.09;
-  boom(p.clone(), 0.45);
+  explotar(p.clone(), 0.45);
 }
 function stepGun(dt) {
   P.gunCd = (P.gunCd || 0) - dt;
@@ -44,7 +44,7 @@ function stepGun(dt) {
     if (TR.balas === 'autos' && (P.autoN = (P.autoN || 0) + 1) % 3 === 0) {
       t3.copy(f_).multiplyScalar(150).add(P.vel);
       if (P.autoN % 12 === 0) for (const f of [392, 494]) beep(f * (P.autoN % 24 ? 1 : 0.8), 0.22, 0.05); // bocina
-      vuelaAuto(t1.x, t1.y - 1, t1.z, Math.atan2(f_.z, f_.x), P.autoN % 24 === 0, [Math.random(), Math.random(), Math.random()], t3.clone()); // prettier-ignore
+      vuelaAuto(t1.x, t1.y - 1, t1.z, Math.atan2(f_.z, f_.x), P.autoN % 24 === 0 ? 8 : (Math.random() * 8) | 0, [Math.random(), Math.random(), Math.random()], t3.clone()); // prettier-ignore
       AUT.l[AUT.l.length - 1].w = (9 + Math.random() * 6) * (Math.random() < 0.5 ? -1 : 1); // sale dando vueltas
     }
     emit(7, t1.x, t1.y, t1.z, P.vel.x, P.vel.y, P.vel.z, 0.035, 0.9);
@@ -151,9 +151,8 @@ function stepGun(dt) {
       }
       const w = coastDist(b.p.x, b.p.z) < 0;
       if (b.p.y < (w ? 0 : landH(b.p.x, b.p.z))) {
-        kill = true;
-        if (w) emit(5, b.p.x, 0.5, b.p.z, 0, 14, 0, 0.8, 0.8);
-        else {
+        kill = !w || !balaAgua(b);
+        if (!w) {
           emit(8, b.p.x, b.p.y + 0.5, b.p.z, 0, 6, 0, 0.8, 0.8);
           emit(2, b.p.x, b.p.y + 0.5, b.p.z, (Math.random() - 0.5) * 20, 14, (Math.random() - 0.5) * 20, 0.6, 0.2);
         }
@@ -180,8 +179,11 @@ function segDist(a, b, p) {
   const t = clamp(sdB.dot(sdA) / Math.max(sdA.lengthSq(), 1e-6), 0, 1);
   return sdA.multiplyScalar(t).sub(sdB).length();
 }
-function launch(from, vel, q, tgt, own) {
-  const g = buildMissile(0.95);
+/* tipo: modelo. cae: segundos que tarda en encender despues de que lo empuja el eyector; 0 si sale del riel */
+function launch(from, vel, q, tgt, own, tipo = 'misilIR', cae = 0) {
+  const g = storeMesh(tipo);
+  g.scale.setScalar(own === 1 ? 0.72 * TR.tamano : 0.8);
+  g.quaternion.copy(q);
   g.position.copy(from);
   scene.add(g);
   const m = {
@@ -194,9 +196,12 @@ function launch(from, vel, q, tgt, own) {
     t: 0,
     sp: Math.max(vel.length(), 120),
     lost: false,
+    cae,
+    v0: cae ? vel.clone().addScaledVector(u_.copy(AXU).applyQuaternion(q), -5) : null,
   };
   MS.push(m);
-  ev('misil', from, own);
+  if (cae) sfx('suelta', 0.7);
+  else ev('misil', from, own);
   return m;
 }
 const mR = V3(),
@@ -207,6 +212,18 @@ function stepMissiles(dt) {
   /* motor cohete de ~3 s, navegacion proporcional, limite de G y resistencia */
   for (let i = MS.length - 1; i >= 0; i--) {
     const m = MS[i];
+    if (m.cae > 0) {
+      /* se separa del avion en caida, con el motor apagado */
+      m.cae -= dt;
+      m.v0.y -= GRAV * dt;
+      m.pos.addScaledVector(m.v0, dt);
+      m.g.quaternion.copy(m.q.multiply(q1.setFromAxisAngle(AXR, -0.1 * dt)));
+      if (m.cae <= 0) {
+        ev('misil', m.pos, m.own);
+        for (let k = 0; k < 10; k++) emit(3, m.pos.x, m.pos.y, m.pos.z, m.v0.x * 0.7 + rnd(9), m.v0.y + rnd(9), m.v0.z * 0.7 + rnd(9), 1.1, 0.6); // prettier-ignore
+      }
+      continue;
+    }
     m.t += dt;
     const burn = m.t < 3.1;
     m.sp += (burn ? 150 : 0) * dt - 1.75e-4 * m.sp * m.sp * dt * (burn ? 0.5 : 1);
@@ -268,8 +285,7 @@ function stepMissiles(dt) {
       if (d < 5 + m.sp * dt * 0.6) {
         m.pos.copy(m.aim);
         kill = true;
-        boom(m.pos, 0.85);
-        if (coastDist(m.pos.x, m.pos.z) < 0) splash(m.pos);
+        explotar(m.pos, 0.85);
       } else if (an > 1.4) m.aim = null;
     }
     m.vel.copy(t1).multiplyScalar(m.sp);
@@ -329,8 +345,7 @@ function stepMissiles(dt) {
       })()
     ) {
       kill = true;
-      boom(m.pos, 0.8);
-      if (coastDist(m.pos.x, m.pos.z) < 0) splash(m.pos);
+      explotar(m.pos, 0.8);
     }
     if (kill) {
       scene.remove(m.g);
@@ -413,11 +428,10 @@ function targeting(dt) {
   else if (IN.ev.msl && !P.gnd) {
     if (P.msl > 0) {
       P.msl--;
-      t1.set(P.msl % 2 ? 2.4 : -2.4, -0.9, 0)
-        .applyQuaternion(P.q)
-        .add(P.pos);
+      const [x, y, z, tipo, eye] = soporte('msl', P.msl);
+      t1.set(x, y, z).multiplyScalar(0.72 * TR.tamano).applyQuaternion(P.q).add(P.pos); // prettier-ignore
       {
-        const m = launch(t1.clone(), P.vel, P.q, P.lock >= 1 ? P.tgt : null, 1);
+        const m = launch(t1.clone(), P.vel, P.q, P.lock >= 1 ? P.tgt : null, 1, tipo, eye ? 0.38 : 0);
         if (!m.tgt && groundAim()) m.aim = P.aim.clone();
       }
       rumble(0.6, 0.5, 200);

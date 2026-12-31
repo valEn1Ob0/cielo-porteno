@@ -496,8 +496,15 @@ function rubble(x, z, r, n, col, y = 0) {
       px = x + Math.cos(a) * d,
       pz = z + Math.sin(a) * d,
       s = rnd(0.35, 1) ** 2 * 2.6 + 0.25,
-      k = DES.rn++ % RUBN;
+      tp = tipoRota(s);
     dzQ.set(rnd(), rnd(), rnd(), rnd()).normalize();
+    if (tp) {
+      const c = { k: tp, s: medidaRota(tp, s * 0.8), c: [rnd(0.7, 1), rnd(0.7, 1), rnd(0.7, 1)].fill(rnd(0.7, 1.05)) };
+      c.p = V3(px, landH(px, pz) + 0.12 + altoRota(c) + y * Math.max(0, 1 - d / r) * 0.8, pz);
+      fijarRota(c, acostar(c, dzQ));
+      continue;
+    }
+    const k = DES.rn++ % RUBN;
     dzM.compose(
       dzV.set(px, landH(px, pz) + 0.3 + s * 0.2 + y * Math.max(0, 1 - d / r) * 0.8, pz),
       dzQ,

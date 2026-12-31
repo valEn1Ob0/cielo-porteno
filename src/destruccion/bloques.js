@@ -120,9 +120,9 @@ const _g1 = V3(),
 /* cajas que cubren todos los bloques vivos: junta los iguales para dibujar pocas */
 function cajas(v, o) {
   const [X, Y, Z] = v.n,
-    vis = new Uint8Array(o.length),
     r = [],
-    K = v.col;
+    K = v.col,
+    vis = K || v.pz ? new Uint8Array(o.length) : cortesDe(v, o, r);
   for (let y = 0; y < Y; y++)
     for (let z = 0; z < Z; z++)
       for (let x = 0; x < X; x++) {
@@ -168,7 +168,15 @@ function datosCajas(v, r, com, q, p) {
     s.aQ.set([_gq.x, _gq.y, _gq.z, _gq.w], i * 4);
     s.aD.set(v.D, i * 4);
     const k = t === 2 ? 0.46 : 1,
-      C = v.col ? [(c >> 16) & 255, (c >> 8) & 255, c & 255, 10] : v.C;
+      C = v.col
+        ? [(c >> 16) & 255, (c >> 8) & 255, c & 255, 10]
+        : t > 2
+          ? t === 4
+            ? [112, 62, 38, 10]
+            : t === 5
+              ? [142, 137, 128, 10]
+              : [158, 152, 142, 10]
+          : v.C;
     s.aC.set([C[0] * k, C[1] * k, C[2] * k, C[3]], i * 4);
   }
   return s;

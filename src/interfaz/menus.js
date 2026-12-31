@@ -10,6 +10,7 @@ const PANELES = [
   'informe',
   'creditos',
   'consola',
+  'plano',
 ];
 const show = (id) => {
   document.querySelectorAll('body > section').forEach((s) => (s.hidden = s.id !== id));
@@ -28,12 +29,17 @@ const clearWorld = () => {
   P.wmT = 0;
   GT.forEach((o) => scene.remove(o.g));
   GT.length = 0;
+  limpiarAves();
+  AGUA.q.length = 0;
   ALLY.length = 0;
   clearGates();
   OBJ = null;
   endPanel.id = (endPanel.id || 0) + 1;
   if (LN.t < 0) LN.t = 0;
-  if (G.chute) G.chute.visible = false;
+  G.chute.visible = G.chute.asi.visible = false;
+  if (P.ej && P.ej.vid) scene.remove(P.ej.vid.g);
+  for (const k in G.pjs) if (G.pjs[k].vi) G.pjs[k].vi.visible = true;
+  salirDeAPie();
   P.ej = P.ag = null;
   limpiarRestos();
   CINE.on = false;
@@ -111,7 +117,7 @@ function start(m, paso) {
 }
 const again = () => (mode === 'mision' ? startMission(MI.i) : start(mode));
 function setPause(v) {
-  if (state === 'fly' && v && !P.dead) {
+  if (state === 'fly' && v && (!P.dead || AP.on || (P.ej && mode === 'libre'))) {
     state = 'pause';
     $('b-salt').hidden = !TU;
     $('b-cons').hidden = !!TU;
@@ -163,6 +169,9 @@ function onDead(ms = 2200) {
 }
 document.querySelectorAll('[data-m]').forEach((b) => (b.onclick = () => start(b.dataset.m)));
 $('b-seguir').onclick = () => setPause(false);
+$('b-calle').onclick = startCalle;
+$('b-mapa').onclick = () => abrirMapa('menu');
+$('b-pmapa').onclick = () => abrirMapa('pause');
 $('b-recon').onclick = () => {
   rebuildCity();
   setPause(false);
@@ -302,7 +311,7 @@ function bindAll() {
   sw.onchange = () => {
     SET.clima = sw.value;
     saveSet();
-    setWeather(sw.value, true);
+    setWeather(sw.value, state === 'menu');
     stepSky(0, true);
   };
 }
@@ -324,6 +333,15 @@ function menuPad() {
   if (vis === 'consola' && (IN.ev.back || IN.ev.pause)) {
     IN.ev = {};
     return cerrarConsola();
+  }
+  if (vis === 'plano') {
+    const e = IN.ev,
+      c = $('map-c');
+    IN.ev = {};
+    if (e.back || e.pause || e.mapa) return cerrarMapa();
+    if (e.ok) return tocarMapa(c.clientWidth / 2, c.clientHeight / 2);
+    if (e.tgt) return irAlDestino();
+    return;
   }
   if (IN.ev.back) {
     if (vis === 'misiones') return $('b-mvol').click();
@@ -397,6 +415,7 @@ function initTouch() {
     IN.touch.x = IN.touch.y = 0;
     k.style.transform = '';
   };
+  $('t-auto').onclick = () => fire('baja');
   document.querySelectorAll('#tb button').forEach((b) => {
     const a = b.dataset.a;
     b.onpointerdown = (e) => {

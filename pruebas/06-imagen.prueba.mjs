@@ -53,7 +53,7 @@ export default {
       'la espuma queda detrás del barco y no adelante',
       async (p) => {
         const r = await p.evaluate(
-          `(() => { setWeather('nubes', true); setClock('mediodia'); start('libre'); palanca(); P.pos.y = 1500; avanzar(0.1); const s = SHIPS[1], q = {}; barcoEn(s, T, q); camera.position.set(q.x + 60, 50, q.z + 60); camera.lookAt(q.x, 0, q.z); stepEspuma(); const w = ESM.rt.width, d = new Uint8Array(4), lee = (a) => { const x = q.x + q.fx * a * s.L, z = q.z + q.fz * a * s.L; R3.readRenderTargetPixels(ESM.rt, Math.floor(((x - ESM.u.x) * ESM.u.z + 0.5) * w), Math.floor(((z - ESM.u.y) * ESM.u.z + 0.5) * w), 1, 1, d); return d[0]; }; const o = [lee(-0.7), lee(-1.6), lee(0.8)]; camera.position.y = 3000; stepEspuma(); return [...o, ESM.u.w]; })()`,
+          `(() => { setWeather('nubes', true); setClock('mediodia'); start('libre'); palanca(); P.pos.y = 1500; avanzar(0.1); const q = {}, recto = (s) => { const v = {}; barcoEn(s, T, q); barcoEn(s, T - (3.4 * s.L) / s.sp, v); return q.fx * v.fx + q.fz * v.fz > 0.99; }, s = SHIPS.slice(0, 4).find(recto); barcoEn(s, T, q); camera.position.set(q.x + 60, 50, q.z + 60); camera.lookAt(q.x, 0, q.z); stepEspuma(); const w = ESM.rt.width, d = new Uint8Array(4), lee = (a) => { const x = q.x + q.fx * a * s.L, z = q.z + q.fz * a * s.L; R3.readRenderTargetPixels(ESM.rt, Math.floor(((x - ESM.u.x) * ESM.u.z + 0.5) * w), Math.floor(((z - ESM.u.y) * ESM.u.z + 0.5) * w), 1, 1, d); return d[0]; }; const o = [lee(-0.7), lee(-1.6), lee(0.8)]; camera.position.y = 3000; stepEspuma(); return [...o, ESM.u.w]; })()`,
         );
         cierto(r[0] > 90 && r[1] > 40, `espuma detrás: ${r[0]} y ${r[1]} de 255`);
         cierto(r[0] > r[1], 'la espuma no se apaga con la distancia');
