@@ -286,6 +286,8 @@ def _globo(P, N, C, nom, con_tex):
 
 
 M = 'Models/Maritime/'
+F = '../f16/Models/Armament/'
+TF = '..\\..\\..\\f16.png'
 OTROS = {
     'petrolero': dict(de=M + 'Civilian/Tanker.ac', lisos={'tankergreen.png': (118, 52, 42), 'tankerred.png': (128, 34, 28), 'tankerblack.png': (26, 28, 32)}, pintar=_tapar('tanker.png', [(.66, .11, .83, .185, (250, 250, 250)), (0, .755, .6, .805, (12, 12, 12))]), lod=((2600, .3, 1, .02), (500, .06, .1, .15))),
     'portacontenedores': dict(de=M + 'Civilian/ContainerShip.ac', lado=512, pintar=_tapar('ContainerShip', [(.33, .752, .55, .787, (96, 78, 62)), (.33, .967, .55, 1, (96, 78, 62)), (0, .775, .06, .84, (96, 78, 62)), (0, .92, .06, .985, (96, 78, 62))]), caja=[[-40, -20, -200], [40, 80, 200]], lod=((2600, .3, 1, .02), (500, .06, .1, .15))),
@@ -302,4 +304,16 @@ OTROS = {
     'bomberos': dict(de='Models/Airport/Vehicle/hoskosh-ti-1500.ac', lod=((484, .3, 1, .02), (160, .06, .1, .15))),
     'globo': dict(de='AI/Aircraft/balloon/Models/balloon1t.ac', textura=False, colores=_globo, lod=((984, .3, 1, .02), (240, .06, .1, .15))),
     'ovni': dict(de='Aircraft/ufo/Models/ufo.ac', lod=((3000, .3, 1, .03), (400, .06, .1, .15)), sin=('grid', 'cube', 'box')),
+    # armas y tanques: van colgados de los aviones, a la misma escala
+    'misilIR': dict(de=F + 'Weapons/AIM-9L/AIM-9L.ac', lod=((1100, .3, 1, .02), (170, .06, .1, .1))),
+    'misilRad': dict(de=F + 'Weapons/AIM-120/AIM-120B.ac', lod=((700, .3, 1, .02), (150, .06, .1, .1))),
+    'misilLargo': dict(de='../f-14b/Models/Stores/aim-7/aim-7.ac', lod=((400, .3, 1, .02), (110, .06, .1, .1))),
+    'bomba': dict(de=F + 'Weapons/MK-82/MK-82.ac', sin=('wiring',), lod=((900, .3, 1, .02), (160, .06, .1, .1))),
+    'guiada': dict(de=F + 'Weapons/GBU-12/GBU-12.ac', sin=('wing.0',), lod=((1300, .3, 1, .03), (200, .06, .1, .1))),
+    'aletas': dict(de=F + 'Weapons/GBU-12/GBU-12.ac', solo=r'Wing\.0', lod=((224, .3, 1, .02), (60, .06, .1, .1))),
+    'cohetera': dict(de=F + 'Weapons/LAU-68/LAU-68.ac', lod=((880, .3, 1, .02), (150, .06, .1, .1))),
+    'cohete': dict(de=F + 'Weapons/LAU-68/Hydra70.ac', lod=((228, .3, 1, .02), (60, .06, .1, .1))),
+    'tanque14': dict(de='../f-14b/Models/Stores/stores-model.ac', solo='exttank-right', mover=[-1.435, 2.095, -1.05], lod=((334, .3, 1, .02), (120, .06, .1, .1))),
+    'tanque16': dict(de=F + 'External-stores/Fueltanks/370G.ac', sin=('filler',), tex={TF: '../../../f16.png'}, lod=((900, .3, 1, .02), (150, .06, .1, .1))),
+    'pilones14': dict(de='../f-14b/Models/Stores/stores-model.ac', solo='pylons|launcher', mover=[0, 1, 0], lod=((520, .3, 1, .02), (150, .06, .1, .1))),
 }

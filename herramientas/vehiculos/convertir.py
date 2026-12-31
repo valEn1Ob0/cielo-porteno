@@ -1,7 +1,7 @@
 """Junta los modelos libres de autos, barcos y aviones grandes en un solo archivo para el juego.
 Uso: python3 herramientas/vehiculos/convertir.py <carpeta fgdata> <carpeta rally-cars>
 Deja recursos/vehiculos/vehiculos.bin (geometria) y vehiculos.webp (texturas juntas)."""
-import io, json, math, os, struct, sys, zlib
+import io, json, os, re, struct, sys, zlib
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -122,6 +122,7 @@ def ac(ruta, raiz, rec):
     S = escena(ruta, raiz) if ruta.endswith('.xml') else leer_ac(ruta)
     for o in S:
         nom = o['n']
+        if 'solo' in rec and not re.search(rec['solo'], nom): continue
         if any(k in (o['tex'] or '').lower() for k in ('wake', 'light', 'flag', 'warning', 'grid')) or any(k in nom.lower() for k in rec.get('sin', ())): continue
         r = objeto(o, dict(quiebre=rec.get('quiebre', 40)))
         if not r: continue

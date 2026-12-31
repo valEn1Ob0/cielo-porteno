@@ -120,13 +120,8 @@ function mallaVeh(n, tinte, cerca = 420) {
     if (c !== camera) return;
     const e = o.matrixWorld.elements;
     _vd.set(e[12], e[13], e[14]);
-    o.userData.lejos = _vd.distanceTo(c.position) > cerca;
+    o.geometry = _vd.distanceTo(c.position) > cerca ? M.lejos : M.g; // vale desde el cuadro siguiente
   };
-  VEH.l = VEH.l || [];
-  VEH.l.push(o);
   return o;
 }
 const _vd = V3();
-function stepVeh() {
-  for (const o of VEH.l || []) o.geometry = VEH.m[o.userData.veh][o.userData.lejos ? 'lejos' : 'g'];
-}

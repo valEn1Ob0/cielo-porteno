@@ -31,15 +31,17 @@ function release() {
     sp = SPOT[P.av][k];
   for (let i = 0; i < n; i++) {
     const left = P.sto[k]--,
-      q = sp[k === 'roc' ? i % 2 : (left - 1) % sp.length];
-    t1.set(q[0] * 0.72, q[1] * 0.72 - 0.3, q[2] * 0.72)
-      .applyQuaternion(P.q)
-      .add(P.pos);
-    const g = k === 'roc' ? buildMissile(0.6) : storeMesh(k);
-    if (k !== 'roc') {
-      g.scale.setScalar(0.72);
-      if (g.children.length) g.children[g.children.length - 1].visible = k === 'gbu';
-    }
+      q = k === 'roc' ? sp[(left - 1) % 2] : soporte(k, left - 1);
+    const es = 0.72 * TR.tamano;
+    if (k === 'roc') {
+      /* cada cohete sale por su tubo */
+      const c = ((left - 1) >> 1) % 7,
+        an = (c * 6.283) / 6;
+      t1.set(q[0] + (c < 6 ? Math.cos(an) * 0.09 : 0), q[1] + (c < 6 ? Math.sin(an) * 0.09 : 0), q[2] - 0.9);
+    } else t1.set(q[0], q[1], q[2]);
+    t1.multiplyScalar(es).applyQuaternion(P.q).add(P.pos);
+    const g = storeMesh(k === 'roc' ? 'cohete' : k);
+    g.scale.setScalar(es);
     g.position.copy(t1);
     g.quaternion.copy(P.q);
     scene.add(g);
@@ -50,9 +52,16 @@ function release() {
       v.x += rnd(2.4);
       v.y += rnd(2.4);
       v.z += rnd(2.4);
+      /* fogonazo por delante y humo por atras del tubo */
+      emit(7, t1.x, t1.y, t1.z, P.vel.x, P.vel.y, P.vel.z, 0.05, 0.8);
+      for (let h = 0; h < 3; h++)
+        emit(3, t1.x - f_.x * 1.6, t1.y - f_.y * 1.6, t1.z - f_.z * 1.6, P.vel.x * 0.8 + rnd(5), P.vel.y * 0.8 + rnd(5), P.vel.z * 0.8 + rnd(5), 0.8, 0.35); // prettier-ignore
     } else {
+      /* el eyector la empuja hacia abajo, con un soplo de gas en los ganchos */
       u_.copy(AXU).applyQuaternion(P.q);
-      v.addScaledVector(u_, -2.4);
+      v.addScaledVector(u_, -3.2);
+      for (let h = 0; h < 4; h++)
+        emit(6, t1.x, t1.y + 0.15, t1.z, P.vel.x * 0.94 + rnd(4), P.vel.y * 0.94 + rnd(4), P.vel.z * 0.94 + rnd(4), 0.16, 0.16); // prettier-ignore
     }
     BO.push({
       k,
@@ -62,6 +71,7 @@ function release() {
       t: -i * 0.07,
       aim: k === 'gbu' && groundAim() ? P.aim.clone() : null,
       f: k === 'roc' ? V3(0, 0, -1).applyQuaternion(P.q) : null,
+      gi: rnd(0.35),
     });
   }
   if (k === 'roc') {
@@ -105,7 +115,10 @@ function stepBombs(dt) {
     const a = o.pos.clone();
     ballStep(o, dt);
     lookQ(q2, _bv.copy(o.vel).normalize().clone(), AXU);
-    o.g.quaternion.slerp(q2, 1 - Math.exp(-(o.k === 'roc' ? 12 : 2.2) * dt));
+    /* recien soltada cabecea y rola un poco, hasta que las aletas la estabilizan */
+    if (o.k !== 'roc' && o.t < 1.4) o.g.quaternion.multiply(q1.setFromAxisAngle(AXF, (o.gi || 0) * dt * (1.4 - o.t)));
+    o.g.quaternion.slerp(q2, 1 - Math.exp(-(o.k === 'roc' ? 12 : 0.5 + Math.min(o.t, 1.6) * 1.5) * dt));
+    if (o.g.al) o.g.al.scale.set(1, 1, 1).multiplyScalar(1).setX(1 + clamp((o.t - 0.35) * 4, 0, 1) * 1.1).setY(1 + clamp((o.t - 0.35) * 4, 0, 1) * 1.1); // prettier-ignore
     if (o.k === 'roc' && o.t < 1.3) {
       for (let k = 0; k < 3; k++)
         emit(
@@ -190,7 +203,7 @@ function ccip() {
     f: P.wp === 'roc' ? f_.copy(AXF).applyQuaternion(P.q).clone() : null,
   };
   if (P.wp === 'roc') o.vel.addScaledVector(o.f, 40);
-  else o.vel.addScaledVector(u_.copy(AXU).applyQuaternion(P.q), -2.4);
+  else o.vel.addScaledVector(u_.copy(AXU).applyQuaternion(P.q), -3.2);
   CCI.ok = false;
   const h = P.wp === 'roc' ? 0.02 : 0.09;
   for (let i = 0; i < 300; i++) {

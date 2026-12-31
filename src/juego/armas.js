@@ -180,8 +180,11 @@ function segDist(a, b, p) {
   const t = clamp(sdB.dot(sdA) / Math.max(sdA.lengthSq(), 1e-6), 0, 1);
   return sdA.multiplyScalar(t).sub(sdB).length();
 }
-function launch(from, vel, q, tgt, own) {
-  const g = buildMissile(0.95);
+/* tipo: modelo. cae: segundos que tarda en encender despues de que lo empuja el eyector; 0 si sale del riel */
+function launch(from, vel, q, tgt, own, tipo = 'misilIR', cae = 0) {
+  const g = storeMesh(tipo);
+  g.scale.setScalar(own === 1 ? 0.72 * TR.tamano : 0.8);
+  g.quaternion.copy(q);
   g.position.copy(from);
   scene.add(g);
   const m = {
@@ -194,9 +197,12 @@ function launch(from, vel, q, tgt, own) {
     t: 0,
     sp: Math.max(vel.length(), 120),
     lost: false,
+    cae,
+    v0: cae ? vel.clone().addScaledVector(u_.copy(AXU).applyQuaternion(q), -5) : null,
   };
   MS.push(m);
-  ev('misil', from, own);
+  if (cae) sfx('suelta', 0.7);
+  else ev('misil', from, own);
   return m;
 }
 const mR = V3(),
@@ -207,6 +213,18 @@ function stepMissiles(dt) {
   /* motor cohete de ~3 s, navegacion proporcional, limite de G y resistencia */
   for (let i = MS.length - 1; i >= 0; i--) {
     const m = MS[i];
+    if (m.cae > 0) {
+      /* se separa del avion en caida, con el motor apagado */
+      m.cae -= dt;
+      m.v0.y -= GRAV * dt;
+      m.pos.addScaledVector(m.v0, dt);
+      m.g.quaternion.copy(m.q.multiply(q1.setFromAxisAngle(AXR, -0.1 * dt)));
+      if (m.cae <= 0) {
+        ev('misil', m.pos, m.own);
+        for (let k = 0; k < 10; k++) emit(3, m.pos.x, m.pos.y, m.pos.z, m.v0.x * 0.7 + rnd(9), m.v0.y + rnd(9), m.v0.z * 0.7 + rnd(9), 1.1, 0.6); // prettier-ignore
+      }
+      continue;
+    }
     m.t += dt;
     const burn = m.t < 3.1;
     m.sp += (burn ? 150 : 0) * dt - 1.75e-4 * m.sp * m.sp * dt * (burn ? 0.5 : 1);
@@ -413,11 +431,10 @@ function targeting(dt) {
   else if (IN.ev.msl && !P.gnd) {
     if (P.msl > 0) {
       P.msl--;
-      t1.set(P.msl % 2 ? 2.4 : -2.4, -0.9, 0)
-        .applyQuaternion(P.q)
-        .add(P.pos);
+      const [x, y, z, tipo, eye] = soporte('msl', P.msl);
+      t1.set(x, y, z).multiplyScalar(0.72 * TR.tamano).applyQuaternion(P.q).add(P.pos); // prettier-ignore
       {
-        const m = launch(t1.clone(), P.vel, P.q, P.lock >= 1 ? P.tgt : null, 1);
+        const m = launch(t1.clone(), P.vel, P.q, P.lock >= 1 ? P.tgt : null, 1, tipo, eye ? 0.38 : 0);
         if (!m.tgt && groundAim()) m.aim = P.aim.clone();
       }
       rumble(0.6, 0.5, 200);

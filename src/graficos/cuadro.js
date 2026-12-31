@@ -212,7 +212,6 @@ function lod() {
     c.me.visible = d >= c.lo && d < c.hi;
   }
   stepTransito();
-  stepVeh();
 }
 function renderFrame(dt, nearMask) {
   frameN++;
