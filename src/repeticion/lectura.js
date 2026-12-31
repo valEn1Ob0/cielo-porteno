@@ -103,11 +103,8 @@ function pose(t) {
       P.q.copy(_rq);
       r.pv = PV.slice();
     } else if (r.kind === 'e') {
-      r.m.dm.uJI.value.copy(r.m.body.matrixWorld).invert();
-      r.m.pl.forEach((q) => {
-        q.material.uniforms.p.value = 0.05 + PV[13];
-        q.scale.z = 1.6 + PV[13] * 4.4;
-      });
+      PO_.ab[0] = PO_.ab[1] = PV[13];
+      poseJet(r.m, PO_);
     } else if (r.kind === 'w') poseJet(r.m, poObj(PV));
     if (r.kind === 'arma' || r.kind === 'e' || r.kind === 'w' || r.kind === 'linea') {
       r.pos = o.position;
@@ -139,10 +136,8 @@ function pose(t) {
   const K = G.pj;
   K.dm.uHN.value = Math.min(14, a[19]);
   for (let i = 0; i < 2; i++) {
-    K.wsk[i].userData.u.uCut.value.x = a[24 + i];
-    K.fsk[i].userData.u.uCut.value.y = a[26 + i];
-    K.rdl[i].visible = a[24 + i] > 50;
-    K.fdec[i].visible = K.rgv[i].visible = a[26 + i] > 50;
+    cortar(K, i, a[24 + i]);
+    cortar(K, i + 2, a[26 + i]);
   }
   if (G.chute && a[28]) {
     const c = clamp((a[28] - 0.12) / 0.88, 0, 1);

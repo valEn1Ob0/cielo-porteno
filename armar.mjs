@@ -81,6 +81,15 @@ export async function armar({ dev = false } = {}) {
     son = {};
   for (const f of fs.readdirSync(dir).sort())
     if (f.endsWith('.mp3')) son[f.slice(0, -4)] = fs.readFileSync(path.join(dir, f)).toString('base64');
+  /* aviones: geometria comprimida y texturas */
+  const da = path.join(RAIZ, 'recursos', 'aviones'),
+    avi = {};
+  for (const f of fs.readdirSync(da).sort())
+    if (f.endsWith('.bin')) {
+      const n = f.slice(0, -4),
+        b = (e) => fs.readFileSync(path.join(da, n + e)).toString('base64');
+      avi[n] = { g: b('.bin'), t: b('.webp') };
+    }
   const pon = (h, marca, texto) => {
     if (h.split(marca).length !== 2) throw new Error('falta la marca ' + marca);
     return h.replace(marca, () => texto);
@@ -88,6 +97,7 @@ export async function armar({ dev = false } = {}) {
   let h = leer('src', 'pagina.html');
   h = pon(h, '/*CSS*/', css.trim());
   h = pon(h, '/*MAPA*/', leer('recursos', 'mapa.json').trim());
+  h = pon(h, '/*AVI*/', JSON.stringify(avi));
   h = pon(h, '/*SON*/', JSON.stringify(son));
   h = pon(h, '/*LETRAS*/', letras());
   h = pon(h, '/*MOTOR*/', tres.trim());

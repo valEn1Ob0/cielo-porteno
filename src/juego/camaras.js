@@ -1,5 +1,5 @@
 /* --- Camaras --- */
-const camS = { init: false, q: new THREE.Quaternion(), sh: 0, yaw: 0, pit: 0, fov: 62, fly: V3() };
+const camS = { init: false, q: new THREE.Quaternion(), sh: 0, yaw: 0, pit: 0, fov: 62, fly: V3(), cab: V3() };
 let mouse = { d: false, x: 0, y: 0 };
 function stepCamera(dt) {
   camS.sh = Math.max(0, camS.sh - dt * 1.6);
@@ -43,7 +43,7 @@ function stepCamera(dt) {
     havePrev = false;
   }
   const cam = P.cam;
-  G.pj.grp.visible = cam !== 1;
+  G.pj.grp.visible = true;
   if (P.cat === 1 && cam === 0 && !camS.yaw) {
   }
   const look = IN.look && P.tgt;
@@ -70,10 +70,9 @@ function stepCamera(dt) {
     camera.quaternion.copy(P.q).multiply(q2);
     camS.hy = damp(camS.hy || 0, clamp(-(P.g - 1) * 0.016, -0.13, 0.07), 7, dt);
     camS.hz = damp(camS.hz || 0, clamp((P.gx || 0) * 0.045, -0.16, 0.16), 5, dt);
-    camera.position
-      .set(0, 0.75 + camS.hy * 0.3, -3.4 + camS.hz * 0.3)
-      .applyQuaternion(P.q)
-      .add(P.pos);
+    /* la cabeza se mueve con las G alrededor del lugar del piloto */
+    camS.cab.set(0, camS.hy * 0.25, camS.hz * 0.25);
+    camera.position.copy(G.pj.ojo).add(camS.cab).multiplyScalar(0.72).applyQuaternion(P.q).add(P.pos);
     if (look) {
       t1.copy(P.tgt.pos).sub(camera.position);
       u_.copy(AXU).applyQuaternion(P.q);

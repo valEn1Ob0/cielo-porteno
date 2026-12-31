@@ -135,10 +135,7 @@ function partir(n) {
   for (let i = 0; i < 2; i++) {
     if (n < 2 && i) break;
     const l = n < 2 ? (Math.random() * 2) | 0 : i;
-    if (k.wsk[l].userData.u.uCut.value.x > 50) {
-      k.wsk[l].userData.u.uCut.value.x = (k.cut || 4.1) - Math.random() * 1.2;
-      k.rdl[l].visible = false;
-    }
+    if (corteDe(k, l) > 50) cortar(k, l, k.corte[0] - Math.random() * 1.2);
   }
   throwDebris(t2.copy(P.pos).setY(P.pos.y + 1), t3.copy(P.vel).multiplyScalar(0.45).setY(12), 7 + n * 5);
 }

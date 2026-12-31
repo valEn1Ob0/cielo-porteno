@@ -141,7 +141,7 @@ function smp(r, v, po) {
     );
   }
 }
-const cutOf = (k, i, f) => (f ? k.fsk : k.wsk)[i].userData.u.uCut.value[f ? 'y' : 'x'];
+const cutOf = (k, i, f) => corteDe(k, i + (f ? 2 : 0));
 function recTick() {
   if (REC.tq) {
     REC.em.push({ t: T, a: Float32Array.from(REC.tq) });

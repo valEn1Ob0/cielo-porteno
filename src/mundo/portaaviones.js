@@ -153,19 +153,18 @@ function buildCarrier() {
   }
   for (const z of [-L * 0.5, L * 0.45, L * 0.1]) B(3, 2, 5, -W * 0.95, D - 2, z, 0x646c73);
   for (let i = 0; i < 22; i++) B(0.1, 1, 0.1, W * 0.95 * (i % 2 ? 1 : -0.98), D + 0.3, -L * 0.3 + i * 5, 0x9aa0a5);
-  for (let i = 0; i < 6; i++) {
-    const a = i < 4 ? { x: W * 0.62, z: 24 + i * 13.5, r: 2.2 } : { x: W * 0.55, z: 78 + (i - 4) * 13, r: 2.5 };
-    const j = banditProto.hull.clone();
-    j.scale(0.78, 0.78, 0.78);
-    j.rotateY(a.r);
-    j.translate(a.x, D + 1.4, a.z);
-    C(j.index ? j : j, 0x8d979e);
-    const cn = banditProto.can.clone();
-    cn.scale(0.78, 0.78, 0.78);
-    cn.rotateY(a.r);
-    cn.translate(a.x, D + 1.4, a.z);
-    C(cn, 0x14191d);
-    for (const q of [-1.2, 1.2]) B(0.4, 1.2, 0.4, a.x + q, D + 0.5, a.z, 0x222426);
+  {
+    /* estacionados con las alas plegadas hacia atras y el tren abajo */
+    const [gp, mp] = avionParado('f14', { flecha: 1.05, tren: 1, comp: 0.55 }),
+      es = new THREE.InstancedMesh(gp, mp, 6);
+    for (let i = 0; i < 6; i++) {
+      const a = i < 4 ? { x: W * 0.62, z: 24 + i * 13.5, r: 2.2 } : { x: W * 0.55, z: 78 + (i - 4) * 13, r: 2.5 };
+      q1.setFromAxisAngle(AXU, a.r);
+      es.setMatrixAt(i, _m.compose(t1.set(a.x, D + 1.64, a.z), q1, t2.setScalar(0.72)));
+    }
+    es.castShadow = es.receiveShadow = true;
+    es.frustumCulled = false;
+    g.add(es);
   }
   for (let i = 0; i < 5; i++)
     B(

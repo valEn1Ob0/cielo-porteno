@@ -184,7 +184,12 @@ function flight(dt) {
   P.thr = clamp(P.thr + (out ? 0 : IN.th) * dt * 0.62, 0, 1.1);
   if (IN.th < 0 && P.thr > 1) P.thr = Math.max(1, P.thr - dt);
   P.brake = damp(P.brake || 0, IN.brk && !P.gnd ? 1 : 0, 4, dt);
-  P.gear = damp(P.gear, P.gearOn ? (d.gear > 0.8 ? 0.45 : 1) : 0, d.hyd > 0.8 ? 0.5 : 2.2, dt);
+  {
+    /* compuertas, patas y traba: tarda lo suyo, y mas si falla el hidraulico */
+    const q = P.gearOn ? (d.gear > 0.8 ? 0.45 : 1) : 0,
+      r = dt / (d.hyd > 0.8 ? 11 : 3.8);
+    P.gear += clamp(q - P.gear, -r, r);
+  }
   stepWind(dt);
   let r = out ? 0 : IN.r,
     p = out ? 0.0 : IN.p;
@@ -430,50 +435,8 @@ function flight(dt) {
   } else if (m.M < 0.97) P.mach = false;
   if (warn && T % 0.5 < dt) beep(warn === 'PÉRDIDA' ? 330 : 520, 0.16, 0.07, 0, 'square');
 }
-/* emision de efectos del avion */
-const EXH = [V3(-1.16, 0, 6.2), V3(1.16, 0, 6.2), V3(0, 0, 5.2)];
-function poseJet(k, o) {
-  /* superficies moviles, flexion y toberas a partir del estado */ const sw = k.nosw ? 0 : o.sw || 0,
-    fx = clamp((o.n - 1) * 0.115, -0.25, 0.9) * (1 - sw * 0.55);
-  k.w.forEach((w, i) => {
-    w.rotation.y = (i ? -1 : 1) * sw * 0.84;
-    k.wsk[i].userData.u.uFx.value = fx;
-  });
-  k.flp.forEach((f) => {
-    f.rotation.x = (o.flap || 0) * 0.62;
-    f.position.z = (k.fz || 1.45) + (o.flap || 0) * 0.12;
-  });
-  k.slt.forEach((f) => {
-    f.position.set(0, -(o.flap || 0) * 0.1, -(o.flap || 0) * 0.2);
-  });
-  k.stab.forEach((s, i) => {
-    s.rotation.x = clamp(-(o.de || 0) * 0.36 + (i ? -1 : 1) * (o.da || 0) * -0.13, -0.5, 0.4);
-  });
-  k.rud.forEach((r) => {
-    r.rotation.y = (o.dr || 0) * 0.32;
-  });
-  k.brk.rotation.x = -(o.brk || 0) * 1.0;
-  k.gear.visible = o.gear > 0.05;
-  k.gear.position.y = (1 - o.gear) * 1.5;
-  k.nzm.forEach((z, i) => {
-    const a = o.ab[i],
-      q = lerp(lerp(1.08, 0.84, clamp(o.pow[i] * 1.2 - 0.1, 0, 1)), 1.1, a);
-    z.scale.set(q, q, 1);
-  });
-  k.noz.forEach((n, i) => {
-    const g = o.pow[i],
-      a = o.ab[i];
-    n.material.color.setRGB(0.05 + g * 1.7 + a * 14, 0.01 + g * 0.36 + a * 6, 0.005 + g * 0.06 + a * 2.2);
-  });
-  k.pl.forEach((p, i) => {
-    const a = o.ab[i],
-      g = o.pow[i];
-    p.visible = a > 0.03 || g > 0.85;
-    p.material.uniforms.p.value = a * 1.15 + clamp((g - 0.85) * 0.3, 0, 0.05);
-    p.scale.z = (2.2 + a * 5.4) * (1 + clamp(o.h / 9000, 0, 0.5)) + Math.random() * 0.25;
-  });
-  k.dm.uJI.value.copy(k.body.matrixWorld).invert();
-}
+/* salidas de motor */
+const EXH = [V3(-1.07, -0.19, 6), V3(1.07, -0.19, 6), V3(0, 0.07, 4.5)];
 let vapT = 0;
 const PO = { ab: [0, 0], pow: [0, 0] };
 function jetFx(dt) {
@@ -497,8 +460,19 @@ function jetFx(dt) {
   });
   PO.pow = menu ? [0.95, 0.95] : m.pow;
   PO.ab = menu ? [P.ab, P.ab] : m.ab;
+  /* tren: carga sobre las ruedas, giro, rueda de nariz, gancho y sonda */
+  k.tierra = damp(k.tierra || 0, P.gnd && !menu ? 1 : 0, 9, dt);
+  k.giro = (k.giro || 0) + (P.gnd && !menu ? P.spd * dt * (k.one ? 10 : 36) : 0);
+  k.nws = damp(k.nws || 0, P.gnd ? -(IN.r + IN.y) * 0.5 : 0, 5, dt);
+  k.barra = damp(k.barra || 0, P.cat ? 1 : 0, 4, dt);
+  k.gancho = damp(
+    k.gancho || 0,
+    !menu && P.gearOn && (P.arr || Math.hypot(P.pos.x - CV.x, P.pos.z - CV.z) < 1600) && !P.cat ? 1 : 0,
+    2,
+    dt,
+  );
+  k.sonda = damp(k.sonda || 0, TK.k === 'hose' && TK.d < 700 && !menu ? 1 : 0, 1.4, dt);
   poseJet(k, PO);
-  k.msl.forEach((q, i) => (q.visible = i < P.msl));
   if (P.sto) showStores(k, P.av, P.sto);
   const hum = clamp(0.35 + WX.cov * 0.7 + WX.st * 0.4, 0.4, 1.3);
   if (G.vap) {
@@ -518,15 +492,10 @@ function jetFx(dt) {
     if (!P.gnd)
       for (const s of [-1, 1]) {
         const cutW = (s < 0 ? d.wL : d.wR) >= 0.7,
-          on1 = PLN().one,
-          sp = on1 ? (cutW ? 2 : 3.8) : cutW ? 3.8 : 6.6,
-          ta = on1 ? 0.62 : 0.15 + P.sweep * 0.84;
+          on1 = PLN().one;
         if (P.g > 4.6 - hum || cutW) {
-          at(
-            s * ((on1 ? 0.95 : 2.75) + sp * (on1 ? 1 : Math.cos(ta))) * 0.72,
-            0.3 + clamp((P.g - 1) * 0.06, 0, 0.4),
-            (2 + (sp - 0.6) * Math.sin(ta)) * 0.72,
-          );
+          puntaAla(k, s, t2, cutW ? 0.62 : 1);
+          at(t2.x, t2.y, t2.z);
           emit(3, t1.x, t1.y, t1.z, 0, 0, 0, 0.7 + Math.max(0, P.g - 4) * 0.3, cutW ? 0.3 : 0.11);
         }
         if (P.g > 6.9 - hum && P.pos.y < 3200 && Math.random() < clamp((P.g - 5.4) * 0.4, 0, 0.75)) {

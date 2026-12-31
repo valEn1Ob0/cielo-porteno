@@ -17,10 +17,7 @@ function clearDamage(k) {
   k.dm.uHN.value = 0;
   k.dm.uEmb.value = 0;
   k.hn = 0;
-  for (const m of [...(k.wsk || []), ...(k.fsk || [])]) m.userData.u.uCut.value.set(99, 99);
-  (k.rdl || []).forEach((o) => (o.visible = true));
-  (k.fdec || []).forEach((o) => (o.visible = true));
-  (k.rgv || []).forEach((o) => (o.visible = true));
+  k.dm.uCor.value.set(99, 99, 99, 99);
 }
 function addHole(k, l, r) {
   const d = k.dm,
@@ -100,17 +97,14 @@ function damageComp(k, a) {
   const pj = G.pj;
   if ((k === 'wL' || k === 'wR') && cross(0.7)) {
     const i = k === 'wL' ? 0 : 1;
-    pj.wsk[i].userData.u.uCut.value.x = (pj.cut || 4.1) - Math.random() * 0.8;
-    pj.rdl[i].visible = false;
+    cortar(pj, i, pj.corte[0] - Math.random() * 0.9);
     tearOff(V3((i ? 1 : -1) * 6, 0.4, 2.4), 3);
     say(`¡Se arrancó la punta del ${n}!`, 4);
     voz('Daño estructural', 3);
   }
   if (k === 'fin' && cross(0.75)) {
     const i = (Math.random() * 2) | 0;
-    pj.fsk[i].userData.u.uCut.value.y = 1.1 + Math.random() * 0.5;
-    pj.fdec[i].visible = false;
-    pj.rgv[i].visible = false;
+    cortar(pj, one ? 2 : 2 + i, pj.corte[1] + Math.random() * 0.5);
     tearOff(V3(i ? 1.8 : -1.8, 2.6, 6), 2);
   }
   if (k === 'gear' && cross(0.8)) say('Tren dañado: no va a trabar', 3);

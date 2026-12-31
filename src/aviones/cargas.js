@@ -176,16 +176,13 @@ function setPlane(av) {
   if (!G.pjs) return;
   P.av = av;
   const k = G.pjs[av];
+  GH = k.gh;
   if (G.pj !== k) {
     const vis = G.pj.grp.visible;
     G.pj.grp.visible = false;
     if (G.vap) k.grp.add(G.vap);
     G.pj = k;
     k.grp.visible = vis;
-    if (G.ck && G.ck.arc) {
-      G.ck.arc.forEach((o) => (o.visible = av === 'f14'));
-      G.ck.st.position.x = av === 'f14' ? 0 : 0.37;
-    }
   }
   P.fd.ac = av === 'f16' ? PLANES.f16.ac : undefined;
   if (av === 'f16') P.fd.sw = PLANES.f16.ac.sw;

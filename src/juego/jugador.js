@@ -156,8 +156,9 @@ function resetPlayer() {
     }
   }
 }
-const GH = 1.75,
-  FT = MPU * 3.28084; // pies por unidad
+/* altura del centro del avion parado sobre sus ruedas: la pone cada avion */
+let GH = 1.62;
+const FT = MPU * 3.28084; // pies por unidad
 function toCatapult() {
   const u = 6,
     v = 7;

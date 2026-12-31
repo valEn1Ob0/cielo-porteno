@@ -97,6 +97,7 @@ function pilot(e, des, thr, k, dt) {
   e.sp = e.vel.length();
   e.n = e.fd.n;
 }
+const PO_ = { ab: [0, 0], pow: [0.95, 0.95], h: 0 };
 const ND_ = noDmg(),
   OI_ = { inf: 1, agl: 99 };
 function spawnE(kind, pos, dir, o = {}) {
@@ -352,14 +353,15 @@ function stepEnemies(dt) {
     e.m.grp.position.copy(e.pos);
     e.m.grp.quaternion.copy(e.q);
     const ab = e.fd.ab[0];
-    e.m.dm.uJI.value.copy(e.m.body.matrixWorld).invert();
     e.m.dm.uEmb.value = Math.max(0, e.m.dm.uEmb.value - dt * 0.3);
     if (e.n > 5.4 && e.pos.y < 3000 && Math.random() < dt * 40)
       emit(6, e.pos.x, e.pos.y + 0.8, e.pos.z, e.vel.x * 0.75, e.vel.y * 0.75, e.vel.z * 0.75, 0.2, 0.9);
-    e.m.pl.forEach((p) => {
-      p.material.uniforms.p.value = 0.05 + ab;
-      p.scale.z = 1.6 + ab * 4.4;
-    });
+    PO_.ab[0] = PO_.ab[1] = ab;
+    PO_.de = e.fd.de;
+    PO_.da = e.fd.da;
+    PO_.dr = e.fd.dr;
+    poseJet(e.m, PO_);
+    verAvion(e.m, e.pos);
     if (e.hp < K.hp * 0.45) emit(0, e.pos.x, e.pos.y, e.pos.z, e.vel.x * 0.1, e.vel.y * 0.1, e.vel.z * 0.1, 2, 0.8);
     if (e.n > 4 && Math.random() < dt * 45)
       for (const s of [-1, 1]) {

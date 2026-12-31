@@ -126,7 +126,9 @@ async function boot() {
     initArboles();
     initAutos();
     initAutopistas();
-    await paso('Cargando combustible', 90);
+    await paso('Sacando los aviones del hangar', 88);
+    for (const n of ['f14', 'f16', 'cab14', 'cab16', 'mig', 'mirage']) await cargarAvion(n);
+    await paso('Cargando combustible', 91);
     buildMapImg();
     G.pj = buildPlayerJet();
     scene.add(G.pj.grp);
