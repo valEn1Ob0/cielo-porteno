@@ -1094,7 +1094,9 @@ input[type='checkbox']:checked::before {
     bottom: auto;
     top: 4px;
     left: 8px;
+    max-width: calc(100% - 112px);
     translate: none;
+    white-space: normal;
   }
 }
 /* subir y bajar del auto con el dedo */
