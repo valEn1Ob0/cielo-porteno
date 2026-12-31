@@ -44,6 +44,19 @@ export default {
       },
     ],
     [
+      'se arranca en un carril libre, apoyado en la calzada, y hay autos estacionados contra el cordón',
+      async (p) => {
+        const r = await p.evaluate(
+          `(() => { ${calma} startCalle(); palanca(); const o = {}, x0 = AP.p.x, z0 = AP.p.z; o.cerca = TRN.l.length; stepTransito(); o.cerca = TRN.l.filter(([c, i]) => { const q = {}; posAuto(c, i, q); return Math.hypot(q.x - x0, q.z - z0) < 5; }).length; let l = 0; for (; l < 60 && !hitBuilding(x0, AP.p.y + 0.6, z0 - l, 0.5); l++); o.libre = l; o.apoyo = Math.abs(AP.p.y - calzadaNueve(x0, z0)); let n = 0, mal = 0; for (const c of G.carL) for (let i = 0; i < c.t.length; i++) if (c.b.array[i * 4 + 2] === 0) { n++; const q = {}; posAuto(c, i, q); if (manzanaEn(q.x, q.z)) mal++; } o.n = n; o.mal = mal / n; toMenu(); return o; })()`,
+        );
+        igual(r.cerca, 0, 'autos encima');
+        cierto(r.libre >= 60, 'camino libre: ' + r.libre);
+        cierto(r.apoyo < 0.08, 'altura sobre la calzada: ' + r.apoyo);
+        cierto(r.n > 1000 && r.mal < 0.03, `estacionados ${r.n}, arriba de la vereda ${r.mal}`);
+        return `${r.n} autos estacionados`;
+      },
+    ],
+    [
       'el paracaídas se abre por etapas, se maneja y deja al piloto en la calle',
       async (p) => {
         const r = await p.evaluate(

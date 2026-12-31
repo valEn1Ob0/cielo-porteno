@@ -370,7 +370,7 @@ input[type='checkbox']:checked::before {
 .modos small {
   display: block;
   font-size: 13px;
-  opacity: 0.85;
+  opacity: 0.96;
   font-weight: 400;
 }
 .mas {
@@ -427,7 +427,7 @@ input[type='checkbox']:checked::before {
 #mis-l small {
   grid-column: 1/-1;
   font-size: 14px;
-  opacity: 0.88;
+  opacity: 0.96;
 }
 #controles .box {
   width: min(720px, 100%);
@@ -509,7 +509,7 @@ input[type='checkbox']:checked::before {
 #hangar button small {
   display: block;
   font-size: 13px;
-  opacity: 0.88;
+  opacity: 0.96;
 }
 #hangar [aria-pressed='true'] {
   background: linear-gradient(#2b6487, #174059);
@@ -796,7 +796,7 @@ input[type='checkbox']:checked::before {
 }
 .chico {
   font-size: 13px;
-  opacity: 0.8;
+  opacity: 0.96;
 }
 .mapa {
   flex: 1 0 100%;

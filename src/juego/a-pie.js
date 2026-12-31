@@ -57,9 +57,27 @@ function manzanaEn(x, z) {
   return null;
 }
 const cordon = (x, z) => (manzanaEn(x, z) ? 0.28 : 0);
+/* la calzada de la 9 de Julio es una faja plana de vereda a vereda, no sigue el terreno */
+let _nue = null;
+function calzadaNueve(x, z) {
+  if (!_nue) {
+    const c = catmull(NINE, 30);
+    _nue = c.slice(1).map((b, i) => [c[i][0], c[i][1], b[0], b[1], landH(c[i][0], c[i][1]), landH(b[0], b[1])]);
+  }
+  for (const [ax, az, bx, bz, ha, hb] of _nue) {
+    if (z < Math.min(az, bz) - 6 || z > Math.max(az, bz) + 6) continue;
+    const dx = bx - ax,
+      dz = bz - az,
+      l = Math.hypot(dx, dz),
+      t = ((x - ax) * dx + (z - az) * dz) / (l * l);
+    if (t < 0 || t > 1 || Math.abs((x - ax) * dz - (z - az) * dx) / l > 34) continue;
+    return lerp(ha, hb, t) + 0.13;
+  }
+  return -99;
+}
 const pisoAP = (x, z) => {
   const s = surface(x, z);
-  return s ? s.y : pisoDe(x, z) + cordon(x, z);
+  return s ? s.y : Math.max(pisoDe(x, z) + Math.max(0.08, cordon(x, z)), calzadaNueve(x, z));
 };
 /* techo o piso mas alto que quede por debajo de y */
 function techoBajo(x, z, y) {
@@ -150,6 +168,31 @@ function salirDeAPie() {
   AP.on = false;
   $('t-auto').hidden = true;
 }
+/* faros: el charco de luz sobre el asfalto, adelante del auto */
+function luzFaros(g, M) {
+  if (!AP.faro) {
+    AP.faro = new THREE.Mesh(
+      new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+      new THREE.ShaderMaterial({
+        uniforms: { uNight: U.uNight, uWet: U.uWet },
+        transparent: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -4,
+        polygonOffsetUnits: -4,
+        blending: THREE.AdditiveBlending,
+        vertexShader:
+          'varying vec2 vQ;void main(){vQ=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader:
+          'uniform float uNight,uWet;varying vec2 vQ;void main(){float d=vQ.y,l=0.;for(int i=0;i<2;i++){float x=(vQ.x-.5+(float(i)-.5)*(.1+.05*d))/(.045+.3*d);l+=exp(-x*x*2.2);}l*=smoothstep(0.,.05,d)*exp(-d*2.4)*(1.-smoothstep(.6,1.,d));gl_FragColor=vec4(vec3(1.,.9,.7)*l*.2*clamp(uNight+uWet*.25,0.,1.),1.);}',
+      }),
+    );
+    AP.faro.renderOrder = 3;
+  }
+  AP.faro.scale.set(16, 1, 44);
+  AP.faro.position.set(0, 0.09, M.lo[2] - 21.5);
+  g.add(AP.faro);
+}
 /* arma el auto propio: carroceria y cuatro ruedas que giran y doblan */
 function armarAuto(tp, col) {
   const M = VEH.m[TIPOS[tp]],
@@ -182,6 +225,31 @@ function armarAuto(tp, col) {
   return g;
 }
 const lin = (v) => Math.pow(v / 255, 2.2);
+/* saca un auto del transito; la repeticion y la ciudad nueva lo devuelven */
+function sacarAuto(c, i) {
+  const K = c.c.array,
+    o = i * 4,
+    b0 = c.b.array.slice(o, o + 4);
+  DES.car.push([c, i, b0, K.slice(o, o + 4)]);
+  c.b.array[o] = -80;
+  jA(c.b, o, b0);
+  c.b.needsUpdate = true;
+}
+/* antes de aparecer en la calle: que no haya otro auto en el mismo lugar */
+function despejarCalle(x, z, a) {
+  const fx = Math.sin(a),
+    fz = -Math.cos(a);
+  for (const c of G.carL) {
+    if (Math.hypot(c.cx - x, c.cz - z) > c.R + 20) continue;
+    for (let i = 0; i < c.t.length; i++) {
+      if (c.b.array[i * 4] < -50) continue;
+      posAuto(c, i, _tb);
+      const l = (_tb.x - x) * fx + (_tb.z - z) * fz,
+        w = (_tb.z - z) * fx - (_tb.x - x) * fz;
+      if (Math.abs(w) < 1.5 && l > -13 && l < 12) sacarAuto(c, i);
+    }
+  }
+}
 /* sube al auto mas cercano: uno propio estacionado o el primero del transito */
 function subirAuto() {
   let m = 8,
@@ -202,12 +270,8 @@ function subirAuto() {
     ponerAuto(q.d.tp, q.d.col, q.d.p.x, q.d.p.z, q.d.a, 0, q.d.me, q.d.hp);
   } else {
     const K = q.c.c.array,
-      o = q.i * 4,
-      b0 = q.c.b.array.slice(o, o + 4);
-    DES.car.push([q.c, q.i, b0, K.slice(o, o + 4)]);
-    q.c.b.array[o] = -80;
-    jA(q.c.b, o, b0);
-    q.c.b.needsUpdate = true;
+      o = q.i * 4;
+    sacarAuto(q.c, q.i);
     ponerAuto(q.c.t[q.i], [lin(K[o]), lin(K[o + 1]), lin(K[o + 2])], q.x, q.z, Math.atan2(q.fx, -q.fz), q.v * 0.3);
   }
   return true;
@@ -217,10 +281,12 @@ function ponerAuto(tp, col, x, z, a, u = 0, me = null, hp = 100) {
   const M = VEH.m[TIPOS[tp]];
   Object.assign(AP, { on: true, m: 'auto', tp, col, a, u, w: 0, gi: 0, ro: 0, ca: 0, rp: 0, su: 0, sv: 0, hp, rpm: 0, mar: 1, L: (M.hi[2] - M.lo[2]) * AE, W: (M.hi[0] - M.lo[0]) * AE, me: me || armarAuto(tp, col) }); // prettier-ignore
   AP.p.set(x, pisoAP(x, z), z);
+  luzFaros(AP.me, M);
+  AP.faro.visible = true;
   P.dead = true;
   if (G.pie) G.pie.visible = false;
   camS.yaw = camS.pit = 0;
-  ev('clicR');
+  ev('puerta');
   say(
     `${MAN[tp].n}. ${teclaAP()} para bajarte, ${IN.src === 'pad' ? 'Cruz' : 'Espacio'} freno de mano, ${IN.src === 'pad' ? 'Cuadrado' : 'G'} bocina`,
     4.5,
@@ -233,23 +299,25 @@ function bajarAuto() {
   (AP.dej = AP.dej || []).push({ me: AP.me, p: AP.p.clone(), a: AP.a, tp: AP.tp, col: AP.col, hp: AP.hp });
   if (AP.dej.length > 5) scene.remove(AP.dej.shift().me);
   AP.me = null;
+  AP.faro.visible = false;
   AP.p.x += Math.cos(AP.a) * s;
   AP.p.z += Math.sin(AP.a) * s;
   AP.p.y = pisoAP(AP.p.x, AP.p.z);
   AP.m = 'pie';
   AP.v.set(0, 0, 0);
   pilotoAP().visible = true;
-  ev('clicR');
+  ev('puerta');
 }
 /* menu: arranca directamente en la calle, al pie del Obelisco */
 function startCalle() {
   start('libre');
   G.pj.grp.visible = false;
+  msgs = [];
   AP.desc = 'menu';
-  ponerAuto(0, [0.42, 0.02, 0.015], wx(1387), wz(1000), 0);
+  ponerAuto(0, [0.42, 0.02, 0.015], ...carrilLibre(wx(1387) + 8, wz(1000), 0));
   havePrev = false;
   camS.init = false;
-  say('Salí a recorrer Buenos Aires. Con el mapa podés ir a cualquier lugar', 5);
+  say(`${IN.src === 'pad' ? 'Share' : keyName(KB.mapa)}: mapa, para ir a cualquier lugar`, 5);
 }
 function stepAPie(dt) {
   dt = Math.min(dt, 0.05);
@@ -289,7 +357,7 @@ function caminar(dt) {
     lado = IN.r,
     l = Math.min(1, Math.hypot(adel, lado)),
     corre = IN.th > 0.3,
-    vm = corre ? 5.2 : 2.3;
+    vm = corre ? 5 : 1.75;
   if (l > 0.08) {
     const d = ca + Math.atan2(lado, adel);
     AP.a += Math.atan2(Math.sin(d - AP.a), Math.cos(d - AP.a)) * (1 - Math.exp(-9 * dt));
@@ -321,22 +389,31 @@ function caminar(dt) {
     AP.vz = 4.4;
     AP.p.y += 0.3;
   }
+  /* de noche lo alcanza la luz de los faroles */
+  if (AP.nn !== U.uNight.value) {
+    AP.nn = U.uNight.value;
+    g.traverse((o) => o.isMesh && o.material.emissive?.copy(o.material.color).multiplyScalar(0.05 * AP.nn));
+  }
   /* marcha */
   const v = Math.hypot(AP.v.x, AP.v.z);
-  AP.paso += v * dt * (corre ? 2.35 : 3.1);
+  const k = clamp(v / 1.6, 0, 1),
+    c = clamp((v - 2) / 2.6, 0, 1),
+    A = lerp(0.5, 0.92, c) * k,
+    f0 = AP.paso;
+  /* cada paso avanza lo que abren las piernas: asi el pie no patina */
+  AP.paso += (v * dt * Math.PI) / (1.3 * Math.sin(Math.max(A, 0.2)) * lerp(1, 1.4, c));
   const f = AP.paso,
-    k = clamp(v / 2.3, 0, 1),
-    c = clamp((v - 2.6) / 2.4, 0, 1),
-    A = lerp(0.42, 0.85, c) * k,
     ai = AP.p.y > s + 0.12 ? 1 : 0,
     r = Math.sin(T * 1.6) * 0.03;
+  if (v > 0.5 && !ai && Math.floor(f / Math.PI + 0.5) !== Math.floor(f0 / Math.PI + 0.5))
+    ev('paso', AP.p.clone(), lerp(0.6, 1, c));
   g.position.copy(AP.p);
   g.position.y += Math.abs(Math.cos(f)) * 0.03 * k;
   g.rotation.set(0, -AP.a, 0);
   posarPiloto(
     g,
-    [Math.sin(f) * A * 0.8 + r + ai, 0.12, 0.25 + c * 1.1],
-    [-Math.sin(f) * A * 0.8 - r + ai, 0.12, 0.25 + c * 1.1],
+    [Math.sin(f) * A * 0.8 + r + ai + 0.06, 0.1 - r * 0.6, 0.3 + c * 1.1 + (1 - k) * 0.12],
+    [-Math.sin(f) * A * 0.8 - r + ai - 0.04, 0.1 + r * 0.6, 0.3 + c * 1.1 + (1 - k) * 0.3],
     -Math.sin(f) * A + ai * 0.5,
     Math.sin(f) * A + ai * 0.2,
     -Math.max(0, Math.cos(f)) * A * 1.4 - ai * 0.7,
@@ -348,6 +425,12 @@ function caminar(dt) {
     posAuto(q, i, _tb);
     const d = Math.hypot(_tb.x - AP.p.x, _tb.z - AP.p.z);
     if (d > 1 || Math.abs(_tb.y - AP.p.y) > 1.5) continue;
+    if (_tb.v < 1) {
+      /* uno estacionado: se lo rodea */
+      AP.p.x += ((AP.p.x - _tb.x) / Math.max(d, 0.1)) * (1 - d);
+      AP.p.z += ((AP.p.z - _tb.z) / Math.max(d, 0.1)) * (1 - d);
+      continue;
+    }
     AP.v.set(_tb.fx * 6 - _tb.fz * 5, 0, _tb.fz * 6 + _tb.fx * 5);
     AP.vz = 3;
     AP.p.y += 0.35;
@@ -452,7 +535,7 @@ function golpeAuto(v, x, y, z) {
   ev(v > 11 ? 'golpazo' : 'choque', V3(x, y, z));
   camS.sh = Math.max(camS.sh, clamp(v / 14, 0.15, 1.2));
   rumble(clamp(v / 16, 0.2, 1), 0.6, 220);
-  for (let i = 0; i < clamp(v, 3, 16); i++) emit(2, x, y, z, rnd(9), rnd(1, 7), rnd(9), 0.45, 0.07);
+  if (v > 6) for (let i = 0; i < clamp(v - 4, 2, 10); i++) emit(2, x, y, z, rnd(9), rnd(1, 7), rnd(9), 0.45, 0.07);
   if (v > 8) dust(x, y, z, 0.8, 4);
   if (AP.hp <= 0 && !AP.fu) say('El motor se prende fuego: salí ya', 3.5, 'calle');
 }
@@ -622,10 +705,10 @@ function camaraAPie(dt) {
     lar = au ? AP.L : 1;
   P.deadT += dt;
   if (au && AP.cam === 1) {
-    /* desde el capot */
+    /* desde el paragolpes: el camino entero a la vista */
     const y = VEH.m[TIPOS[AP.tp]].hi[1] * AE;
-    camera.position.set(0, y * 0.84, -AP.L * 0.3).applyQuaternion(AP.me.quaternion).add(AP.p); // prettier-ignore
-    q2.setFromEuler(new THREE.Euler(camS.pit - 0.03, -camS.yaw, 0, 'YXZ'));
+    camera.position.set(0, y * 0.62, -AP.L * 0.5 - 0.12).applyQuaternion(AP.me.quaternion).add(AP.p); // prettier-ignore
+    q2.setFromEuler(new THREE.Euler(camS.pit - 0.02, -camS.yaw, 0, 'YXZ'));
     camera.quaternion.copy(AP.me.quaternion).multiply(q2);
     camera.fov = damp(camera.fov, 66, 4, dt);
     camera.updateProjectionMatrix();

@@ -215,6 +215,9 @@ function lod() {
 }
 function renderFrame(dt, nearMask) {
   frameN++;
+  U.uCalle.value =
+    clamp(1.2 - (camera.position.y - Math.max(0, groundH(camera.position.x, camera.position.z))) / 16, 0, 1) *
+    (AP.on || P.ej ? 1 : 0);
   U.uFrm.value = frameN % 64;
   camera.updateMatrixWorld();
   U.uCam.value.copy(camera.position);

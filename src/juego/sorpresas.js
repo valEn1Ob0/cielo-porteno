@@ -56,6 +56,13 @@ function cohetazo(x, y, z, r = 1) {
     );
   }
   emit(7, x, y, z, 0, 0, 0, 0.12, 9 * r);
+  /* el estallido tiñe la ciudad un instante */
+  dzC.setHSL(c, 0.85, 0.55);
+  const k =
+    r * clamp(1.15 - Math.hypot(x - camera.position.x, y - camera.position.y, z - camera.position.z) / 900, 0, 1);
+  U.uFue.value.x += dzC.r * k * 0.28;
+  U.uFue.value.y += dzC.g * k * 0.28;
+  U.uFue.value.z += dzC.b * k * 0.28;
   ev('boom', V3(x, y, z), 0.22);
 }
 /* papelitos celestes y blancos */
@@ -78,7 +85,7 @@ function buildSorpresas() {
     p = mallaVeh('ovni', [0.4, 0.42, 0.45], 900);
   p.scale.setScalar(2.3);
   o.add(p);
-  const lu = new THREE.InstancedMesh(new THREE.SphereGeometry(0.28, 8, 6), new THREE.MeshBasicMaterial(), 14);
+  const lu = new THREE.InstancedMesh(new THREE.SphereGeometry(0.42, 8, 6), new THREE.MeshBasicMaterial(), 14);
   lu.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(42), 3);
   for (let i = 0; i < 14; i++) {
     const a = (i / 14) * 6.283;
@@ -88,10 +95,28 @@ function buildSorpresas() {
   o.add(lu);
   const hz = new THREE.Mesh(
     new THREE.CylinderGeometry(1.4, 9, 46, 24, 1, true),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.2, 0.9, 0.5), transparent: true, opacity: 0.07, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), // prettier-ignore
+    /* luz en el aire: fuerte junto a la nave, se apaga hacia abajo y en los bordes, con polvo que sube */
+    new THREE.ShaderMaterial({
+      uniforms: { uT: U.uT },
+      transparent: true,
+      depthWrite: false,
+      side: THREE.BackSide,
+      blending: THREE.AdditiveBlending,
+      vertexShader:
+        'varying vec3 vN,vV;varying vec2 vQ;void main(){vec4 m=modelViewMatrix*vec4(position,1.);vN=normalMatrix*vec3(normal.x,0.,normal.z);vV=m.xyz;vQ=uv;gl_Position=projectionMatrix*m;}',
+      fragmentShader:
+        'uniform float uT;varying vec3 vN,vV;varying vec2 vQ;void main(){float b=abs(dot(normalize(vN),normalize(vV)));float k=b*b*(.12+.88*vQ.y*vQ.y);k*=.85+.15*sin(vQ.y*46.-uT*5.);gl_FragColor=vec4(vec3(.22,1.,.62)*.055*k,1.);}',
+    }),
   );
   hz.position.y = -23;
   o.add(hz);
+  const boca = new THREE.Mesh(
+    new THREE.CircleGeometry(1.7, 24),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 2.6, 1.7) }),
+  );
+  boca.rotation.x = Math.PI / 2;
+  boca.position.y = -1.6;
+  o.add(boca);
   o.visible = false;
   scene.add(o);
   SEC.ov = { g: o, lu, hz, e: 0 };
@@ -211,6 +236,8 @@ function mallaCarpincho() {
   return mergeG(st, true);
 }
 function stepSorpresas(dt) {
+  if (U.uFue.value.x + U.uFue.value.y + U.uFue.value.z > 0.001)
+    U.uFue.value.clampScalar(0, 1.6).multiplyScalar(Math.exp(-3.4 * dt));
   const x = P.pos.x,
     z = P.pos.z,
     vivo = state === 'fly' && (!P.dead || AP.on);

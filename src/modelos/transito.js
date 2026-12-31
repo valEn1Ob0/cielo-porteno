@@ -33,11 +33,11 @@ function posAuto(c, i, o) {
   return o;
 }
 function initTransito() {
-  const V = `attribute vec4 iA,iB,iC;varying vec4 vC;` + VEH_V,
+  const V = `attribute vec4 iA,iB,iC;varying vec4 vC;varying float vPa;` + VEH_V,
     N =
       AUTO_POS +
       'vec3 fq=vec3(-normal.z,normal.y,normal.x);vec3 objectNormal=vec3(fq.x*dr.x-fq.z*dr.y,fq.y,fq.x*dr.y+fq.z*dr.x);',
-    B = `float k=fract(iB.y+uT*iB.z);vec2 c=mix(iA.xy,iA.zw,k)+vec2(-dr.y,dr.x)*iB.w;${AUTO_OB}vec3 q=vec3(-position.z,position.y,position.x)*${AE};vec3 transformed=vec3(c.x+q.x*dr.x-q.z*dr.y,iB.x+q.y,c.y+q.x*dr.y+q.z*dr.x);vC=iC;`,
+    B = `float k=fract(iB.y+uT*iB.z);vec2 c=mix(iA.xy,iA.zw,k)+vec2(-dr.y,dr.x)*iB.w;${AUTO_OB}vec3 q=vec3(-position.z,position.y,position.x)*${AE};vec3 transformed=vec3(c.x+q.x*dr.x-q.z*dr.y,iB.x+q.y,c.y+q.x*dr.y+q.z*dr.x);vC=iC;vPa=iB.z==0.?0.:1.;`,
     m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
   m.userData.u = { uVeh: { value: VEH.tx } };
   patch(
@@ -45,7 +45,7 @@ function initTransito() {
     'autosCerca',
     'uniform float uT;' + V,
     { beginnormal_vertex: N, begin_vertex: B + VEH_V1 },
-    'varying vec4 vC;' + VEH_F,
+    'varying vec4 vC;varying float vPa;' + VEH_F,
     {
       map_fragment: VEH_F1('pow(vC.rgb,vec3(2.2))').replace(
         'diffuseColor.rgb=',
@@ -53,7 +53,7 @@ function initTransito() {
       ),
       roughnessmap_fragment: VEH_R,
       metalnessmap_fragment: VEH_M,
-      emissivemap_fragment: VEH_L,
+      emissivemap_fragment: VEH_L.replace('*(.03', '*vPa*(.03'),
     },
   );
   const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
@@ -61,7 +61,7 @@ function initTransito() {
     dm,
     'autosCercaD',
     'uniform float uT;attribute vec4 iA,iB;',
-    { begin_vertex: AUTO_POS + B.replace('vC=iC;', '') },
+    { begin_vertex: AUTO_POS + B.replace(/vC=iC;.*$/, '') },
     '',
     {},
   );
@@ -217,7 +217,7 @@ function makeTraffic(M) {
             : 10.15 + ((R() * 5) | 0) * 2.9
           : s[5]
             ? 1.6 + ((R() * 3) | 0) * 2.6
-            : 1.1 + (R() < 0.3 ? 1.6 : 0),
+            : 0.85 + (R() < 0.3 ? 1.5 : 0),
       ],
       i * 4,
     );
@@ -227,6 +227,26 @@ function makeTraffic(M) {
       c = bus ? lin[(R() * 6) | 0] : taxi ? [14, 14, 14] : cols[(k * k * 3 + R() * 7) | 0];
     TP[i] = bus ? 8 : taxi ? (R() < 0.7 ? 2 : 0) : TIPO_AL[(R() * TIPO_AL.length) | 0];
     C.set([...c, bus ? 128 : taxi ? 255 : 0], i * 4);
+  }
+  /* uno de cada cuatro esta estacionado: en fila contra el cordon, lejos de las esquinas y con las luces apagadas */
+  for (let i = 620; i < n; i++) {
+    if (R() > 0.1 || segs[0] === undefined) continue;
+    const s = segs[(Math.pow(R(), 1.25) * segs.length) | 0],
+      dx = (s[2] - s[0]) / s[4],
+      dz = (s[3] - s[1]) / s[4],
+      borde = (d) => {
+        for (let w = 3.6; w < 6.6; w += 0.15) if (manzanaEn(s[0] + dx * d - dz * w, s[1] + dz * d + dx * w)) return w;
+        return 0;
+      };
+    let d = 9 + R() * 12;
+    for (let k = 0; k < 4 && i < n && !s[5]; k++, d += 3.1 + R() * 2.4) {
+      if (d > s[4] - 9) break;
+      const w = borde(d);
+      if (w < 3.7 || Math.abs(borde(d + 1.4) - w) > 0.5 || TP[i] === 8 || B[i * 4 + 3] > 4) continue;
+      A.set([s[0], s[1], s[2], s[3]], i * 4);
+      B.set([(landH(s[0], s[1]) + landH(s[2], s[3])) / 2 + 0.1, d / s[4], 0, w - 0.62], i * 4);
+      i++;
+    }
   }
   const body = new THREE.BoxGeometry(1, 0.5, 1);
   body.translate(0, -0.18, 0);
@@ -257,14 +277,14 @@ function makeTraffic(M) {
     {
       beginnormal_vertex:
         'vec2 dr=normalize(iA.zw-iA.xy);vec3 objectNormal=vec3(normal.x*dr.x-normal.z*dr.y,normal.y,normal.x*dr.y+normal.z*dr.x);',
-      begin_vertex: `float bus=step(.4,iC.a)*step(iC.a,.6);float k=fract(iB.y+uT*iB.z);vec2 c=mix(iA.xy,iA.zw,k)+vec2(-dr.y,dr.x)*iB.w;vec2 od=c-vec2(${wx(1381.5).toFixed(2)},${wz(915).toFixed(2)});float ol=length(od);if(ol<27.)c+=od/max(ol,.5)*(27.-ol)*step(iB.x,30.);if(distance(c,uAutoC.xy)<uAutoC.z)c+=1e6;vec3 sz=vec3(bus>.5?5.6:2.2,bus>.5?1.6:.82,bus>.5?1.25:.95);vec3 q=position;if(bus>.5&&aP<.5&&q.y>0.)q.y=.5;if(bus>.5&&aP>.5&&aP<1.5)q*=.5;vP=aP;q*=sz;vec3 transformed=vec3(c.x+q.x*dr.x-q.z*dr.y,iB.x+q.y+sz.y*.5,c.y+q.x*dr.y+q.z*dr.x);vL=position;vC=iC;`,
+      begin_vertex: `float bus=step(.4,iC.a)*step(iC.a,.6);float k=fract(iB.y+uT*iB.z);vec2 c=mix(iA.xy,iA.zw,k)+vec2(-dr.y,dr.x)*iB.w;vec2 od=c-vec2(${wx(1381.5).toFixed(2)},${wz(915).toFixed(2)});float ol=length(od);if(ol<27.)c+=od/max(ol,.5)*(27.-ol)*step(iB.x,30.);if(distance(c,uAutoC.xy)<uAutoC.z)c+=1e6;vec3 sz=vec3(bus>.5?5.6:2.2,bus>.5?1.6:.82,bus>.5?1.25:.95);vec3 q=position;if(bus>.5&&aP<.5&&q.y>0.)q.y=.5;if(bus>.5&&aP>.5&&aP<1.5)q*=.5;vP=aP<.5&&iB.z==0.?-1.:aP;q*=sz;vec3 transformed=vec3(c.x+q.x*dr.x-q.z*dr.y,iB.x+q.y+sz.y*.5,c.y+q.x*dr.y+q.z*dr.x);vL=position;vC=iC;`,
     },
     'uniform float uNight,uWet;varying vec3 vL;varying vec4 vC;varying float vP;',
     {
       map_fragment:
         'diffuseColor.rgb=pow(vC.rgb,vec3(2.2));if(vP>1.5)diffuseColor.rgb=vec3(.012);else if(vP>.5&&vL.y<.5&&vC.a<.4||vC.a>.9&&vP>.5&&vL.y<.5)diffuseColor.rgb=vec3(.015,.02,.025);if(vC.a>.9&&vP>.5&&vL.y>.5)diffuseColor.rgb=vec3(.9,.55,.02);if(vC.a>.4&&vC.a<.6)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8),step(.25,vL.y));',
       emissivemap_fragment:
-        'if(vP<.5&&abs(vL.x)>.49&&abs(vL.z)>.22&&vL.y<.02&&vL.y>-.2)totalEmissiveRadiance+=(vL.x>0.?vec3(9.,8.,6.):vec3(5.,.25,.1))*(.05+uNight+uWet*.6);',
+        'if(vP<.5&&vP>-.5&&abs(vL.x)>.49&&abs(vL.z)>.22&&vL.y<.02&&vL.y>-.2)totalEmissiveRadiance+=(vL.x>0.?vec3(9.,8.,6.):vec3(5.,.25,.1))*(.05+uNight+uWet*.6);',
     },
   );
   {

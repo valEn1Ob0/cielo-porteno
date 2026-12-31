@@ -6,7 +6,10 @@ const matAO = pass(
     `uniform float uFrm;uniform vec2 uPx,uPr;
 void main(){float z=texture2D(tDepth,vUv).r;if(z>=1.){gl_FragColor=vec4(1.);return;}vec3 p=vpos(vUv);float D=-p.z;if(D>5200.){gl_FragColor=vec4(1.);return;}
 vec3 a=vpos(vUv+vec2(uPx.x,0.))-p,b=p-vpos(vUv-vec2(uPx.x,0.)),c=vpos(vUv+vec2(0.,uPx.y))-p,d=p-vpos(vUv-vec2(0.,uPx.y));vec3 dx=abs(a.z)<abs(b.z)?a:b,dy=abs(c.z)<abs(d.z)?c:d;vec3 n=normalize(cross(dx,dy));
-float R=clamp(D*.045,D<34.?1.1:3.,30.);vec2 pr=uPr*R/D;pr=min(pr,vec2(.12));float an=ign(gl_FragCoord.xy+uFrm*5.588)*6.2832,o=0.;const int N=12;for(int i=0;i<N;i++){float f=(float(i)+.5)/float(N);float r=f*f*.96+.04;float q=an+float(i)*2.39996;vec3 s=vpos(vUv+vec2(cos(q),sin(q))*r*pr)-p;float l=length(s);float w=max(0.,1.-l/R);o+=max(0.,dot(n,s)/max(l,1e-3)-.12)*w*(1.+r);}
+/* piso visto muy rasante: con un solo punto de vecino la normal baila; si alrededor es plano se mide mas ancho. Ademas,
+   el desvio de medio punto en pisos rasantes se lee como relieve: se descuenta. Entre las dos cosas dejaban rayas */
+if(D>16.){vec3 e=vpos(vUv+vec2(uPx.x*5.,0.)),f=vpos(vUv-vec2(uPx.x*5.,0.)),g=vpos(vUv+vec2(0.,uPx.y*5.)),h=vpos(vUv-vec2(0.,uPx.y*5.));vec3 m=normalize(cross(e-f,g-h));if(max(abs(dot(m,e-p)),max(abs(dot(m,g-p)),abs(dot(m,h-p))))<D*.006)n=m;}
+float R=clamp(D*.045,D<34.?1.1:3.,30.);vec2 pr=uPr*R/D;pr=min(pr,vec2(.12));float an=ign(gl_FragCoord.xy+uFrm*5.588)*6.2832,o=0.;const int N=12;for(int i=0;i<N;i++){float f=(float(i)+.5)/float(N);float r=f*f*.96+.04;float q=an+float(i)*2.39996;vec3 s=vpos(vUv+vec2(cos(q),sin(q))*r*pr)-p;float l=length(s);float w=max(0.,1.-l/R);o+=max(0.,(dot(n,s)-D*.0035)/max(l,1e-3)-.12)*w*(1.+r);}
 float ao=clamp(1.-o*1.9/float(N),0.,1.);ao*=ao;ao=mix(ao,1.,smoothstep(2600.,5200.,D));gl_FragColor=vec4(ao,clamp(D/6000.,0.,1.),0.,1.);}`,
   {
     ...U,
@@ -31,7 +34,7 @@ const matComp = pass(
     GL_CLOUD +
     GL_FOG +
     GL_CAUS +
-    `uniform sampler2D tNie,tEsp,uSdf;uniform mat4 uVE;uniform float uEsp,uNie,uMist;uniform vec3 uAmb;uniform vec2 uNPx;
+    `uniform sampler2D tNie,tEsp,uSdf;uniform mat4 uVE;uniform float uEsp,uNie,uMist,uCalle;uniform vec3 uAmb,uFue;uniform vec2 uNPx;
 /* junta los 4 puntos vecinos de la niebla sin mezclar cosas que estan a distinta distancia */
 vec4 nieAt(float D){float d0=clamp(D/6000.,0.,1.);vec4 s=vec4(0.);float w=0.;vec2 q=vUv/uNPx-.5,f=fract(q),b=(floor(q)+.5)*uNPx;for(int i=0;i<4;i++){vec2 o=vec2(i%2,i/2);vec4 a=texture2D(tNie,b+o*uNPx);float k=(o.x>.5?f.x:1.-f.x)*(o.y>.5?f.y:1.-f.y)+.02;k/=.002+abs(a.a-d0);s+=a*k;w+=k;}return s/w;}
 uniform sampler2D tCol,tDepth,tCloud,tAO,tShaft;uniform mat4 uIP,uPV;uniform mat3 uCW;uniform vec3 uCam;uniform float uIris;uniform float uCloudOn,uFrm,uAOon,uShOn,uSSR,uWet;uniform vec3 uSunT,uSunRaw,uMoon;uniform mat3 uStar;uniform vec2 uAPx,uIPz;
@@ -45,7 +48,8 @@ if(uNight>.05){vec3 g=(uStar*rd)*190.;vec3 i=floor(g);float s=h12(i.xy+i.z*37.);
 c*=mix(1.,mix(.55,1.18,sh),sk*exp(-max(rd.y,0.)*5.));c=c*(1.-clamp(tr.a,0.,1.))+max(tr.rgb,0.);}
 else{vec4 t=texture2D(tCol,vUv);c=t.rgb;vec3 p=uCam+rd*D;
 if(uAOon>.5&&(t.a>-.0009||p.y>1.8)){float ao=aoAt(-v.z);float l=dot(c,vec3(.3,.6,.1));c*=mix(ao,1.,clamp(l*.35,0.,.45));}
-if(uCloudOn>.5)c*=mix(t.a>-.0009&&p.y>18.?mix(.62,.42,smoothstep(40.,140.,D)):.42,1.,cloudSh(p));c*=1.+uFlash*1.6;
+if(uCloudOn>.5)c*=mix(t.a>-.0009&&p.y>18.?mix(.62,.42,smoothstep(40.,140.,D)):.42,1.,cloudSh(p));c*=1.+uFlash*1.6;c*=1.+uFue*1.5*uNight;
+if(uCalle>.01){float ls=dot(c,vec3(.3,.6,.1))/max(dot(uSunCol,vec3(.3,.6,.1)),.05);c+=uCalle*(1.-smoothstep(.004,.04,ls))*exp(-D/90.)*c*vec3(1.1,1.,.86);}
 /* caustica reflejada: el sol rebota en el agua y dibuja en muros, cascos y puentes */
 if(p.y<16.&&p.y>-3.&&D<1100.&&t.a>-.004&&uSun.y>.02&&uNight<.5){float cd=texture2D(uSdf,p.xz/16384.+.5).r;if(cd<9.){vec3 cn=normalize(pn+vec3(0.,1e-9,0.));if(dot(cn,rd)>0.)cn=-cn;float cw=smoothstep(.55,-.1,cn.y)*(.12+.88*smoothstep(-.05,.5,dot(cn.xz,normalize(uSun.xz+1e-4))))*smoothstep(9.,1.,cd)*exp(-max(p.y,0.)/6.)*smoothstep(1100.,300.,D);c*=1.+cw*2.1*caus(p.xz+cn.xz*p.y*1.7+vec2(p.y*.9,-p.y*.6),uT*1.5)*smoothstep(.02,.18,uSun.y)*(1.-uStorm)*(1.-uNight*2.);}}
 bool rio=t.a<-.004&&(uWet<.5||p.y<1.5);

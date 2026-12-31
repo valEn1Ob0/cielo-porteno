@@ -328,7 +328,8 @@ function bandada(k, x, z, piso, n) {
 /* que ave corresponde a cada lugar */
 function poblarAves(cx, cz, h) {
   if (AVE.fl.length >= AVE.max || h > 420) return;
-  const a = Math.random() * 6.283,
+  /* volando, sobre todo hacia donde uno va: son pocas, que se las cruce */
+  const a = AP.on || Math.random() < 0.3 ? Math.random() * 6.283 : Math.atan2(P.vel.z, P.vel.x) + rnd(0.45),
     r = rnd(260, 700),
     x = cx + Math.cos(a) * r,
     z = cz + Math.sin(a) * r,
@@ -572,7 +573,11 @@ function dibujarAves() {
         _av2.set(0, 1, 0);
         lookQ(dzQ, _av3.copy(_av).normalize().clone(), _av2);
       }
-      me.setMatrixAt(i, dzM.compose(b.p, dzQ, dzW.setScalar(b.e)));
+      /* de lejos van algo mas grandes: a su tamaño real no se llegan a ver antes de tenerlas encima */
+      me.setMatrixAt(
+        i,
+        dzM.compose(b.p, dzQ, dzW.setScalar(b.e * clamp(0.8 + b.p.distanceTo(camera.position) / 45, 1, 3.6))),
+      );
       at.setXYZW(i, b.ph, b.m ? 0.2 : b.am * E.amp, b.m ? 0.5 : b.pl, f.k === 'chimango' ? 0.16 : 0.07);
     }
   }

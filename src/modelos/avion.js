@@ -391,7 +391,7 @@ function est14(e, o, K) {
   comun(e, o, K);
 }
 function est16(e, o, K) {
-  const cola = clamp(-(o.de || 0) * 0.36, -0.5, 0.4) * G57,
+  const cola = clamp(-(o.de || 0) * 0.36, -0.5, 0.4) * lerp(1, 0.4, clamp(2 - Math.abs(o.n || 1) * 0.8, 0, 1)) * G57,
     da = o.da || 0,
     fl = o.flap || 0;
   e.estR = cola - da * 5;

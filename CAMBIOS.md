@@ -8,6 +8,8 @@
 - A pie: el piloto camina, corre, salta y se sube al auto o vuelve al avión.
 - Mapa de la ciudad a pantalla completa, con la tecla M: calles reales, lugares de interés, destino marcado y viaje directo, volando o en auto.
 - Los 48 barrios de la Capital con sus límites y más de 250 localidades de la provincia, en rojo. Al entrar en uno, su nombre aparece en pantalla.
+- Más de mil autos estacionados en fila contra el cordón. También se los puede agarrar.
+- De noche, faros sobre el asfalto y luz de los faroles en los autos y el piloto. Suenan los pasos y las puertas.
 - Nueve sorpresas escondidas. Las encontradas quedan anotadas en el mapa.
 
 ### Vehículos y armas

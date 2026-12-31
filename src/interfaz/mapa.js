@@ -90,26 +90,32 @@ function stepBarrio() {
   if (n === BAR.nom) return;
   /* tiene que quedarse un momento: cruzar una esquina no cuenta */
   if (BAR.cand !== n) return (BAR.cand = n);
+  /* de ida y vuelta por el mismo limite no se repite */
+  const ya = BAR.vis || (BAR.vis = new Map());
   BAR.nom = n;
+  if (T - (ya.get(n) ?? -99) < 40 && T >= (ya.get(n) ?? 0)) return;
+  ya.set(n, T);
   BAR.ver = T;
+  BAR.cart = n;
 }
 function dibujarBarrio(g, u, sube = 0) {
   const e = T - (BAR.ver ?? -99);
-  if (e < 0 || e > 4.6 || !BAR.nom) return;
+  if (e < 0 || e > 4.6 || !BAR.cart) return;
   const a = Math.min(1, e * 2.5, (4.6 - e) * 1.4),
-    y = HH - sube - (IN.touch ? 236 : 34) * (IN.touch ? 1 : u);
+    tac = !!IN.touch, // con botones en pantalla las esquinas estan ocupadas: va arriba, al centro
+    y = tac ? Math.max(104, HH * 0.23) : HH - sube - 34 * u;
   g.save();
   g.globalAlpha = a;
-  g.textAlign = 'right';
+  g.textAlign = tac ? 'center' : 'right';
   g.textBaseline = 'alphabetic';
   g.font = `800 ${Math.max(30, 50 * u)}px "Saira Extra Condensed","Arial Narrow",sans-serif`;
   g.lineJoin = 'round';
   g.lineWidth = 6 * u;
   g.strokeStyle = 'rgba(12,8,8,.82)';
-  const x = HW - 26 * u + (1 - Math.min(1, e * 3)) * 30;
-  g.strokeText(BAR.nom, x, y);
+  const x = (tac ? HW / 2 : HW - 26 * u) + (1 - Math.min(1, e * 3)) * 30;
+  g.strokeText(BAR.cart, x, y);
   g.fillStyle = '#ff3b30';
-  g.fillText(BAR.nom, x, y);
+  g.fillText(BAR.cart, x, y);
   g.restore();
 }
 
@@ -306,6 +312,17 @@ function dibujarMapa() {
   for (const p of vis) {
     const x = X(p.x),
       y = Z(p.z);
+    /* de lejos, solo puntos: que no tapen los nombres */
+    if (K < 0.06 && p.c !== 'volar' && MAP.sel !== p) {
+      g.beginPath();
+      g.arc(x, y, 3.4, 0, 7);
+      g.fillStyle = TIPOL[p.c][0];
+      g.fill();
+      g.lineWidth = 1.6;
+      g.strokeStyle = '#12212d';
+      g.stroke();
+      continue;
+    }
     icono(g, x, y, p, MAP.sel === p);
     g.font = '700 13px B612,sans-serif';
     const an = g.measureText(p.n).width;
@@ -519,13 +536,37 @@ function calleCerca(x, z) {
   }
   return r;
 }
+/* desde ahi, el carril mas cercano con lugar adelante: que no aparezca pegado a una estacion o un cantero */
+function carrilLibre(x, z, a) {
+  const fx = Math.sin(a),
+    fz = -Math.cos(a);
+  for (let i = 0; i < 22; i++) {
+    const w = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 1.6,
+      px = x - fz * w,
+      pz = z + fx * w,
+      h = pisoAP(px, pz);
+    let ok = true;
+    for (let l = -5; l < 34 && ok; l += 1.5)
+      for (const s of [-1, 0, 1]) {
+        const X = px + fx * l - fz * s,
+          Z = pz + fz * l + fx * s,
+          y = pisoAP(X, Z);
+        if (Math.abs(y - h) > 0.22 || hitBuilding(X, y + 0.6, Z, 0.4) || coastDist(X, Z) < 1) ok = false;
+      }
+    if (ok) {
+      despejarCalle(px, pz, a);
+      return [px, pz, a];
+    }
+  }
+  return [x, z, a];
+}
 function irAlDestino() {
   const o = MAP.sel || MAP.way;
   if (!o) return;
   const menu = MAP.antes === 'menu';
   if (menu || AP.on) {
     if (menu) startCalle();
-    const [x, z, a] = calleCerca(o.x, o.z);
+    const [x, z, a] = carrilLibre(...calleCerca(o.x, o.z));
     if (AP.m === 'auto' && AP.me) {
       AP.p.set(x, pisoAP(x, z), z);
       Object.assign(AP, { a, u: 0, w: 0, ro: 0, sv: 0, cp: 0 });
@@ -551,6 +592,7 @@ function irAlDestino() {
   }
   havePrev = false;
   BAR.nom = '';
+  BAR.vis = null;
   MAP.way = null;
   state = 'fly';
   show(null);

@@ -53,6 +53,7 @@ function posarAviones() {
     ),
     placa = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), doble.material);
   placa.castShadow = true;
+  luzFaros(placa, VEH.m.auto);
   /* el vidrio suelto de la cabina, que vuela al eyectarse */
   const vidrios = Object.values(G.pjs).filter((k) => k.vi).map((k) => new THREE.Mesh(k.vi.geometry, k.vi.material)); // prettier-ignore
   formaChute(0.9); // con el freno chico y el grande a la vista

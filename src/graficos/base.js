@@ -28,6 +28,8 @@ const U = {
   uAutoC: { value: new THREE.Vector3() },
   uStorm: { value: 0 },
   uFlash: { value: 0 },
+  uFue: { value: V3(0, 0, 0) }, // resplandor de los fuegos artificiales
+  uCalle: { value: 0 }, // 1 a nivel de la calle: la luz rebota en veredas y fachadas y aclara las sombras
   uFlP: { value: V3(0, 1200, 0) },
   uFrm: { value: 0 },
   uSunT: { value: V3(0, 1, 0) },

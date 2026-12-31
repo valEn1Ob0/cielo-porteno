@@ -83,7 +83,8 @@ const VEH_V =
     `{float k=floor(vVk+.5);vec3 tin=${tinte};vCl=mod(k,8.);vec3 c=pow(vVc,vec3(2.2));if(mod(floor(k/8.),2.)>.5){vec4 t=texture2D(uVeh,vVu);c=mod(floor(k/16.),2.)>.5?mix(t.rgb,t.rgb*tin,t.a):t.rgb;}else if(mod(floor(k/16.),2.)>.5)c*=tin;diffuseColor.rgb=vCl>1.5&&vCl<2.5?vec3(.008,.011,.014):c;}`,
   VEH_R = 'float roughnessFactor=vCl<.5?.62:vCl<1.5?.3:vCl<2.5?.06:vCl<3.5?.85:vCl<4.5?.16:.2;',
   VEH_M = 'float metalnessFactor=vCl<.5?.05:vCl<1.5?.22:vCl<2.5?.1:vCl<3.5?0.:vCl<4.5?.9:.0;',
-  VEH_L = 'if(vCl>4.5)totalEmissiveRadiance+=(vCl<5.5?vec3(9.,8.2,6.4):vec3(4.5,.2,.08))*(.03+uNight+uWet*.6);';
+  VEH_L =
+    'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.74,.48)*uNight*.05;if(vCl>4.5)totalEmissiveRadiance+=(vCl<5.5?vec3(9.,8.2,6.4):vec3(4.5,.2,.08))*(.03+uNight+uWet*.6);';
 /* material de un vehiculo suelto, con su color */
 const _mv = {};
 function matVeh(tinte = [1, 1, 1], luces = 1) {

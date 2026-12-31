@@ -127,7 +127,18 @@ function stepEject(dt) {
       c.piso = gy;
       e.v.set(0, 0, 0);
       if (op < 0.8) P.why = 'El paracaídas no llegó a abrirse';
-      else if (mode === 'libre') aPieDesde(e);
+      else if (mode === 'libre') {
+        aPieDesde(e);
+        /* la tela cae hacia un costado despejado, adelante del piloto, y no adentro de una pared */
+        const m = e.dir || 0;
+        for (const g of [0.6, -0.6, 1.3, -1.3, 0, 2.2, -2.2, 3.1]) {
+          const x = Math.sin(m + g),
+            z = -Math.cos(m + g);
+          if ([3, 6, 9].some((d) => hitBuilding(e.p.x + x * d, gy + 1, e.p.z + z * d, 1.5))) continue;
+          e.dir = m + g - Math.PI / 2;
+          break;
+        }
+      }
     }
   } else {
     e.ts += dt;

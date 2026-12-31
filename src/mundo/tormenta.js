@@ -23,9 +23,9 @@ function buildStorm() {
       uIPz: FX.mat ? FX.mat.uniforms.uIPz : { value: new THREE.Vector2(1, 1) },
     },
     vertexShader:
-      'attribute vec3 iS;uniform vec3 uCam,uRv;uniform float uT;varying float vA,vZ;void main(){vec3 B=vec3(56.);vec3 p=mod(iS*B+vec3(6.,-58.,3.)*uT-uCam,B)-B*.5;vec3 r=uRv*.016;float L=length(r);r*=clamp(L,.5,3.4)/max(L,.001);vec3 s=normalize(cross(r,p)+1e-4);float d=length(p);vec3 w=uCam+p+r*(position.y-.5)+s*position.x*(.006+d*.0011);vec4 m=viewMatrix*vec4(w,1.);vZ=-m.z;vA=smoothstep(28.,12.,d)*smoothstep(1.5,5.,d);gl_Position=projectionMatrix*m;}',
+      'attribute vec3 iS;uniform vec3 uCam,uRv;uniform float uT;varying float vA,vZ;void main(){vec3 B=vec3(56.);vec3 p=mod(iS*B+vec3(6.,-58.,3.)*uT-uCam,B)-B*.5;vec3 r=uRv*.016;float L=length(r);r*=clamp(L,.5,3.4)/max(L,.001);vec3 s=normalize(cross(r,p)+1e-4);float d=length(p);vec3 w=uCam+p+r*(position.y-.5)*(.55+.75*iS.x)+s*position.x*(.0035+d*.0007)*(.6+.8*iS.y);vec4 m=viewMatrix*vec4(w,1.);vZ=-m.z;vA=smoothstep(28.,12.,d)*smoothstep(1.5,5.,d);gl_Position=projectionMatrix*m;}',
     fragmentShader:
-      'uniform vec3 uAmb;uniform float uFlash;uniform sampler2D tDepth;uniform vec2 uRes,uIPz;varying float vA,vZ;void main(){float z=texture2D(tDepth,gl_FragCoord.xy/uRes).r;float s=uIPz.y/((z*2.-1.)+uIPz.x);if(s<vZ)discard;gl_FragColor=vec4(uAmb*1.5+vec3(uFlash*.8),vA*.5);}',
+      'uniform vec3 uAmb;uniform float uFlash;uniform sampler2D tDepth;uniform vec2 uRes,uIPz;varying float vA,vZ;void main(){float z=texture2D(tDepth,gl_FragCoord.xy/uRes).r;float s=uIPz.y/((z*2.-1.)+uIPz.x);if(s<vZ)discard;gl_FragColor=vec4(uAmb*1.5+vec3(uFlash*.8),vA*.42);}',
   });
   G.rain = new THREE.Mesh(g, m);
   G.rain.frustumCulled = false;

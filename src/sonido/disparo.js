@@ -181,6 +181,12 @@ function ev(k, p, s = 1) {
       if (lim(0.05)) return;
       snd3('roto' + ((Math.random() * 2) | 0), p, 0.75 * s, 110);
       break;
+    case 'paso':
+      snd3('paso', p, 0.34 * s, 14);
+      break;
+    case 'puerta':
+      sfx('puerta', 0.6);
+      break;
     case 'choque':
       if (lim(0.12)) return;
       snd3('choque', p, 0.8, 90);
