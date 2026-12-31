@@ -1,56 +1,4 @@
 /* ---------- Eyeccion ---------- */
-function buildChute() {
-  const g = new THREE.Group(),
-    C = document.createElement('canvas');
-  C.width = 256;
-  C.height = 8;
-  const c = C.getContext('2d');
-  for (let i = 0; i < 16; i++) {
-    c.fillStyle = i % 2 ? '#e8743a' : '#f3f1ea';
-    c.fillRect(i * 16, 0, 16, 8);
-  }
-  const t = new THREE.CanvasTexture(C);
-  t.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.SphereGeometry(3.6, 32, 10, 0, 6.2832, 0, 1.35);
-  s.scale(1, 0.72, 1);
-  const m = new THREE.Mesh(s, new THREE.MeshStandardMaterial({ map: t, side: THREE.DoubleSide, roughness: 0.9 }));
-  m.position.y = 6.2;
-  m.castShadow = true;
-  g.add(m);
-  const v = [];
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * 6.2832;
-    v.push(Math.cos(a) * 3.5, 6.75, Math.sin(a) * 3.5, 0, 0.9, 0);
-  }
-  const l = new THREE.BufferGeometry();
-  l.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
-  g.add(new THREE.LineSegments(l, new THREE.LineBasicMaterial({ color: 0xd8d8d0 })));
-  const suit = new THREE.MeshStandardMaterial({ color: 0x59633f, roughness: 0.9 });
-  const bd = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.55, 6, 12), suit);
-  bd.position.y = 0.55;
-  g.add(bd);
-  const h = new THREE.Mesh(
-    new THREE.SphereGeometry(0.17, 14, 10),
-    new THREE.MeshStandardMaterial({ color: 0xe9e6da, roughness: 0.3 }),
-  );
-  h.position.y = 1.12;
-  g.add(h);
-  for (const x of [-0.12, 0.12]) {
-    const lg = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.6, 4, 8), suit);
-    lg.position.set(x, -0.1, 0.05);
-    g.add(lg);
-    const ar = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.5, 4, 8), suit);
-    ar.position.set(x * 2, 1, 0);
-    ar.rotation.z = x * -2;
-    g.add(ar);
-  }
-  g.traverse((o) => (o.frustumCulled = false));
-  g.visible = false;
-  scene.add(g);
-  g.can = m;
-  g.lin = g.children[1];
-  return g;
-}
 function eject() {
   if (P.dead || (P.gnd && P.cat)) return;
   u_.copy(AXU).applyQuaternion(P.q);
@@ -58,48 +6,183 @@ function eject() {
   P.deadT = 0;
   P.why = coastDist(P.pos.x, P.pos.z) < 0 ? 'Te eyectaste sobre el río' : 'Te eyectaste';
   G.chute = G.chute || buildChute();
+  const b = t2.set(0, 1.1, -6.2).multiplyScalar(0.72).applyQuaternion(P.q).add(P.pos); // prettier-ignore
   P.ej = {
     t: 0,
-    p: P.pos.clone().addScaledVector(u_, 2),
-    v: P.vel.clone().addScaledVector(u_, 20),
+    p: b.clone(),
+    /* el cañon del asiento lo saca y el cohete termina de alejarlo */
+    v: P.vel.clone().addScaledVector(u_, 13),
+    up: u_.clone(),
     jp: P.pos.clone(),
     jv: P.vel.clone(),
     jq: P.q.clone(),
     jw: V3((Math.random() - 0.5) * 0.8, (Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 2),
     gone: false,
+    q: P.q.clone(),
+    eje: u_.clone(),
+    gi: 0,
+    ts: -1,
   };
+  G.chute.piso = undefined;
+  soltarCabina(b);
   ev('eyec');
   camS.sh = 1.5;
   rumble(1, 1, 700);
   for (let i = 0; i < 26; i++)
-    emit(1, P.pos.x, P.pos.y + 1, P.pos.z, P.vel.x * 0.7, P.vel.y + 10 + Math.random() * 20, P.vel.z * 0.7, 0.5, 1);
+    emit(1, b.x, b.y, b.z, P.vel.x * 0.7 + rnd(5), P.vel.y + 10 + Math.random() * 20, P.vel.z * 0.7 + rnd(5), 0.4, 0.8);
   G.chute.visible = true;
   guardarRecord();
-  onDead(7500);
+  if (mode !== 'libre') onDead(9500);
 }
+/* el vidrio vuela un instante antes que el asiento */
+function soltarCabina(b) {
+  const K = G.pj;
+  if (!K.vi) return;
+  K.vi.visible = false;
+  const m = new THREE.Mesh(K.vi.geometry, K.vi.material),
+    g = new THREE.Group(),
+    c = K.vi.geometry.boundingSphere?.center || V3();
+  m.position.copy(c).negate();
+  g.add(m);
+  g.scale.setScalar(0.72);
+  g.position.copy(b);
+  g.quaternion.copy(P.q);
+  scene.add(g);
+  P.ej.vid = { g, v: P.vel.clone().multiplyScalar(0.93).addScaledVector(u_, 17), w: V3(rnd(5), rnd(2), rnd(3)) };
+}
+const _ax = V3(),
+  _ax2 = V3();
 function stepEject(dt) {
   const e = P.ej;
   if (!e) return;
-  e.t += dt;
-  const op = sstep(1.1, 2.4, e.t),
-    gy = Math.max(groundH(e.p.x, e.p.z), 0);
-  if (e.p.y > gy + 0.6) {
-    const drag = lerp(0.012, 0.24, op);
-    const w = P.fd.wind;
-    t1.copy(e.v).sub(t2.copy(w).divideScalar(MPU));
-    e.v.addScaledVector(t1, -clamp(drag * t1.length() * dt, 0, 0.5));
-    e.v.y -= GRAV * dt;
-    if (e.t < 0.35) e.v.y += 80 * dt;
-    e.p.addScaledVector(e.v, dt);
-  } else {
-    e.p.y = gy + 0.6;
-    e.v.set(0, 0, 0);
-  }
   const c = G.chute;
+  e.t += dt;
+  const t = e.t,
+    agua = coastDist(e.p.x, e.p.z) < 0,
+    techo = e.ts < 0 ? techoBajo(e.p.x, e.p.z, e.p.y) : e.piso,
+    gy = agua ? olaY(e.p.x, e.p.z) - 0.35 : techo,
+    op = sstep(PARA.boca, PARA.llena, t);
+  if (e.ts < 0) {
+    /* viento y freno: el asiento corta el aire, el chico frena algo, el grande lo clava */
+    t1.copy(e.v).sub(t2.copy(P.fd.wind).divideScalar(MPU));
+    const dr = 0.0035 + 0.011 * sstep(PARA.freno, 0.6, t) * (t < PARA.suelta ? 1 : 0.2) + 0.012 * sstep(PARA.estira, PARA.boca, t) + 0.33 * op * op, // prettier-ignore
+      vr = t1.length();
+    e.tiron = Math.min(7.5 * GRAV, dr * vr * vr);
+    e.v.addScaledVector(t1, (-e.tiron * dt) / Math.max(vr, 0.1));
+    e.v.y -= GRAV * dt;
+    if (t < 0.42) {
+      e.v.addScaledVector(e.up, 62 * dt);
+      for (let k = 0; k < 3; k++) {
+        t2.copy(e.p).addScaledVector(e.up, -0.8);
+        emit(k ? 0 : 4, t2.x, t2.y, t2.z, e.v.x * 0.9 - e.up.x * 14 + rnd(2), e.v.y - e.up.y * 14, e.v.z * 0.9 - e.up.z * 14 + rnd(2), k ? 0.9 : 0.12, k ? 0.5 : 0.7); // prettier-ignore
+      }
+    }
+    /* con la tela abierta se maneja tirando de las bandas */
+    if (op > 0.9) {
+      e.gi = damp(e.gi, IN.r * 1.1, 2, dt);
+      e.dir = (e.dir ?? Math.atan2(e.v.x, -e.v.z)) + e.gi * dt;
+      e.v.x += (Math.sin(e.dir) * 3.4 * (1 - IN.p * 0.8) + P.fd.wind.x / MPU - e.v.x) * dt * 0.9;
+      e.v.z += (-Math.cos(e.dir) * 3.4 * (1 - IN.p * 0.8) + P.fd.wind.z / MPU - e.v.z) * dt * 0.9;
+    }
+    e.p.addScaledVector(e.v, dt);
+    if (op > 0.95 && e.p.y > gy + 1 && hitBuilding(e.p.x, e.p.y, e.p.z, 0.8)) {
+      /* contra una pared: resbala */
+      e.p.addScaledVector(e.v, -dt * 2);
+      e.v.x *= -0.4;
+      e.v.z *= -0.4;
+      e.dir = (e.dir || 0) + 2.2;
+    }
+    /* hacia donde queda la tela: contra el viento relativo, y despues arriba con balanceo */
+    _ax.copy(t1).multiplyScalar(-1);
+    _ax.y += GRAV * 0.9;
+    _ax.normalize();
+    if (t < PARA.freno) _ax.copy(e.up);
+    const ba = op * Math.exp(-(t - PARA.llena) * 0.16);
+    _ax.x += Math.sin(t * 1.35) * 0.3 * ba + Math.sin(e.dir || 0) * 0.05 + e.gi * Math.cos(e.dir || 0) * 0.22;
+    _ax.z += Math.cos(t * 1.18) * 0.24 * ba + e.gi * Math.sin(e.dir || 0) * 0.22;
+    e.eje.lerp(_ax.normalize(), 1 - Math.exp(-(t < PARA.suelta ? 5 : 3.2) * dt)).normalize();
+    if (t > PARA.boca && !e.son) {
+      e.son = 1;
+      sfx('suelta', 1);
+      ev('racha', e.p.clone());
+    }
+    if (t > PARA.llena - 0.25 && e.son === 1) {
+      e.son = 2;
+      camS.sh = Math.max(camS.sh, 1.1);
+      rumble(0.8, 0.7, 260);
+      ev('golpazo', e.p.clone());
+    }
+    if (e.p.y < gy + 0.55) {
+      e.ts = 0;
+      e.piso = gy;
+      e.agua = agua;
+      e.p.y = gy + 0.55;
+      if (agua) {
+        splash(e.p, 0.5, t1.copy(e.v).multiplyScalar(0.3), 0.5);
+        ev('agua', e.p.clone(), 0.7);
+        if (mode === 'libre') say('Caíste al río: te levanta una lancha', 3.5);
+      } else {
+        dust(e.p.x, gy, e.p.z, 1.2, 5);
+        ev('choque', e.p.clone());
+      }
+      c.piso = gy;
+      e.v.set(0, 0, 0);
+      if (op < 0.8) P.why = 'El paracaídas no llegó a abrirse';
+      else if (mode === 'libre') aPieDesde(e);
+    }
+  } else {
+    e.ts += dt;
+    e.eje.lerp(AXU, 1 - Math.exp(-3 * dt)).normalize();
+    if (e.agua) e.p.y = olaY(e.p.x, e.p.z) + 0.2;
+  }
   c.position.copy(e.p);
-  c.rotation.set(Math.sin(e.t * 1.1) * 0.16 * op, e.t * 0.2, Math.cos(e.t * 0.9) * 0.14 * op);
-  c.can.scale.set(0.12 + op * 0.88, 0.4 + op * 0.6, 0.12 + op * 0.88);
-  c.can.visible = c.lin.visible = e.t > 1;
+  _ax2.set(Math.sin(e.dir ?? Math.atan2(e.up.x, -e.up.z) ?? 0), 0, -Math.cos(e.dir ?? 0));
+  if (t < PARA.suelta) {
+    /* todavia en el asiento: conserva la postura del avion y el freno lo va girando */
+    _ax2.copy(AXF).applyQuaternion(e.q);
+  }
+  _ax2.addScaledVector(e.eje, -_ax2.dot(e.eje)).normalize();
+  if (_ax2.lengthSq() < 0.5) _ax2.set(1, 0, 0);
+  lookQ(q2, _ax2.clone(), e.eje);
+  c.quaternion.slerp(q2, t < 0.05 ? 1 : 1 - Math.exp(-7 * dt));
+  formaChute(t, e.ts, e.agua);
+  e.par = e.ts < 0 ? Math.max(t, 0.01) : -Math.max(e.ts, 0.01);
+  /* asiento: con el piloto hasta que se suelta, y despues cae solo */
+  const s = c.asi;
+  if (t < PARA.suelta) {
+    s.visible = true;
+    s.position.set(0, -0.95, 0.08).applyQuaternion(c.quaternion).add(e.p);
+    s.quaternion.copy(c.quaternion);
+    e.av = e.v.clone();
+    e.aw = V3(rnd(4), rnd(2), rnd(4));
+  } else if (s.visible) {
+    if (e.av.lengthSq() > 0) e.av.addScaledVector(e.av, -0.004 * e.av.length() * dt).y -= GRAV * dt;
+    s.position.addScaledVector(e.av, dt);
+    q1.set((e.aw.x * dt) / 2, (e.aw.y * dt) / 2, (e.aw.z * dt) / 2, 1).normalize();
+    s.quaternion.multiply(q1).normalize();
+    const y = pisoDe(s.position.x, s.position.z);
+    if (s.position.y < Math.max(y, -0.5) + 0.2) {
+      if (y < -1) {
+        splash(s.position, 0.3);
+        s.visible = false;
+      } else {
+        s.position.y = y + 0.2;
+        if (e.av.y < -3) ev('choque', s.position.clone());
+        e.av.set(0, 0, 0);
+        e.aw.set(0, 0, 0);
+      }
+    }
+  }
+  if (e.vid) {
+    const k = e.vid;
+    k.v.addScaledVector(k.v, -0.012 * k.v.length() * dt).y -= GRAV * dt;
+    k.g.position.addScaledVector(k.v, dt);
+    k.g.quaternion.multiply(q1.set((k.w.x * dt) / 2, (k.w.y * dt) / 2, (k.w.z * dt) / 2, 1).normalize()).normalize();
+    if (k.g.position.y < pisoDe(k.g.position.x, k.g.position.z) || t > 14) {
+      scene.remove(k.g);
+      e.vid = null;
+    }
+  }
   if (!e.gone) {
     e.jv.y -= GRAV * 0.7 * dt;
     e.jp.addScaledVector(e.jv, dt);
@@ -118,6 +201,7 @@ function stepEject(dt) {
       g.visible = false;
       boom(e.jp, wat ? 0.9 : 1.8);
       if (wat) splash(e.jp, 3);
+      if (G.pj.vi) G.pj.vi.visible = true;
       f_.copy(e.jv).normalize();
       romperAvion(G.pj, { p: e.jp.clone(), q: e.jq.clone(), v: e.jv.clone(), w: e.jw.clone(), golpe: e.jp.clone().addScaledVector(f_, 4), n: pared ? V3(-f_.x, 0.1, -f_.z).normalize() : AXU.clone() }); // prettier-ignore
       throwDebris(e.jp, V3(0, 30, 0), 12);

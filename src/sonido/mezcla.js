@@ -98,10 +98,11 @@ function stepAudio() {
   sA(L.agu.f, 900 + F.kias * 1.8 + Math.sin(T * 7) * 120);
   if (L.fue && L.llE) {
     sA(L.fue.g, live && (D.fL || D.fR) ? 0.34 : 0);
-    const st = on * U.uStorm.value > 0.5;
-    sA(L.llu.g, st && ck ? 0.42 * (0.6 + qd * 0.5) : 0);
+    const st = (on || AP.on) && WX.ll > 0.02,
+      ll = Math.min(1, WX.ll * 1.2);
+    sA(L.llu.g, st && ck ? 0.42 * ll * (0.6 + qd * 0.5) : 0);
     sA(L.llu.r, clamp(0.85 + qd * 0.3, 0.8, 1.5));
-    sA(L.llE.g, st && !ck ? 0.22 : 0);
+    sA(L.llE.g, st && !ck ? 0.22 * ll : 0);
   }
   /* respiracion en la mascara: mas rapida y fuerte con la carga G */ if (L.res) {
     const ef = clamp((1.15 - (P.gl ?? 1)) * 1.1 + Math.max(0, P.g - 3) * 0.1, 0.12, 1.2);

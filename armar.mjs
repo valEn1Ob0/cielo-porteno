@@ -76,7 +76,7 @@ export async function armar({ dev = false } = {}) {
   if (px && px[1] !== version) version = `${px[1]} de prueba`;
   const fecha = new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeZone: 'America/Buenos_Aires' }).format();
   let js = fuente().replace('__VERSION__', version).replace('__FECHA__', fecha);
-  let css = leer('src', 'estilos.css');
+  let css = leer('src', 'filete.css') + leer('src', 'estilos.css');
   const tres = await motor(js, dev);
   if (!dev) {
     js = (await transform(js, { minify: true, target: 'es2021', legalComments: 'none' })).code;
@@ -105,6 +105,7 @@ export async function armar({ dev = false } = {}) {
   h = pon(h, '/*CSS*/', css.trim());
   h = pon(h, '/*MAPA*/', leer('recursos', 'mapa.json').trim());
   h = pon(h, '/*AVI*/', JSON.stringify(avi));
+  h = pon(h, '/*BAR*/', leer('recursos', 'barrios.json').trim());
   h = pon(h, '/*VEH*/', JSON.stringify({ g: veh('bin'), t: veh('webp') }));
   h = pon(h, '/*SON*/', JSON.stringify(son));
   h = pon(h, '/*LETRAS*/', letras());

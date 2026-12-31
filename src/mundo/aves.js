@@ -478,7 +478,7 @@ function stepAves(dt) {
           if (Math.hypot(b.p.x - f.x, b.p.z - f.z) > 9) b.a = Math.atan2(f.z - b.p.z, f.x - b.p.x);
         } else b.v.set(Math.cos(b.a) * 0.1, 0, Math.sin(b.a) * 0.1);
         b.pic = q < -0.3 ? Math.max(0, Math.sin(f.t * 5 + b.off * 9)) : 0;
-        b.p.y = groundH(b.p.x, b.p.z) + 0.115 * E.e + 0.02;
+        b.p.y = groundH(b.p.x, b.p.z) + cordon(b.p.x, b.p.z) + 0.115 * E.e + 0.02;
         continue;
       }
       b.pl = damp(b.pl, 0, 7, dt);

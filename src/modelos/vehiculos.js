@@ -120,7 +120,7 @@ function mallaVeh(n, tinte, cerca = 420) {
     if (c !== camera) return;
     const e = o.matrixWorld.elements;
     _vd.set(e[12], e[13], e[14]);
-    o.geometry = _vd.distanceTo(c.position) > cerca ? M.lejos : M.g; // vale desde el cuadro siguiente
+    o.geometry = _vd.distanceTo(c.position) > cerca * Q.det ? M.lejos : M.g; // vale desde el cuadro siguiente
   };
   return o;
 }

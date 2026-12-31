@@ -131,6 +131,8 @@ async function boot() {
     for (const n of ['f14', 'f16', 'cab14', 'cab16', 'mig', 'mirage']) await cargarAvion(n);
     await paso('Cargando combustible', 91);
     buildMapImg();
+    initBarrios();
+    initMapa();
     G.pj = buildPlayerJet();
     scene.add(G.pj.grp);
     G.pjs = { f14: G.pj, f16: buildF16() };
@@ -146,6 +148,7 @@ async function boot() {
     buildShips();
     buildLiner();
     buildAves();
+    buildSorpresas();
     buildStorm();
     warm.grp.userData.prueba = true;
     warm.grp.position.set(0, -500, 0);

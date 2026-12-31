@@ -23,13 +23,15 @@ const ACTS = [
   ['time', 'Adelantar una hora', 'KeyT', null],
   ['wx', 'Cambiar clima', 'KeyY', null],
   ['hud', 'Mostrar u ocultar datos', 'KeyH', 'rt'],
-  ['labels', 'Nombres de lugares', 'KeyN', 'share'],
+  ['labels', 'Nombres de lugares', 'KeyN', null],
+  ['mapa', 'Mapa de la ciudad', 'KeyM', 'share'],
+  ['baja', 'Subir o bajar de un auto o del avión', 'KeyU', null],
   ['foto', 'Modo foto', 'KeyO', null],
   ['rep', 'Repetición', 'KeyI', null],
   ['pause', 'Pausa', 'KeyP', 'opt'],
 ];
 const CONT = new Set(['pu', 'pd', 'rl', 'rr', 'thp', 'thm', 'yl', 'yr', 'gun', 'look', 'brk']),
-  KFIX = { Enter: 'msl', Tab: 'tgt', Escape: 'pause', KeyM: 'mute', Backspace: 'restart' },
+  KFIX = { Enter: 'msl', Tab: 'tgt', Escape: 'pause', Digit0: 'mute', Backspace: 'restart' },
   KB = {},
   PM = {};
 const PN = {

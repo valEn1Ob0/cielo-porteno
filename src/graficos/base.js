@@ -14,6 +14,11 @@ const U = {
   uAmb: { value: V3(0.1, 0.1, 0.1) },
   uShC: { value: V3(0, 0, 0) },
   uCover: { value: 0.5 },
+  /* frente de clima: direccion, hasta donde llego y ancho; lo de antes (nubosidad, tormenta) y el arcoiris */
+  uFre: { value: new THREE.Vector4(1, 0, 1e7, 1) },
+  uFrA: { value: new THREE.Vector2(0.5, 0) },
+  uFrS: { value: 0 },
+  uIris: { value: 0 },
   uWind: { value: new THREE.Vector2() },
   uFogD: { value: 1 },
   uTn: { value: null },

@@ -34,7 +34,7 @@ const matComp = pass(
     `uniform sampler2D tNie,tEsp,uSdf;uniform mat4 uVE;uniform float uEsp,uNie,uMist;uniform vec3 uAmb;uniform vec2 uNPx;
 /* junta los 4 puntos vecinos de la niebla sin mezclar cosas que estan a distinta distancia */
 vec4 nieAt(float D){float d0=clamp(D/6000.,0.,1.);vec4 s=vec4(0.);float w=0.;vec2 q=vUv/uNPx-.5,f=fract(q),b=(floor(q)+.5)*uNPx;for(int i=0;i<4;i++){vec2 o=vec2(i%2,i/2);vec4 a=texture2D(tNie,b+o*uNPx);float k=(o.x>.5?f.x:1.-f.x)*(o.y>.5?f.y:1.-f.y)+.02;k/=.002+abs(a.a-d0);s+=a*k;w+=k;}return s/w;}
-uniform sampler2D tCol,tDepth,tCloud,tAO,tShaft;uniform mat4 uIP,uPV;uniform mat3 uCW;uniform vec3 uCam;uniform float uCloudOn,uFrm,uAOon,uShOn,uSSR,uWet;uniform vec3 uSunT,uSunRaw,uMoon;uniform mat3 uStar;uniform vec2 uAPx,uIPz;
+uniform sampler2D tCol,tDepth,tCloud,tAO,tShaft;uniform mat4 uIP,uPV;uniform mat3 uCW;uniform vec3 uCam;uniform float uIris;uniform float uCloudOn,uFrm,uAOon,uShOn,uSSR,uWet;uniform vec3 uSunT,uSunRaw,uMoon;uniform mat3 uStar;uniform vec2 uAPx,uIPz;
 float lin(float z){return uIPz.y/((z*2.-1.)+uIPz.x);}
 float aoAt(float D){float s=0.,w=0.;float d0=clamp(D/6000.,0.,1.);for(int x=-1;x<3;x++)for(int y=-1;y<3;y++){vec2 a=texture2D(tAO,vUv+(vec2(x,y)-.5)*uAPx).rg;float k=1./(.0006+abs(a.g-d0)*6.);s+=a.r*k;w+=k;}return s/w;}
 void main(){float z=texture2D(tDepth,vUv).r;/* suelo rasante tan lejano que su profundidad se redondea a cielo */if(z>=1.&&texture2D(tCol,vUv).a>.95)z=.99994;vec4 v=uIP*vec4(vUv*2.-1.,z*2.-1.,1.);v.xyz/=v.w;float D=length(v.xyz);vec3 rd=normalize(uCW*v.xyz);vec3 c;vec3 pw=uCam+rd*D,pn=cross(dFdx(pw),dFdy(pw));float m=dot(rd,uSun);float sh=uShOn>.5?texture2D(tShaft,vUv).r:1.;float day=1.-uNight;float sk=(.22+.5*pow(max(m,0.),3.))*(1.-uNight*.7);
@@ -57,8 +57,13 @@ for(int i=0;i<30;i++){float f=(float(i)+jt)/30.;float tt=L*f*f+.4;vec4 q=uPV*vec
 if(ok&&(uWet>.5||texture2D(tCol,hu).a>-.004)){float e=smoothstep(0.,.08,hu.x)*smoothstep(1.,.92,hu.x)*smoothstep(1.,.9,hu.y);vec3 h=texture2D(tCol,hu).rgb;h=airlight(min(h,vec3(14.)),p,R,ht);c=mix(c,h,F*e);}}
 vec3 T=airT(uCam,rd,D);c=c*T+skyFog(rd)*(1.-T)*mix(1.,mix(.35,1.32,sh),sk*1.35);}
 vec4 k=texture2D(tCloud,vUv);
+
 if(uNie>.5){vec4 e=nieAt(z>=1.?6000.:-v.z);float ph=.55+1.9*pow(max(m,0.),6.)+.5*m*m;vec3 lu=uSunCol*ph*.085*e.r+(uAmb*1.05+vec3(.62,.74,1.)*uFlash*.7)*(1.-e.g)+vec3(1.,.58,.26)*uNight*.05*e.b;bool ar=uCam.y>Y0;if(ar)c=c*e.g+lu;c=c*k.a+k.rgb;if(!ar)c=c*e.g+lu;}
-else c=c*k.a+k.rgb;gl_FragColor=vec4(min(max(c,0.),vec3(400.)),1.);}`,
+else c=c*k.a+k.rgb;
+if(uIris>.004&&rd.y>-.01&&D>900.){/* arcoiris: arco a 42 grados del punto opuesto al sol, y el secundario al reves */float an=degrees(acos(clamp(dot(rd,-uSunT),-1.,1.)));float h1=(an-40.4)/2.2,h2=(53.4-an)/3.4;vec3 ir=vec3(0.);
+if(h1>-.6&&h1<1.6){vec3 q=vec3(h1-.86,h1-.5,h1-.16);ir+=exp(-q*q*vec3(9.,11.,12.));}if(h2>-.5&&h2<1.5){vec3 q=vec3(h2-.86,h2-.5,h2-.16);ir+=.32*exp(-q*q*vec3(9.,11.,12.));}
+c+=(ir*vec3(1.,.8,1.05)+.10*smoothstep(41.,34.,an))*uIris*(uSunCol*.07+uAmb*.12)*smoothstep(-.01,.08,rd.y)*(.35+.65*(1.-k.a));}
+gl_FragColor=vec4(min(max(c,0.),vec3(400.)),1.);}`,
   {
     ...U,
     tCol: { value: null },

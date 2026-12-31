@@ -94,7 +94,8 @@ function stepTransito() {
   const x = camera.position.x,
     z = camera.position.z,
     alto = camera.position.y - Math.max(0, landH(x, z)),
-    r = alto > 330 ? 0 : TRN.r;
+    r = alto > 330 ? 0 : TRN.r * Math.min(1, Q.det),
+    r0 = TRN.r0 * Q.det;
   U.uAutoC.value.set(x, z, r);
   for (const q of TRN.m) q.n = 0;
   TRN.l.length = 0;
@@ -107,7 +108,7 @@ function stepTransito() {
         const d = Math.hypot(_ta.x - x, _ta.z - z);
         if (d >= r) continue;
         if (d < 60) TRN.l.push([c, i]);
-        let q = TRN.m[c.t[i] * 2 + (d > TRN.r0 || alto > 60 ? 1 : 0)];
+        let q = TRN.m[c.t[i] * 2 + (d > r0 || alto > 60 ? 1 : 0)];
         if (q.n >= q.cap) q = TRN.m[c.t[i] * 2 + 1];
         if (q.n >= q.cap) continue;
         const o = q.n++ * 4;
@@ -144,6 +145,7 @@ function makeTraffic(M) {
       i += 2;
     }
   }
+  CITY.calles = segs.slice();
   for (const h of CITY.hwy)
     for (let i = 8; i < h.length - 18; i += 5) {
       const a = h[i],

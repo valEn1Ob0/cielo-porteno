@@ -257,6 +257,7 @@ function drawRadar(g, x, y, R, rng_, z) {
     g.fill();
     g.restore();
   }
+  if (MAP.way) dot(MAP.way, '#c86bf0', 4.6);
   if (WM && !WM.dead) dot(WM.pos, HB, 3.6);
   if (TK.k && !TU && TK.m[TK.k].visible) dot(TK.pos, '#c9a7ff', 3.6);
   for (const m of MS) dot(m.pos, m.own ? '#fff' : '#ffd54a', m.own ? 2 : T % 0.3 < 0.18 ? 4.4 : 2.6);
@@ -325,6 +326,8 @@ function drawHud(dt) {
   const g = hx;
   g.setTransform(HD, 0, 0, HD, 0, 0);
   g.clearRect(0, 0, HW, HH);
+  if (hudOn && state === 'fly' && AP.on) return hudCalle(g, dt);
+  if (hudOn && state === 'fly' && P.ej) return hudParacaidas(g, dt);
   if (!hudOn || state === 'menu' || state === 'rep' || state === 'foto' || P.dead || P.cam === 2) return;
   if (CINE.on) return pieCine(g, dt);
   fundir(g, dt);
@@ -772,6 +775,22 @@ function drawHud(dt) {
       26 + 38 * u,
     );
   }
+  if (MAP.way) {
+    const s = proj(t1.set(MAP.way.x, 40, MAP.way.z));
+    if (!s[2]) {
+      bandera(g, s[0], s[1], 1);
+      F(12);
+      g.textAlign = 'center';
+      g.fillStyle = '#e3b5fa';
+      g.fillText(
+        `${MAP.way.n}  ${((Math.hypot(MAP.way.x - P.pos.x, MAP.way.z - P.pos.z) * MPU) / 1000).toFixed(1)} km`,
+        s[0],
+        s[1] - 34,
+      );
+    }
+    g.fillStyle = HG_;
+  }
+  if (!ck && SET.labels && !TU) dibujarBarrio(g, u * 0.8);
   drawAmenaza(g, cx, cy, u, F);
   drawAviso(g, cx, cy, u, F, ck);
   drawMsgs(g, cx, u, F, sm);
